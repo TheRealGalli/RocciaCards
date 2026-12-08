@@ -150,7 +150,7 @@
 .hero-deck[aria-selected="true"]{gap:12px;padding:4px 20px 4px 4px;background:color-mix(in srgb,var(--c) 20%,var(--bg2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent)}
 .hero-deck[aria-selected="true"] .hero-deck-art{width:54px;height:54px;filter:none;box-shadow:0 0 0 2px var(--c),0 0 26px color-mix(in srgb,var(--c) 70%,transparent)}
 .hero-deck[aria-selected="true"] .hero-deck-name{max-width:180px;opacity:1}
-.hero-deck:not([aria-selected="true"])::after{content:attr(aria-label);position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,-4px);padding:6px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--line2);
+.hero-deck:not([aria-selected="true"])::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,-4px);padding:6px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--line2);
   font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .hero-deck:not([aria-selected="true"]):hover::after{opacity:1;transform:translate(-50%,0)}
 @media(max-width:900px){.hero-arrow{display:none}.hero-decks{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin-top:14px;padding:6px 2px 10px;gap:8px}.hero-decks::-webkit-scrollbar{display:none}

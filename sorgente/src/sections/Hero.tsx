@@ -45,7 +45,7 @@ export default function Hero({ onDeck }: { onDeck: (id: string) => void }) {
 
       <div className="hero-decks" role="tablist" aria-label="Scegli il mazzo">
         {DECKS.map(d => (
-          <button key={d.id} type="button" role="tab" aria-selected={d === D} aria-label={`${d.name}, mazzo ${d.hero}`} className="hero-deck" style={{ '--c': d.theme!.red2 } as CSSProperties} onClick={() => onDeck(d.id)}>
+          <button key={d.id} type="button" role="tab" aria-selected={d === D} aria-label={`${d.name}, mazzo ${d.hero}`} data-tip={d.hero} className="hero-deck" style={{ '--c': d.theme!.red2 } as CSSProperties} onClick={() => onDeck(d.id)}>
             <span className="hero-deck-art"><img src={thumb(d.fan[2])} alt="" width={56} height={56} decoding="async" draggable={false} /></span>
             <span className="hero-deck-name">{d.hero}</span>
           </button>
