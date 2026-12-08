@@ -13,6 +13,7 @@ const deck: Deck = {
   fan: ['war-machine-legacy-of-iron', 'tony-stark', 'iron-man-master-of-machines', 'iron-man-armor', 'the-vision'],
   tokens: [{ n: 2, name: 'Treasure' }],   // pedine vere del set (tmsh), incluse oltre le 75 carte
   price: { main: 29.51, side: 4.11 },
+  sale: 64.80,   // prezzo di vendita al pubblico, euro
   list: [
   { title: 'Creature', cards: [
     { n: 4, name: 'Iron Man, Master of Machines', key: true },

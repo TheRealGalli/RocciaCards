@@ -78,6 +78,7 @@ const deck: Deck = {
   ],
   tokens: [{ n: 2, name: 'Sturdy Shield' }, { n: 2, name: 'Clue' }],   // pedine vere del set (tmsh): l'equipaggiamento di U.S.Agent e gli indizi di Agent 13
   price: { main: 12.88, side: 3.80 },   // da msh.json, terre base a 0 come negli altri mazzi
+  sale: 34.80,   // prezzo di vendita al pubblico, euro
   stars: [
     { slug: 'captain-america-wings-of-freedom', name: 'Captain America, Wings of Freedom', copies: 4, role: 'Sam Wilson', text: '3/1 volante con attacco improvviso e salvaguardia {1}, a tre mana. Quando attacca, ogni altro nostro Hero prende +X/+X fino a fine turno: X è la sua costituzione. Con lo scudo X è 9.' },
     { slug: 'captain-america-s-shield', name: 'Captain America\'s Shield', copies: 3, role: 'Lo scudo', text: 'Equipaggiamento leggendario e indistruttibile a due mana, equipaggia {2}. Dà +0/+8 e cautela. Ogni volta che chi lo porta attacca, tappa una creatura dell\'avversario: un bloccante in meno.' },

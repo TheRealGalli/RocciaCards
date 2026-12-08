@@ -63,6 +63,7 @@ const deck: Deck = {
   ],
   tokens: [{ n: 2, name: 'Clue' }, { n: 2, name: 'Soldier' }],   // pedine vere del set: gli Indizi di Agent 13 e i Soldati dell'Helicarrier
   price: { main: 11.45, side: 3.59 },
+  sale: 34.80,   // prezzo di vendita al pubblico, euro
   stars: [
     { slug: 'nick-fury-agent-of-s-h-i-e-l-d', name: 'Nick Fury, Agent of S.H.I.E.L.D.', copies: 2, role: 'Il direttore', text: '2/1 a un mana: parte subito e paga da solo il Teamwork 2. Il suo power-up costa un mana per ogni colore: due segnalini +1/+1 su di lui, poi guardiamo le prime sette carte e mettiamo in campo un Eroe o un Veicolo. Qui i cinque colori arrivano solo da Avengers Tower e dal Quinjet: capita di rado, a partita lunga.' },
     { slug: 'agent-phil-coulson', name: 'Agent Phil Coulson', copies: 3, role: 'Il coordinatore', text: '2/2 con cautela a due mana. Si tappa per mettere un segnalino +1/+1 su ogni altro nostro Eroe. Tutte le creature del mazzo sono Eroi. Resta alla base e fa crescere chi va in missione.' },

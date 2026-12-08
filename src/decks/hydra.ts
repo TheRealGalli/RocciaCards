@@ -46,6 +46,7 @@ const deck: Deck = {
   ],
   tokens: [{ n: 6, name: 'Villain' }, { n: 2, name: 'Treasure' }],   // pedine vere del set (tmsh), incluse oltre le 75 carte
   price: { main: 29.69, side: 1.22 },
+  sale: 64.80,   // prezzo di vendita al pubblico, euro
   stars: [
     { slug: 'madame-hydra', name: 'Madame Hydra', copies: 4, role: 'La regina', text: 'Ogni volta che lanciamo un Villain crea una pedina 2/1 nera con minaccia, anch\'essa Villain. Una carta giocata, due corpi in campo.' },
     { slug: 'baron-strucker-hydra-overlord', name: 'Baron Strucker, HYDRA Overlord', copies: 4, role: 'Il comandante', text: 'I nostri Villain costano un mana in meno. Una volta per turno, quando entra un altro Villain, quel Villain può fare connive: peschiamo, scartiamo e, se scartiamo una non-terra, riceve un segnalino +1/+1.' },

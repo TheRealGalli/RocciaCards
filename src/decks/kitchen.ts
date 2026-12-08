@@ -57,6 +57,7 @@ const deck: Deck = {
     ] },
   ],
   price: { main: 7.26, side: 1.49 },
+  sale: 29.80,   // prezzo di vendita al pubblico, euro
   theme: {
     bg: '#0B0506', bg2: '#100709', surface: '#180B0E', surface2: '#211015', line: '#361A20', line2: '#4A242C',
     red: '#A50F18', red2: '#F23C32', redDeep: '#4F060B',

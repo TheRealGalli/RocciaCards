@@ -74,6 +74,7 @@ export type Deck = {
   list: { title: string; cards: Entry[] }[]        // gruppi: 'Creature', '<altro>', 'Terre', 'Sideboard' (60 + 15)
   tokens?: Entry[]                // pedine incluse nella confezione, oltre le 75 carte (non contano nel mazzo)
   price: { main: number; side: number }            // euro, calcolati da msh.json
+  sale: number                                     // prezzo di vendita al pubblico, euro
   stars: Star[]                   // 10-12 carte per la vetrina, testo = cosa fa in parole semplici
   lineage: { title: [string, string]; lead: string; items: { art: string; tag: string; name: string; text: string }[] } // 6 voci; art = slug
   engine: {

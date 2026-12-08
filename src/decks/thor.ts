@@ -52,6 +52,7 @@ const deck: Deck = {
     ] },
   ],
   price: { main: 36.71, side: 2.84 },
+  sale: 69.80,   // prezzo di vendita al pubblico, euro
   stars: [
     { slug: 'thor-odinson', name: 'Thor Odinson', copies: 4, role: 'Il figlio di Odino', text: '4/4 volante con cautela a cinque mana. Ha prodezza due volte: ogni magia non creatura che lanciamo gli dà +2/+2 fino a fine turno. È il Thor di ogni partita: quattro copie. È degno di Mjölnir.', quote: 'Now, my hammer shall speak for me . . . in a voice of thunder!' },
     { slug: 'thor-god-of-thunder', name: 'Thor, God of Thunder', copies: 1, role: 'Il dio del tuono', text: '5/5 volante a cinque mana, una copia. Quando entra esilia dal nostro cimitero un Equipaggiamento, un istantaneo o una stregoneria: possiamo giocarlo fino alla fine del nostro prossimo turno. Ogni volta che lanciamo una magia non creatura infligge danni pari al suo valore di mana a qualsiasi bersaglio.' },

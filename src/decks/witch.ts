@@ -66,6 +66,7 @@ const deck: Deck = {
   ],
   tokens: [{ n: 1, name: 'Leviathan' }],   // pedine vere del set (tmsh), incluse oltre le 75 carte
   price: { main: 10.21, side: 5.95 },
+  sale: 34.80,   // prezzo di vendita al pubblico, euro
   stars: [
     { slug: 'the-scarlet-witch', name: 'The Scarlet Witch', copies: 4, role: 'La strega', text: '2/3 a tre mana. Le istantanee e le stregonerie con valore di mana 4 o più costano meno: tanti mana generici quanta è la sua forza. Con forza 2, Truck Toss costa solo {R}{R}.' },
     { slug: 'the-vision', name: 'The Vision', copies: 4, role: 'Il sintezoide', text: 'Artefatto creatura 2/5 volante con cautela, a quattro mana. Ogni volta che lanciamo una magia non creatura sceglie un effetto non ancora scelto nel turno: doppio attacco, indistruttibile o pescare una carta.' },

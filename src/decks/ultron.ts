@@ -66,6 +66,7 @@ const deck: Deck = {
   ],
   tokens: [{ n: 6, name: 'Robot Villain' }],   // pedine vere del set (tmsh): i 2/2 del power-up dell'Ultron Drone (anche dei Drone copiati)
   price: { main: 33.70, side: 1.27 },
+  sale: 64.80,   // prezzo di vendita al pubblico, euro
   stars: [
     { slug: 'ultron-artificial-malevolence', name: 'Ultron, Artificial Malevolence', copies: 3, role: 'La mente', text: 'Robot 2/4 a tre mana. Ogni volta che un altro nostro artefatto non pedina entra in campo, possiamo pagare {2} e crearne una copia. Se la copia non è una creatura, diventa anche un Robot Villain 2/2.' },
     { slug: 'ultron-drone', name: 'Ultron Drone', copies: 4, role: 'Il drone', text: 'Robot 2/3 a tre mana. Il power-up costa {6}, solo {3} nel turno in cui entra: due segnalini +1/+1 e un Robot 2/2 in più. Anche la copia di Ultron ha il suo power-up.' },

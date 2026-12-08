@@ -90,10 +90,10 @@ export default function Product() {
         <div className="prod-visual prod-in" style={{ '--i': 0 } as CSSProperties}>
           {near ? <Suspense fallback={<BoxShell />}><ProductBox fallback={<BoxFallback />} /></Suspense> : <BoxShell />}
           <span className="prod-serial" aria-hidden="true">RC-{D.id.slice(0, 2).toUpperCase()} · 75</span>
-          <div className="prod-seal" role="img" aria-label="Prezzo fisso: ancora da annunciare">
+          <div className="prod-seal" role="img" aria-label={`Prezzo fisso: ${D.sale.toFixed(2).replace(".", ",")} euro`}>
             <span className="prod-seal-in">
               <small>Prezzo fisso</small>
-              <b>??<i>,</i>??<em>€</em></b>
+              <b>{Math.floor(D.sale)}<i>,</i>{String(Math.round(D.sale * 100) % 100).padStart(2, '0')}<em>€</em></b>
               <small>in arrivo</small>
             </span>
           </div>

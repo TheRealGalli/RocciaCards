@@ -76,6 +76,7 @@ const deck: Deck = {
   ],
   tokens: [{ n: 4, name: 'Soldier' }, { n: 2, name: 'Clue' }],
   price: { main: 31.37, side: 3.54 },
+  sale: 64.80,   // prezzo di vendita al pubblico, euro
   stars: [
     { slug: 'king-t-challa', back: 'king-t-challa-back', name: 'King T\'Challa // Black Panther, Hope Enduring', copies: 2, role: 'Il re', text: 'Carta a due facce. King T\'Challa è un 3/2 con lampo a tre mana: ogni volta che un giocatore pesca la seconda carta del turno, peschiamo anche noi. Con sei mana si trasforma, da stregoneria, oppure si lancia direttamente dal retro, con lampo: Black Panther, 3/3 con doppio attacco, non subisce danni e pesca una carta ogni volta che colpisce un giocatore.' },
     { slug: 'black-panther-vanguard', name: 'Black Panther, Vanguard', copies: 4, role: 'Il protettore', text: '4/4 a quattro mana. Ogni volta che entra un altro nostro Eroe, non pedina, scegliamo: una pedina Soldato 1/1, oppure +1/+1 a tutte le nostre creature fino a fine turno.' },

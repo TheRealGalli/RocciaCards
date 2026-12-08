@@ -50,6 +50,7 @@ const deck: Deck = {
   ],
   tokens: [{ n: 1, name: 'The Void' }, { n: 1, name: 'Sturdy Shield' }],   // pedine vere del set (tmsh), incluse oltre le 75 carte
   price: { main: 13.72, side: 2.62 },
+  sale: 34.80,   // prezzo di vendita al pubblico, euro
   stars: [
     { slug: 'thunderbolts-conspiracy', name: 'Thunderbolts Conspiracy', copies: 3, role: 'Il piano', text: 'Incantesimo a quattro mana con lampo. Ogni volta che un nostro Villain muore, torna in campo con un segnalino finalità ed è anche un Eroe. Se muore di nuovo, viene esiliato.' },
     { slug: 'the-sentry-golden-guardian', name: 'The Sentry, Golden Guardian', copies: 3, role: 'Il più forte', text: '5/5 a quattro mana con volare, cautela e indistruttibile. Quando entra, l\'avversario crea The Void: un 5/5 volante e indistruttibile che deve attaccare ogni combattimento. Grazie alla cautela, Sentry attacca nel nostro turno e resta pronto a bloccarlo nel loro.' },

@@ -59,6 +59,7 @@ const deck: Deck = {
     ] },
   ],
   price: { main: 17.78, side: 6.11 },
+  sale: 44.80,   // prezzo di vendita al pubblico, euro
   stars: [
     { slug: 'hulk-gamma-goliath', name: 'Hulk, Gamma Goliath', copies: 4, role: 'Il gigante', text: '6/5 con raggiungere e travolgere a cinque mana. Finché è in campo, i Power-up delle altre nostre creature costano tre mana in meno. Il suo Power-up gli mette cinque segnalini +1/+1.' },
     { slug: 'bruce-banner', back: 'bruce-banner-back', name: 'Bruce Banner // The Incredible Hulk', copies: 2, role: 'Lo scienziato', text: 'Carta a due facce. Bruce Banner costa un mana blu, che pagano Avengers Tower e Undercover Skrull, ed è un 1/1 che pesca carte. Con sei mana diventa The Incredible Hulk, 8/8 con raggiungere e travolgere. Ogni volta che subisce danni prende un segnalino +1/+1; se sta attaccando, si stappa e c\'è un altro combattimento.' },

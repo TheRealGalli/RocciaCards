@@ -13,6 +13,7 @@ const deck: Deck = {
   fan: ['aerial-doombot', 'castle-doom', 'doctor-doom', 'doom-reigns-supreme', 'm-o-d-o-k'],
   tokens: [{ n: 4, name: 'Doombot' }, { n: 3, name: 'Robot Villain' }, { n: 2, name: 'Villain' }],   // pedine vere del set (tmsh), incluse oltre le 75 carte
   price: { main: 21.81, side: 1.00 },
+  sale: 44.80,   // prezzo di vendita al pubblico, euro
   list: [
   { title: 'Creature', cards: [
     { n: 3, name: 'Doctor Doom', key: true },

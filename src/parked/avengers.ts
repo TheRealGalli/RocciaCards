@@ -49,6 +49,7 @@ const deck: Deck = {
     ] },
   ],
   price: { main: 15.82, side: 2.06 },
+  sale: 0,
   stars: [
     { slug: 'captain-america-super-soldier', name: 'Captain America, Super-Soldier', copies: 3, role: 'Il capitano', text: '3/2 con attacco improvviso a tre mana. Entra con un segnalino scudo: il primo danno o la prima distruzione toglie lo scudo al posto suo. Finché ha lo scudo, noi e gli altri nostri Eroi abbiamo anti-malocchio.' },
     { slug: 'avengers-assemble', name: 'Avengers Assemble!', copies: 3, role: 'Il grido', text: 'Incantesimo con lampo a cinque mana. I nostri Eroi prendono +2/+2. A ogni fine turno, se abbiamo attaccato con un Eroe o se ne è entrato uno, peschiamo una carta.' },

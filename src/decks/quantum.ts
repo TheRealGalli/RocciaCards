@@ -63,6 +63,7 @@ const deck: Deck = {
   ],
   tokens: [{ n: 6, name: 'Insect' }, { n: 2, name: 'Treasure' }, { n: 1, name: 'Food' }],   // pedine vere del set: Insetto 1/1 (Ant-Man, Colony Commander), Tesoro e Cibo (Ant-Man's Army)
   price: { main: 12.82, side: 2.48 },
+  sale: 34.80,   // prezzo di vendita al pubblico, euro
   stars: [
     { slug: 'the-astonishing-ant-man', name: 'The Astonishing Ant-Man', copies: 4, role: 'Lo scienziato', text: '1/1 a due mana. Ogni volta che peschiamo una carta prende un segnalino +1/+1. Con {2}{G}, tappandosi, toglie quanti segnalini vuole e crea altrettanti Insetti 1/1.' },
     { slug: 'ant-man-colony-commander', name: 'Ant-Man, Colony Commander', copies: 4, role: 'Il comandante', text: '2/2 a tre mana. Quando attacca, pagando un mana, mette un segnalino +1/+1 su una creatura. Ogni volta che mettiamo un segnalino su una creatura nasce un Insetto 1/1, una volta per turno.' },

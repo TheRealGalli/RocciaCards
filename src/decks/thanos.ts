@@ -71,6 +71,7 @@ const deck: Deck = {
   ],
   tokens: [{ n: 2, name: 'Villain' }, { n: 2, name: 'Wall' }],   // pedine vere del set (tmsh), incluse oltre le 75 carte
   price: { main: 34.15, side: 4.23 },
+  sale: 69.80,   // prezzo di vendita al pubblico, euro
   stars: [
     { slug: 'thanos-the-mad-titan', name: 'Thanos, the Mad Titan', copies: 4, role: 'Il Titano', text: 'Tre mana, 4/4 con tocco letale e legame vitale. Il suo potenziamento costa {C}{W}{U}{B}{R}{G}: prende due segnalini +1/+1, poi sceglie pari o dispari e distrugge tutte le altre creature con valore di mana di quel tipo. Se è entrato in questo turno, il potenziamento costa solo {C}{U}{G}. Lo zero è pari.' },
     { slug: 'villainous-hideout', name: 'Villainous Hideout', copies: 4, role: 'Il covo', text: 'Dà {C}, oppure un mana di qualsiasi colore per lanciare un Villain o attivare un\'abilità di un Villain. Qui ogni creatura è un Villain: il covo le lancia tutte e paga qualsiasi colore dello schiocco. Più avanti, con tre mana, fa tramare un nostro Villain.' },
