@@ -168,6 +168,8 @@ function ScrollPlayer({ preps }: { preps: Prep[] }) {
             if (starts.some((st0, i) => edge === st0 + preps[i].len - 1)) gear = 1
             const sceneEnd = starts.some((st0, i) => edge === st0 + preps[i].len)
             if (dir > 0 && rem > 1e-4) hold = sceneEnd ? 1.25 : gear > 1 ? 0.08 : 0.16   // respiro tra due mosse
+            // mossa finita e la rotella gira ancora nello stesso verso: parte la successiva
+            if (rem <= 1e-4 && pinned() && wDir === dir && now - wLast < 170 && now - wStart > 380 && wAbs >= Math.max(4, wPeak * 0.6) && stepTo(P + dir)) hold = sceneEnd ? 0.5 : 0.1
           }
         }
       }
@@ -190,6 +192,38 @@ function ScrollPlayer({ preps }: { preps: Prep[] }) {
       if (moving) raf = requestAnimationFrame(tick)
       else last = 0
     }
+    /* Rotella e trackpad: un gesto = una mossa. La posizione di scorrimento segue la mossa, non il contrario,
+       così un colpo con inerzia non ne salta due o tre. Barra di scorrimento, tastiera e tocco restano come prima. */
+    let wLast = -1e9, wAbs = 0, wDir = 0, wPeak = 0, wStart = 0, wPass = false
+    const pinned = () => { if (!onRef.current) return false; const r = tr.getBoundingClientRect(); return r.top <= 1 && r.bottom >= window.innerHeight - 1 }
+    const stepTo = (n: number) => {
+      const t = Math.round(n)
+      if (t < 1 || t > B) return false
+      const tot = tr.offsetHeight - window.innerHeight
+      T = t
+      window.scrollTo({ top: tr.getBoundingClientRect().top + window.scrollY + ((t - 0.5) / B) * tot, behavior: 'instant' })
+      kick()
+      return true
+    }
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !pinned()) { wPass = false; return }
+      const now = performance.now(), dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1), abs = Math.abs(dy), dir = Math.sign(dy)
+      if (!dir) return
+      // gesto nuovo: dopo una pausa, a verso invertito, o con spinta che cresce (la coda d'inerzia invece cala sempre)
+      const fresh = now - wLast > 90 || dir !== wDir || abs > wAbs * 1.35 + 3
+      wLast = now; wAbs = abs; wDir = dir
+      // picco del gesto: la coda d'inerzia scende sotto, chi sta ancora scorrendo resta vicino
+      wPeak = fresh ? abs : Math.max(wPeak, abs)
+      if (fresh) wStart = now
+      if (fresh) wPass = false
+      if (wPass) return
+      const idle = Math.abs(T - P) < 1e-3
+      const out = dir > 0 ? T >= B : T <= 1
+      // in fondo (o in cima) e fermi: un gesto nuovo esce dalla dimostrazione con lo scorrimento normale
+      if (out && idle) { if (fresh) { wPass = true; return } e.preventDefault(); return }
+      e.preventDefault()
+      if (fresh && abs >= 2 && (idle || Math.sign(T - P) !== dir)) stepTo((idle ? T : dir > 0 ? Math.floor(P) : Math.ceil(P)) + (idle ? dir : dir > 0 ? 1 : -1))
+    }
     const kick = () => { if (vis && !document.hidden && !raf) raf = requestAnimationFrame(tick) }
     const onScroll = () => { if (onRef.current && tr.getBoundingClientRect().bottom < -40) { leaveRef.current(); return } measure(); if (jump.current != null) { P = jump.current; jump.current = null; gear = 1; hold = 0; first = false } if (first && vis) { first = false; if (Math.abs(T - P) > 3) P = Math.max(0, T - 1) } kick() }
     const io = new IntersectionObserver(([en]) => { vis = en.isIntersecting; if (vis) { first = true; gear = 1; hold = 0; preload(); onScroll() } else if (raf) { cancelAnimationFrame(raf); raf = 0; last = 0 } }, { rootMargin: '200px 0px' })
@@ -207,11 +241,13 @@ function ScrollPlayer({ preps }: { preps: Prep[] }) {
     const onVis = () => { if (!document.hidden) { last = 0; kick() } }
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    window.addEventListener('wheel', onWheel, { passive: false })
     document.addEventListener('visibilitychange', onVis)
     return () => {
       if (raf) cancelAnimationFrame(raf)
       io.disconnect()
       window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll)
+      window.removeEventListener('wheel', onWheel)
       document.removeEventListener('visibilitychange', onVis)
       paint.current = () => {}
     }
