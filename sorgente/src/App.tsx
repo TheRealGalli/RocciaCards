@@ -24,7 +24,7 @@ export default function App() {
   useLayoutEffect(() => {
     const st = document.documentElement.style
     Object.entries(deck.theme!).forEach(([k, v]) => st.setProperty('--' + VAR[k], v))
-    document.title = `${deck.name} · Mazzo ${deck.hero} per Standard | RocciaCards.com`
+    document.title = 'RocciaCards.com'
     try { history.replaceState(null, '', `?mazzo=${deck.id}`) } catch { /* in anteprima l'indirizzo può non essere modificabile */ }
   }, [deck])
 
