@@ -78,7 +78,7 @@ const GAME_STEPS = new Set(['turn', 'land', 'cast', 'reveal', 'pay', 'attack', '
 
 /* geometria del tavolo "da partita" */
 const G_OUR_Y = 368, G_OPP_Y = 140, G_STACK: Box = { x: 560, y: 252, w: 124, h: 173 }
-export const LAND = { w: 40, h: 56, step: 46, x0: 200 }
+export const LAND = { w: 46, h: 64, step: 60, x0: 200 }
 
 export function prepScene(sc: Scene, seed = 0): Prep | null {
   if (!sc || typeof sc !== 'object') return null
@@ -267,7 +267,7 @@ export function prepScene(sc: Scene, seed = 0): Prep | null {
     title: str(sc.title) ? sc.title : '', line: str(sc.line) ? sc.line : '', result: str(sc.result) ? sc.result : '',
     units, acts, draws, pips: Math.min(pips, 10), lives,
     oppBox: game ? { x: 92, y: 112, w: 130, h: 96 } : { x: 550, y: 100, w: 150, h: 120 },
-    usBox: { x: 92, y: game ? 543 : 560, w: 130, h: 96 }, pile: { x: 1052, y: game ? 470 : 352, w: game ? 72 : 84, h: game ? 100 : 117 },
+    usBox: { x: 92, y: game ? 512 : 560, w: 130, h: 96 }, pile: { x: 1052, y: game ? 470 : 352, w: game ? 72 : 84, h: game ? 100 : 117 },
     mana: game ? { x: 640, y: 478 } : { x: lives ? 170 : 40, y: 575 },
     game: game ? simulate(sc, acts) : null,
     len: acts.length + 2,
@@ -316,7 +316,7 @@ function simulate(sc: Scene, acts: Act[]): Game {
     landMax, handMax: { noi: Math.min(9, handMax.noi), opp: Math.min(9, handMax.opp) },
     hand: { noi: { x: 880, y: 574, w: 88, h: 123 }, opp: { x: 960, y: 34, w: 46, h: 64 } },
     grave: { noi: { x: 1070, y: 600, w: 0, h: 0 }, opp: { x: 1070, y: 40, w: 0, h: 0 } },
-    landRow: { noi: { x: 50, y: 622, w: LAND.w, h: LAND.h }, opp: { x: LAND.x0, y: 32, w: LAND.w, h: LAND.h } },
+    landRow: { noi: { x: 50, y: 616, w: LAND.w, h: LAND.h }, opp: { x: LAND.x0, y: 28, w: LAND.w, h: LAND.h } },
   }
 }
 

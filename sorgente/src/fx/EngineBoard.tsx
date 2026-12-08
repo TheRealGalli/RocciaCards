@@ -2,7 +2,8 @@
    posizione P nella scena (0 = vuoto, 1 = carte iniziali in campo, 1+i = atto i concluso, len = risultato).
    React disegna la struttura una volta per scena; apply(P) scrive solo transform/opacity (niente layout). */
 import { Fragment, forwardRef, memo, useEffect, useImperativeHandle, useMemo, useRef, type CSSProperties } from 'react'
-import { D, img, slug as slugOf } from '../data'
+import { D, DECKS, img, slug as slugOf } from '../data'
+import type { Deck } from '../decks/types'
 import { H, LAND, W, combatOffset, type Act, type Box, type Prep, type Side, type Unit } from './engineModel'
 import { createFX, type EngineFX } from './EngineFX'
 
@@ -59,6 +60,7 @@ const Board = memo(forwardRef<BoardApi, Props>(function Board({ prep, deck, onZo
   const G = prep.game
   // la nostra mano, scoperta: per ogni stato della scena, quali carte teniamo (quelle che giocheremo + altre vere della lista)
   const hands = useMemo(() => (G ? ourHands(prep, uMap) : []), [prep])   // eslint-disable-line react-hooks/exhaustive-deps
+  const landSlugs = useMemo(() => ({ noi: G ? landSeq(D, '', G.landMax.noi) : [], opp: G ? landSeq(DECKS.find(d => [d.name, d.hero, d.id].some(x => x.toLowerCase() === G.vs.toLowerCase())), G.vs, G.landMax.opp) : [] }), [prep])   // eslint-disable-line react-hooks/exhaustive-deps
   const SIDES: Side[] = ['noi', 'opp']
 
   // ---- stato imperativo ----
@@ -479,10 +481,10 @@ const Board = memo(forwardRef<BoardApi, Props>(function Board({ prep, deck, onZo
           {G && SIDES.map(sd => <Fragment key={'ld' + sd}>
             {Array.from({ length: G.landMax[sd] }, (_, j) => (
               <i key={j} className={'egx-land egx-land--' + sd} ref={r(`ld:${sd}:${j}`)} style={at({ x: G.landRow[sd].x + j * LAND.step, y: G.landRow[sd].y, w: LAND.w, h: LAND.h })}>
-                <svg viewBox="0 0 20 20"><path d="M1.5 16.5 7.5 6l3.2 5.4 2.1-3.1 5.7 8.2z" /></svg>
+                {landSlugs[sd][j] ? <img src={`img/s-${landSlugs[sd][j]}.webp`} alt="" draggable={false} decoding="async" /> : <svg viewBox="0 0 20 20"><path d="M1.5 16.5 7.5 6l3.2 5.4 2.1-3.1 5.7 8.2z" /></svg>}
               </i>
             ))}
-            {G.landMax[sd] > 0 && <span className={'egx-lc egx-lc--' + sd} ref={r('lc:' + sd)} style={sd === 'opp' ? { left: G.landRow[sd].x + G.landMax[sd] * LAND.step - 6, top: G.landRow[sd].y } : { left: 24, top: 470 }} />}
+            {G.landMax[sd] > 0 && <span className={'egx-lc egx-lc--' + sd} ref={r('lc:' + sd)} style={sd === 'opp' ? { left: G.landRow[sd].x + G.landMax[sd] * LAND.step - 6, top: G.landRow[sd].y } : { left: 24, top: 446 }} />}
             <div className={'egx-hand egx-hand--' + sd} ref={r('hw:' + sd)} style={at(G.hand[sd])} aria-hidden="true">
               {Array.from({ length: G.handMax[sd] }, (_, j) => <img key={j} ref={r(`hb:${sd}:${j}`)} src={sd === 'noi' && hands[0]?.[j] ? img(hands[0][j]) : BACK} data-s={sd === 'noi' ? hands[0]?.[j] : undefined} alt="" draggable={false} decoding="async" />)}
               <b ref={r('hn:' + sd)} />
@@ -598,6 +600,28 @@ function UnitEl({ u, acts, dfc, r, onZoom }: { u: Unit; acts: Act[]; dfc: boolea
 /* Le carte della nostra mano, stato per stato (st[0] = inizio scena). Chi viene lanciato o giocato in scena è in mano da prima
    (o arriva con una pescata); i posti che restano sono carte vere della lista del mazzo, terre comprese. */
 const BASICS = ['island', 'mountain', 'plains', 'swamp', 'forest']
+
+/* Le terre in campo sono carte vere: quelle della lista del mazzo, mescolate in proporzione (prima le base, poi le altre).
+   Per l'avversario si usa il mazzo nominato nella scena; un mazzo da torneo mostra le terre base dei suoi colori. */
+const GUILD: Record<string, string[]> = {
+  boros: ['plains', 'mountain'], orzhov: ['plains', 'swamp'], selesnya: ['forest', 'plains'], azorius: ['plains', 'island'], dimir: ['island', 'swamp'],
+  rakdos: ['swamp', 'mountain'], gruul: ['mountain', 'forest'], izzet: ['island', 'mountain'], golgari: ['swamp', 'forest'], simic: ['forest', 'island'],
+  white: ['plains'], blue: ['island'], black: ['swamp'], red: ['mountain'], green: ['forest'],
+}
+function landSeq(deck: Deck | undefined, vs: string, n: number): string[] {
+  let pool: [string, number][] = []
+  if (deck) pool = deck.list.filter(g => /terr/i.test(g.title)).flatMap(g => g.cards.map(c => [slugOf(c.name), c.n] as [string, number]))
+  else { const k = Object.keys(GUILD).find(k => vs.toLowerCase().includes(k)); if (k) pool = GUILD[k].map(l => [l, 12] as [string, number]) }
+  if (!pool.length) return []
+  pool.sort((a, b) => (BASICS.includes(b[0]) ? 1 : 0) - (BASICS.includes(a[0]) ? 1 : 0))
+  const tot = pool.reduce((t, x) => t + x[1], 0), took = pool.map(() => 0), out: string[] = []
+  for (let k = 0; k < n; k++) {
+    let best = 0, bv = -1e9
+    pool.forEach(([, c], i) => { const v = (c * (k + 1)) / tot - took[i]; if (v > bv + 1e-9) { bv = v; best = i } })
+    took[best]++; out.push(pool[best][0])
+  }
+  return out
+}
 function ourHands(prep: Prep, uMap: Map<string, Unit>): string[][] {
   const G = prep.game!
   type Slot = { s?: string }
