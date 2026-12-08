@@ -703,7 +703,11 @@ export default function ProductBox({ fallback }: { fallback?: ReactNode }) {
         cards.forEach((c, i) => {
           loadImage(img(c.slug)).then(async image => {
             if (!image || disposed) return
-            const t = keep(new THREE.Texture(image))
+            // La foto passa da una tela di misura fissa: alla GPU arriva sempre l'immagine intera, alla stessa misura,
+            // anche quando il browser consegna la foto decodificata a un'altra scala (capitava: carta con la foto ingrandita e tagliata).
+            const [cnv, cx] = makeCanvas(488, 680)
+            cx.drawImage(image, 0, 0, 488, 680)
+            const t = keep(new THREE.CanvasTexture(cnv))
             t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; t.needsUpdate = true
             if (!hurry) await slice()
             if (disposed) return
