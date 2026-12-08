@@ -6,6 +6,7 @@
 import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { D, FX, faces, img } from '../data'
 import { useZoom } from '../lib/zoom'
+import { flushSync } from 'react-dom'
 import type { Scene } from '../decks/types'
 import Board, { BACK, type BoardApi } from './EngineBoard'
 import { actDur, fallbackScene, prepScene, type Act, type Prep } from './engineModel'
@@ -86,6 +87,23 @@ function ScrollPlayer({ preps }: { preps: Prep[] }) {
     onRef.current = false; setOn(false); jump.current = 1
     align(0)
   }
+  // demo già vista e superata (la sezione è tutta sopra lo schermo): si richiude da sola, così tornando su la pagina scorre normale.
+  // La sezione si accorcia sopra di noi: lo scorrimento viene corretto della stessa misura, quindi a schermo non si muove niente.
+  const leave = () => {
+    const el = track.current
+    if (!el || !onRef.current) return
+    cancelAnimationFrame(glide.current)
+    // l'ancoraggio automatico del browser è sospeso per un frame: la correzione la facciamo noi, una volta sola
+    const root = document.documentElement.style
+    root.overflowAnchor = 'none'
+    const b0 = el.getBoundingClientRect().bottom
+    onRef.current = false; jump.current = 1
+    flushSync(() => setOn(false))
+    const d = el.getBoundingClientRect().bottom - b0
+    if (d) window.scrollBy({ top: d, behavior: 'instant' })
+    requestAnimationFrame(() => requestAnimationFrame(() => { root.overflowAnchor = '' }))
+  }
+  const leaveRef = useRef(leave); leaveRef.current = leave
   useEffect(() => () => cancelAnimationFrame(glide.current), [])
   const [cur, setCur] = useState({ s: 0, b: 0 })
   const prep = preps[cur.s]
@@ -173,7 +191,7 @@ function ScrollPlayer({ preps }: { preps: Prep[] }) {
       else last = 0
     }
     const kick = () => { if (vis && !document.hidden && !raf) raf = requestAnimationFrame(tick) }
-    const onScroll = () => { measure(); if (jump.current != null) { P = jump.current; jump.current = null; gear = 1; hold = 0; first = false } if (first && vis) { first = false; if (Math.abs(T - P) > 3) P = Math.max(0, T - 1) } kick() }
+    const onScroll = () => { if (onRef.current && tr.getBoundingClientRect().bottom < -40) { leaveRef.current(); return } measure(); if (jump.current != null) { P = jump.current; jump.current = null; gear = 1; hold = 0; first = false } if (first && vis) { first = false; if (Math.abs(T - P) > 3) P = Math.max(0, T - 1) } kick() }
     const io = new IntersectionObserver(([en]) => { vis = en.isIntersecting; if (vis) { first = true; gear = 1; hold = 0; preload(); onScroll() } else if (raf) { cancelAnimationFrame(raf); raf = 0; last = 0 } }, { rootMargin: '200px 0px' })
     io.observe(tr)
     // immagini di tutte le scene, scaricate quando la sezione si avvicina

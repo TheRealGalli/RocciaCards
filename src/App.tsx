@@ -46,10 +46,11 @@ export default function App() {
   // montaggio a scaglioni: prima l'hero, poi le altre sezioni una alla volta, così l'avvio non blocca mai a lungo
   useEffect(() => {
     if (stage >= SECTIONS.length) return
-    let h = 0, r = 0
+    let h = 0, r = 0, idle = false
     const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
-    r = requestAnimationFrame(() => { h = ric ? ric(() => setStage(s => s + 1), { timeout: 300 }) : window.setTimeout(() => setStage(s => s + 1), 60) })
-    return () => { cancelAnimationFrame(r); cancelIdleCallback?.(h); clearTimeout(h) }
+    r = requestAnimationFrame(() => { idle = !!ric; h = ric ? ric(() => setStage(s => s + 1), { timeout: 300 }) : window.setTimeout(() => setStage(s => s + 1), 60) })
+    // attenzione: gli id di requestIdleCallback e di setTimeout sono numerazioni diverse, mai annullare l'uno con l'altro
+    return () => { cancelAnimationFrame(r); if (idle) cancelIdleCallback?.(h); else clearTimeout(h) }
   }, [stage])
 
   const pick = (next: string) => { window.scrollTo({ top: 0, behavior: 'instant' }); setStage(0); setId(next) }
