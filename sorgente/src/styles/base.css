@@ -73,6 +73,5 @@ h1,h2,h3,p{margin:0}
   .m-order{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:60;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;padding:8px 14px;border-radius:16px;
     background:var(--red);color:#fff;text-decoration:none;font:400 20px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:0 14px 40px color-mix(in srgb,var(--red) 55%,transparent),inset 0 0 0 1px #ffffff33}
   .m-order small{font:500 10px/1 var(--mono);letter-spacing:.14em;opacity:.85}
-  .foot{padding-bottom:96px}
 }
 

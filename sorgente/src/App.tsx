@@ -63,7 +63,7 @@ export default function App() {
         {SECTIONS.slice(0, stage).map((S, i) => <S key={i} />)}
       </main>
       <Footer />
-      <a className="m-order" href="#compra">Ordina {deck.name}<small>75 carte · sigillato</small></a>
+      {/* barra fissa "Ordina" del telefono: tolta finché le vendite non sono aperte (stile .m-order in base.css) */}
     </ZoomProvider>
   )
 }

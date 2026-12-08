@@ -6,9 +6,14 @@
 /* ---- traccia con scroll ---- */
 .eg-track{position:relative;margin-top:clamp(8px,2vh,24px)}
 .eg-sticky{position:sticky;top:0;height:100vh;min-height:640px;display:flex;flex-direction:column;padding-top:clamp(62px,8.5vh,86px);overflow:hidden}
-.eg-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;position:relative;z-index:3;pointer-events:none}
+/* testata su due righe che usano tutta la larghezza: [scena | barra delle scene] e sotto [titolo | frase]. Il tavolo guadagna l'altezza risparmiata */
+.eg-top{display:grid;grid-template-columns:minmax(0,max-content) minmax(24ch,1fr);grid-template-areas:"kick prog" "title line";gap:10px clamp(28px,4vw,64px);align-items:end;position:relative;z-index:3;pointer-events:none}
 .eg-top .eg-prog{pointer-events:auto}
-.eg-head{min-width:0}
+.eg-head{display:contents}
+.eg-top .eg-kick{grid-area:kick;align-self:center}
+.eg-top .eg-title{grid-area:title;margin-top:0;min-width:0}
+.eg-top .eg-line{grid-area:line;margin-top:0;justify-self:start;align-self:end;max-width:44ch;padding:2px 0 4px 18px;border-left:2px solid color-mix(in srgb,var(--arc) 55%,transparent)}
+.eg-top .eg-prog{grid-area:prog;justify-self:end;padding-bottom:0}
 /* ---- tema del mazzo: font display, forma dei tasti, entrate della scrittura ----
    Ogni mazzo dichiara solo variabili; il font è nominato solo dal mazzo attivo, quindi il browser scarica solo quello. */
 .mac{--deck-font:var(--display);--df-case:uppercase;--df-ls:.02em;--df-k:1;--df-ck:1;
@@ -69,8 +74,8 @@
   --tick-w:7px;--tick-h:7px;--tick-r:50%}
 
 /* ---- intestazione scena ---- */
-.eg-sticky .eg-head{animation:egHead .7s var(--ease) both}
-@keyframes egHead{from{opacity:0;transform:translateY(18px)}}
+.eg-sticky .eg-head>*{animation:egHead .7s var(--ease) both}
+@keyframes egHead{from{opacity:0;translate:0 18px}}
 .eg-kick{display:inline-flex;align-items:baseline;gap:8px;font-family:var(--deck-font);text-transform:uppercase;letter-spacing:.14em;color:var(--mute);line-height:1}
 .eg-kick em{font-style:normal;font-size:11px}
 .eg-kick b{font-weight:inherit;font-size:30px;letter-spacing:.02em;color:var(--arc);text-shadow:0 0 22px color-mix(in srgb,var(--arc) 55%,transparent);font-variant-numeric:tabular-nums}
@@ -253,7 +258,7 @@
 
 /* ---- versione statica (movimento ridotto, 760–900px): stesso font e stile, niente animazioni ---- */
 .eg-static{display:grid;gap:clamp(48px,7vw,88px);padding:clamp(28px,4vw,48px) 0 clamp(72px,10vw,120px)}
-.eg-static .eg-head,.eg-static .eg-l,.eg-static .eg-w{animation:none}
+.eg-static .eg-head>*,.eg-static .eg-l,.eg-static .eg-w{animation:none}
 .eg-static-sc{min-width:0}
 .eg-arena--static{flex:none;aspect-ratio:1100/600;margin-top:18px}
 .eg-res.is-static{position:relative;left:auto;top:auto;opacity:1;margin:16px auto 0;transform:rotate(-1.2deg)}
@@ -262,12 +267,14 @@
 .eg-notes li{break-inside:avoid;margin-bottom:6px}
 .eg-notes li::marker{font:400 calc(13px * var(--df-ck)) var(--deck-font);color:var(--arc)}
 @media (prefers-reduced-motion:reduce){
-  .mac .eg-l,.mac .eg-w,.mac .eg-cap-t,.mac .eg-head,.mac .eg-combo,.mac .eg-act{animation:none!important}
+  .mac .eg-l,.mac .eg-w,.mac .eg-cap-t,.mac .eg-head>*,.mac .eg-combo,.mac .eg-act{animation:none!important}
   .mac .eg-btn{transition:none}
 }
 
 @media (max-width:1100px){
-  .eg-top{grid-template-columns:1fr}
+  .eg-top{grid-template-columns:1fr;grid-template-areas:"kick" "title" "line" "prog"}
+  .eg-top .eg-line{border-left:0;padding-left:0;max-width:58ch}
+  .eg-top .eg-prog{justify-self:start;margin-top:6px}
   .eg-prog{justify-content:flex-start}
 }
 

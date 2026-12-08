@@ -40,8 +40,6 @@
   .foot-grid{grid-template-columns:1fr 1fr}
   .foot-home{grid-column:1/-1}
   .foot-pile img:nth-child(even){display:none}
-  /* sul telefono resta la barra fissa "Ordina": l'ultima fascia le lascia spazio */
-  .foot-bands i:nth-child(4){height:calc(clamp(30px,5.4vw,84px) + 72px)}
 }
 @media(prefers-reduced-motion:reduce){
   .foot-pile img{opacity:1;animation:none!important}

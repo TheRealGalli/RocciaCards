@@ -65,10 +65,11 @@
 .prod-arrow-r{--cut:11px;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
 .prod-nav.is-off .prod-arrow{visibility:hidden}
 
-.prod-cap{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
-.prod-cap-txt{margin:0;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:5px}
+/* larghezza indipendente dal nome: un nome lungo finisce con i puntini e non sposta né i tasti né il modello */
+.prod-cap{flex:1 1 0;min-width:0;contain:inline-size;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.prod-cap-txt{margin:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:5px}
 .prod-cap-k{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--arc)}
-.prod-cap-n{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+.prod-cap-n{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font:400 clamp(17px,1.7vw,21px)/1.15 var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--gold)}
 .prod-nav.is-off .prod-cap-n{color:var(--ink2)}
 /* pager: 7 tacche inclinate, quella attiva più lunga e accesa */
