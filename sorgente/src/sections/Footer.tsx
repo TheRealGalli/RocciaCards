@@ -13,6 +13,14 @@ const SECTIONS = [
   ['#compra', 'La confezione'],
 ] as const
 
+/* Striscia comune ai quattro siti di Roccia Industries: le gemme, due sedi vuote. Qui Cards è la casa. */
+const GEMS = [
+  ['Music', 'https://www.rocciamusic.com', '#28A833', 'RocciaMusic.com · gemma del Tempo'],
+  ['Games', 'https://rocciagames.com', '#E3000F', 'RocciaGames.com · gemma della Realtà'],
+  ['Cards', './', '#47BCF6', 'RocciaCards.com · gemma dello Spazio'],
+  ['Elixir', 'https://rocciaelixir.com', '#A06BEB', 'RocciaElixir.com · gemma del Potere'],
+] as const
+
 const LEGAL = [
   ['termini.html', 'Termini di servizio'],
   ['privacy.html', 'Privacy policy'],
@@ -63,22 +71,6 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <nav className="foot-col" aria-label={BRAND.group}>
-            <p className="foot-head">{BRAND.group}</p>
-            <ul>
-              {BRAND.family.map(([name, href]) => {
-                const external = href.startsWith('http')
-                return (
-                  <li key={name}>
-                    <a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : { 'aria-current': 'page' as const })}>
-                      {name}{external && <span className="foot-ext" aria-hidden="true"> ↗</span>}
-                    </a>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-
           <nav className="foot-col" aria-label="Note legali">
             <p className="foot-head">Note legali</p>
             <ul>
@@ -92,7 +84,15 @@ export default function Footer() {
         <span className="foot-word">{BRAND.site}</span>
         <Pile />
       </div>
-      <div className="foot-bands" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><p className="ri-nome">Roccia Industries<span> · proprietà del King del Rap</span></p><ul className="ri-gemme">
+          {GEMS.map(([name, href, g, title]) => (
+            <li key={name}>
+              <a href={href} style={{ '--g': g } as CSSProperties} title={title} {...(name === 'Cards' ? { 'aria-current': 'page' as const } : {})}><i />{name}</a>
+            </li>
+          ))}
+          <li className="ri-vuota" aria-hidden="true"><i /></li>
+          <li className="ri-vuota" aria-hidden="true"><i /></li>
+        </ul></div></div>
     </footer>
   )
 }

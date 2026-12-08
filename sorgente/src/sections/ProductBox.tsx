@@ -291,7 +291,7 @@ function drawBottom() {
   ctx.fillStyle = RED_DARK; ctx.fillRect(0, 0, w, h)
   ctx.fillStyle = GOLD; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
   spacing(ctx, 6); ctx.font = `500 24px ${MONO}`
-  ctx.fillText(`${BRAND.site.toUpperCase()} · CONCEPT`, w / 2, h / 2)
+  ctx.fillText(`${BRAND.site.toUpperCase()} · ROCCIA INDUSTRIES`, w / 2, h / 2)
   spacing(ctx, 0)
   paper(ctx, w, h)
   return c

@@ -1,7 +1,7 @@
 # RocciaCards
 
 Sito di RocciaCards.com: mazzi a tema costruiti con il set Marvel Super Heroes, a prezzo fisso e sigillati.
-Concept di prodotto, non in vendita.
+Un sito di Roccia Industries.
 
 ## Com'è fatto il repository
 

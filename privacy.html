@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>RocciaCards.com</title>
-<link rel="icon" type="image/png" sizes="96x96" href="img/icona-96.png?v=2" />
+<link rel="icon" type="image/png" sizes="96x96" href="img/icona-96.png?v=4" />
 <style>
 @font-face{font-family:'Anton';src:url(fonts/anton.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Manrope Variable';src:url(fonts/manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
@@ -14,7 +14,7 @@ body{margin:0;background:#05070D;color:#F3F5F9;font:400 17px/1.7 'Manrope Variab
 a{color:#4DB8F5}
 header{display:flex;align-items:center;gap:14px;padding:18px clamp(20px,5vw,56px);border-bottom:1px solid #1B2233}
 header a{display:inline-flex;align-items:center;gap:12px;color:#F3F5F9;text-decoration:none;font-weight:800;font-size:19px}
-header img{width:36px;height:36px;border-radius:22%}
+header img{display:block;width:36px;height:36px;object-fit:contain}
 main{max-width:760px;margin:0 auto;padding:clamp(36px,6vw,72px) clamp(20px,5vw,32px) 80px}
 h1{font:400 clamp(40px,7vw,72px)/.95 'Anton','Arial Narrow',Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;margin:0 0 10px}
 .date{font:500 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:#8D97A8;margin:0 0 36px}
@@ -23,6 +23,17 @@ p,li{color:#C9D0DC;margin:0 0 12px}
 ul{padding-left:20px;margin:0 0 12px}
 strong{color:#F3F5F9}
 .back{display:inline-block;margin-top:40px;font-weight:700;text-decoration:none}
+.ri{position:absolute;left:0;right:0;bottom:0;height:50%;z-index:3;display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;padding:0 12px;text-align:center}
+.ri .ri-nome{margin:0;padding:0;font:500 clamp(9px,1.5vw,12px)/1 'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.3em;text-transform:uppercase;color:#F5F1EC;opacity:1;white-space:nowrap}
+.ri .ri-nome span{color:rgba(245,241,236,.62)}
+.ri .ri-gemme{display:flex;justify-content:center;align-items:center;gap:0 clamp(10px,2.6vw,24px);list-style:none;margin:0;padding:0}
+.ri .ri-gemme li{margin:0;padding:0}
+.ri .ri-gemme a,.ri .ri-gemme .ri-vuota{display:inline-flex;align-items:center;gap:8px;padding:6px 0;font:500 clamp(9px,1.4vw,11px)/1 'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,241,236,.66);text-decoration:none;transition:color .2s}
+.ri .ri-gemme li i{display:block;width:9px;height:9px;rotate:45deg;background:var(--g);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 12px var(--g)}
+.ri .ri-gemme a:hover,.ri .ri-gemme a[aria-current]{color:#F5F1EC}
+.ri .ri-gemme .ri-vuota i{background:none;box-shadow:none;border:1px solid rgba(245,241,236,.38)}
+@media(max-width:520px){.ri .ri-nome span{display:none}.ri .ri-gemme a{letter-spacing:.08em;gap:6px}}
+.bands{position:relative}
 .bands i{display:block;height:28px}
 .bands i:nth-child(1){background:#4DB8F5}.bands i:nth-child(2){background:#2F8FD0}.bands i:nth-child(3){background:#1C5F96}.bands i:nth-child(4){background:#0F3558}
 </style>
@@ -31,31 +42,31 @@ strong{color:#F3F5F9}
 <header><a href="./"><img src="img/logo-roccia.webp" alt="" width="36" height="36" />RocciaCards.com</a></header>
 <main>
 <h1>Privacy policy</h1>
-<p class="date">Ultimo aggiornamento: 8 dicembre 2026</p>
+<p class="date">Ultimo aggiornamento: 9 dicembre 2026</p>
 
-<h2>1. Titolare del trattamento</h2>
-<p>Il titolare del trattamento è il proprietario del dominio rocciacards.com. I contatti per le richieste sulla privacy saranno pubblicati in questa pagina prima dell'apertura delle vendite.</p>
+<h2>1. Chi risponde dei tuoi dati</h2>
+<p>Il titolare del trattamento è il proprietario del dominio rocciacards.com, che qui si firma il King del Rap. I contatti per le richieste sulla privacy saranno pubblicati in questa pagina prima che si apra la vendita.</p>
 
-<h2>2. Dati che raccogliamo</h2>
-<p><strong>Oggi il sito non raccoglie dati personali.</strong> Non ci sono moduli, registrazioni o ordini. Non usiamo cookie, strumenti di statistica o sistemi di tracciamento. Caratteri e immagini sono serviti dal sito stesso, senza richieste a servizi esterni.</p>
+<h2>2. Che cosa prende il King da te</h2>
+<p><strong>Niente.</strong> Questo sito non raccoglie dati personali: nessun modulo, nessuna registrazione, nessun ordine. Niente cookie, niente statistiche, niente tracciamento. Caratteri e immagini arrivano dal sito stesso, senza richieste a servizi esterni. Il King non ha bisogno dei tuoi dati per regnare.</p>
 
 <h2>3. Dati tecnici di navigazione</h2>
-<p>Il sito è ospitato su GitHub Pages. Come ogni servizio di hosting, GitHub può registrare automaticamente dati tecnici minimi, per esempio l'indirizzo IP e i log di sistema, per ragioni di sicurezza e di funzionamento. RocciaCards non accede a questi dati e non li usa per identificare chi visita il sito.</p>
+<p>Il sito è ospitato su GitHub Pages. Come ogni servizio di hosting, GitHub può registrare da sé dati tecnici minimi, per esempio l'indirizzo IP e i log di sistema, per sicurezza e funzionamento. RocciaCards.com non accede a questi dati e non li usa per sapere chi sei.</p>
 
-<h2>4. Collegamenti ad altri siti</h2>
-<p>Il sito contiene collegamenti a RocciaMusic.com e RocciaGames.com. Ognuno ha la propria informativa.</p>
+<h2>4. Le altre case</h2>
+<p>Il sito porta a RocciaMusic.com, RocciaGames.com e RocciaElixir.com, le altre case di Roccia Industries. Ognuna ha la propria informativa.</p>
 
-<h2>5. Quando apriranno gli ordini</h2>
-<p>Per gestire un ordine serviranno alcuni dati: nome, indirizzo di spedizione, contatto e dati di pagamento, questi ultimi trattati dal fornitore del servizio di pagamento. Prima dell'apertura questa informativa sarà aggiornata con finalità, base giuridica, tempi di conservazione e fornitori coinvolti.</p>
+<h2>5. Quando si aprirà la vendita</h2>
+<p>Per gestire un ordine serviranno alcuni dati: nome, indirizzo di spedizione, un contatto e i dati di pagamento, questi ultimi trattati dal fornitore del servizio di pagamento. Prima di quel giorno questa informativa sarà aggiornata con finalità, base giuridica, tempi di conservazione e fornitori coinvolti.</p>
 
 <h2>6. I tuoi diritti</h2>
-<p>Ai sensi del Regolamento UE 2016/679 (GDPR) hai diritto di accedere ai tuoi dati, chiederne la rettifica, la cancellazione o la limitazione del trattamento, e di proporre reclamo al Garante per la protezione dei dati personali.</p>
+<p>Il Regolamento UE 2016/679 (GDPR) ti dà diritto di accedere ai tuoi dati, di chiederne la rettifica, la cancellazione o la limitazione del trattamento, e di proporre reclamo al Garante per la protezione dei dati personali. Sono tuoi. Il King li rispetta.</p>
 
 <h2>7. Modifiche</h2>
-<p>Possiamo aggiornare questa informativa. La versione valida è quella pubblicata in questa pagina, con la data indicata in alto.</p>
+<p>Questa informativa può cambiare. Vale la versione pubblicata in questa pagina, con la data indicata in alto.</p>
 
 <a class="back" href="./">← Torna a RocciaCards.com</a>
 </main>
-<div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="bands"><i></i><i></i><i></i><i></i><div class="ri"><p class="ri-nome">Roccia Industries<span> · proprietà del King del Rap</span></p><ul class="ri-gemme"><li><a href="https://www.rocciamusic.com" style="--g:#28A833" title="RocciaMusic.com · gemma del Tempo"><i></i>Music</a></li><li><a href="https://rocciagames.com" style="--g:#E3000F" title="RocciaGames.com · gemma della Realtà"><i></i>Games</a></li><li><a href="./" aria-current="page" style="--g:#47BCF6" title="RocciaCards.com · gemma dello Spazio"><i></i>Cards</a></li><li><a href="https://rocciaelixir.com" style="--g:#A06BEB" title="RocciaElixir.com · gemma del Potere"><i></i>Elixir</a></li><li class="ri-vuota" aria-hidden="true"><i></i></li><li class="ri-vuota" aria-hidden="true"><i></i></li></ul></div></div>
 </body>
 </html>

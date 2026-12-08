@@ -10,7 +10,7 @@ export const art = (s: string) => `img/art-${s}.webp`
 export const thumb = (s: string) => `img/b-${s}.webp`      // miniatura per le bolle del cambio mazzo
 export const LOGO = 'img/logo-roccia.webp'
 
-export const BRAND = { site: 'RocciaCards.com', group: 'Roccia Industries', family: [['RocciaMusic.com', 'https://rocciamusic.com'], ['RocciaGames.com', 'https://rocciagames.com'], ['RocciaCards.com', '#top']] as const }
+export const BRAND = { site: 'RocciaCards.com', group: 'Roccia Industries' }
 
 const mods = import.meta.glob<{ default: Deck }>('./decks/*.ts', { eager: true })
 const ORDER = ['stark', 'doom', 'cap', 'thunderbolts', 'hulk', 'quantum', 'kitchen', 'hydra', 'thor', 'wakanda', 'witch', 'ultron', 'shield', 'thanos']

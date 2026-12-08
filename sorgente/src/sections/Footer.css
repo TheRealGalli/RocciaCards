@@ -1,17 +1,16 @@
 /* ---- Footer: colonne, palco con le carte, fasce azzurre RocciaCards ---- */
 .foot{--rc1:#4DB8F5;--rc2:#2F8FD0;--rc3:#1C5F96;--rc4:#0F3558;position:relative;background:#05070D;padding:clamp(48px,6vw,80px) 0 0;border-top:1px solid var(--line);overflow:hidden}
 .foot::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--rc1) 20%,var(--rc1) 80%,transparent);opacity:.8}
-.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:clamp(28px,4vw,56px);align-items:start}
+.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:clamp(28px,4vw,56px);align-items:start}
 .foot-home{display:inline-flex;align-items:center;gap:14px;text-decoration:none;min-height:44px}
-.foot-logo{width:44px;height:44px;border-radius:22%;overflow:hidden;flex:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--rc1) 27%,transparent),0 8px 24px color-mix(in srgb,var(--rc1) 14%,transparent)}
-.foot-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
+.foot-logo{width:44px;height:44px;flex:none}
+.foot-logo img{display:block;width:100%;height:100%;object-fit:contain}
 .foot-site{font:800 26px/1 var(--display);text-transform:uppercase;letter-spacing:.03em}
 .foot-head{font:500 11.5px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--rc1);margin-bottom:12px}
 .foot-col ul{list-style:none;margin:0;padding:0}
 .foot-col a{display:inline-flex;align-items:center;min-height:36px;font-size:15px;color:var(--ink2);text-decoration:none;transition:color .2s var(--ease)}
 .foot-col a:hover{color:var(--ink)}
 .foot-col a[aria-current]{color:var(--ink)}
-.foot-ext{color:var(--mute);margin-left:4px}
 
 /* palco: la scritta grande dietro, le carte che cadono e si ammucchiano sulla prima fascia */
 .foot-stage{position:relative;height:clamp(150px,19vw,270px);margin-top:clamp(28px,4vw,48px)}
@@ -28,6 +27,18 @@
   90%{transform:translateY(0) rotate(calc(var(--r) + 2deg)) scale(var(--s))}
   100%{opacity:1;transform:translateY(0) rotate(var(--r)) scale(var(--s))}
 }
+
+/* striscia Roccia Industries, comune ai quattro siti: sopra le fasce, sopra il palco */
+.ri{position:absolute;left:0;right:0;bottom:0;height:50%;z-index:3;display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;padding:0 12px;text-align:center}
+.ri .ri-nome{margin:0;padding:0;font:500 clamp(9px,1.5vw,12px)/1 var(--mono),ui-monospace,'JetBrains Mono','SF Mono',Menlo,monospace;letter-spacing:.3em;text-transform:uppercase;color:#F5F1EC;opacity:1;white-space:nowrap}
+.ri .ri-nome span{color:rgba(245,241,236,.62)}
+.ri .ri-gemme{display:flex;justify-content:center;align-items:center;gap:0 clamp(10px,2.6vw,24px);list-style:none;margin:0;padding:0}
+.ri .ri-gemme li{margin:0;padding:0}
+.ri .ri-gemme a,.ri .ri-gemme .ri-vuota{display:inline-flex;align-items:center;gap:8px;padding:6px 0;font:500 clamp(9px,1.4vw,11px)/1 var(--mono),ui-monospace,'JetBrains Mono','SF Mono',Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,241,236,.66);text-decoration:none;transition:color .2s}
+.ri .ri-gemme li i{display:block;width:9px;height:9px;rotate:45deg;background:var(--g);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 12px var(--g)}
+.ri .ri-gemme a:hover,.ri .ri-gemme a[aria-current]{color:#F5F1EC}
+.ri .ri-gemme .ri-vuota i{background:none;box-shadow:none;border:1px solid rgba(245,241,236,.38)}
+@media(max-width:520px){.ri .ri-nome span{display:none}.ri .ri-gemme a{letter-spacing:.08em;gap:6px}}
 
 .foot-bands{position:relative;z-index:1}
 .foot-bands i{display:block;height:clamp(30px,5.4vw,84px)}
