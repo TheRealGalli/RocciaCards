@@ -118,7 +118,8 @@ const deck: Deck = {
     scenes: [
       /* 1 · Smash sull'officina. Noi di mano, turno 6: 5 terre + la sesta. HULK SMASH! 2 + Wolverine 4 = 6.
          Hulk, Gamma Goliath è sceso al turno 5: ora può attaccare, ma lo tappiamo per il teamwork (forza 6, ne servono 4).
-         Loro: T2 Hydraulic Helper, T3 Iron Man (il {U} di Helper paga un artefatto), T4 Iron Man ci colpisce per 2;
+         Noi: She-Hulk al turno 4, tolta da Repulsor Blast. In mano 5 carte (12 viste, 5 terre, Hulk, She-Hulk).
+         Loro: T2 Hydraulic Helper, T3 Iron Man (il {U} di Helper paga un artefatto), T4 Repulsor Blast e Iron Man ci colpisce per 2;
          T5 Iron Man Armor 3 + Futurist Forge 2 = 5 terre su 5. Iron Man con l'armatura, 6/5, non ha attaccato contro Hulk con raggiungere.
          Nel nostro turno hanno solo il {U} di Helper, spendibile solo per artefatti: Flying Car costa 3, non arriva.
          Iron Man: 1 + Helper, Forge, Armor = 4, +2/+1 dell'armatura = 6/5. Distrutta l'armatura: 1 + 2 = 3/4.
@@ -127,7 +128,7 @@ const deck: Deck = {
       {
         title: 'Smash sull\'officina',
         line: 'Turno 6 contro Stark Tech: Iron Man con l\'armatura, loro tappati',
-        vs: 'Stark Tech', turn: 6, who: 'noi', lands: 5, oppLands: 5, oppLandsTapped: 5, life: { noi: 18, opp: 20 }, hand: 3, oppHand: 3,
+        vs: 'Stark Tech', turn: 6, who: 'noi', lands: 5, oppLands: 5, oppLandsTapped: 5, life: { noi: 18, opp: 20 }, hand: 5, oppHand: 3,
         ours: ['hulk-gamma-goliath', 'hulk-smash', 'wolverine-fierce-fighter'],
         theirs: ['iron-man-master-of-machines', 'iron-man-armor', 'hydraulic-helper', 'futurist-forge'],
         steps: [

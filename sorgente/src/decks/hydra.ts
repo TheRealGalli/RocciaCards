@@ -109,10 +109,10 @@ const deck: Deck = {
     scenes: [
       {
         title: 'L\'assedio ribalta',
-        line: 'Turno 5 contro S.H.I.E.L.D.: noi a 9, loro a 15 e tappati. Ci resta una pedina',
+        line: 'Turno 5 contro S.H.I.E.L.D.: noi a 12, loro a 15 e tappati. Ci resta una pedina',
         vs: 'S.H.I.E.L.D.',
         turn: 5, who: 'noi', lands: 4, oppLands: 4, oppLandsTapped: 4,
-        life: { noi: 9, opp: 15 }, hand: 3, oppHand: 3,
+        life: { noi: 12, opp: 15 }, hand: 3, oppHand: 3,
         ours: ['avengers-under-siege', 'villain', 'hydra-assault-robot', 'lightning-strike'],
         theirs: ['agent-phil-coulson', 'agent-13-sharon-carter'],
         steps: [
@@ -135,15 +135,15 @@ const deck: Deck = {
       },
       {
         title: 'Fuoco a ogni arrivo',
-        line: 'Turno 6 contro Stark Tech: loro a 4, noi a 7 sotto Iron Man',
+        line: 'Turno 7 contro Stark Tech: loro a 4, noi a 7 sotto Iron Man',
         vs: 'Stark Tech',
-        turn: 6, who: 'noi', lands: 5, oppLands: 5,
+        turn: 7, who: 'noi', lands: 6, oppLands: 6,
         life: { noi: 7, opp: 4 }, hand: 3, oppHand: 2,
         ours: ['madame-hydra', 'hydra-assault-robot', 'agents-of-hydra', 'hydra-troopers', 'villain'],
         theirs: ['iron-man-master-of-machines', 'the-vision'],
         steps: [
           { do: 'turn', who: 'noi', note: 'In aria loro bloccano tutto' },
-          { do: 'land', note: 'Sesta terra' },
+          { do: 'land', note: 'Settima terra' },
           { do: 'cast', card: 'agents-of-hydra', cost: 2, note: 'Al lancio scatta Madame Hydra' },
           { do: 'token', card: 'villain', name: 'Villain 2/1', note: 'Pedina 2/1: è un Villain' },
           { do: 'hit', from: 'hydra-assault-robot', to: 'opp', n: 1, note: 'Entra la pedina: 1 danno' },
@@ -194,7 +194,7 @@ const deck: Deck = {
     ['Thanos', '2 Construct a Cosmic Cube, 2 Hour of Defeat', '2 Agents of HYDRA, 2 Lightning Strike'],
   ],
   matchups: [
-    { vs: 'Stark Tech', text: 'Una gara. Stark Tech deve far entrare artefatti per far crescere Iron Man, noi dobbiamo solo riempire il campo. Lightning Strike va tenuto per Iron Man finché è piccolo; Cruel Alliance lo esilia anche da grande, se tappiamo una pedina per lanciarla. Le pedine con minaccia costringono Stark a bloccare in due. I volanti come The Vision e le armature passano sopra il nostro campo, e Avengers Disassembled dal loro sideboard spazza via tutte le nostre creature piccole.' },
+    { vs: 'Stark Tech', text: 'Una gara. Stark Tech deve far entrare artefatti per far crescere Iron Man, noi dobbiamo solo riempire il campo. Lightning Strike va tenuto per Iron Man finché è piccolo; Cruel Alliance lo esilia anche da grande, se tappiamo una pedina per lanciarla. Le pedine con minaccia costringono Stark a bloccare in due. I volanti come The Vision e le armature passano sopra il nostro campo, e Photon Blast Barrage dal loro sideboard toglie una pedina per ogni copia.' },
     { vs: 'Doom Reigns', text: 'Doom è lento e ha tante rimozioni. Dobbiamo vincere prima che Doctor Doom arrivi con i suoi Doombot 3/3, che bloccano bene le nostre pedine 2/1. M.O.D.O.K. dà -1/-1 alle nostre creature e uccide agenti e pedine: Lightning Strike va tenuto per lui. Il Cubo Cosmico ci ridà carte quando la mano è finita. Dal sideboard HYDRA Infiltration fa scartare due carte e Construct a Cosmic Cube crea una pedina ogni volta che peschiamo la seconda carta del turno.' },
     { vs: 'Hulk', text: 'Il confronto più difficile. Le loro creature sono più grosse e le nostre non bloccano bene, quindi conta chi colpisce prima. Attenzione ad Avengers: Under Siege: i due danni del capitolo II fanno scattare Enrage. Cruel Alliance, lanciata tappando una pedina, esilia qualsiasi mostro senza fargli danni. Dal sideboard entra Hour of Defeat al posto di Lightning Strike.' },
   ],

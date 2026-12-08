@@ -139,11 +139,12 @@ const deck: Deck = {
       /* 2 · Noi di mano. Thor Odinson sceso al turno 5, Loki Laufeyson dal turno 2.
          Loro, turno 5: Abomination (4) + Lightning Strike (2) su Jane = 5 terre + Skrull. She-Hulk non ha attaccato contro Thor 4/4 con cautela: è stappata.
          Loki {1} + Lightning Strike {1}{R} = 3 terre su 6. Valore di mana 2 = forza di Loki: la copia è valida. La copia non è lanciata: prodezza una volta sola (+2/+2).
-         She-Hulk 4/4 prende 3 + 3. Abomination non ha raggiungere. Restano tre terre stappate. */
+         She-Hulk 4/4 prende 3 + 3. Abomination non ha raggiungere. Restano tre terre stappate.
+         Vite: She-Hulk ci ha colpito una volta, al loro turno 4 (noi 16); Jane e Loki li hanno portati a 16. */
       {
         title: 'Un fulmine, due volte',
         line: 'Turno 6 contro Gamma Rage: She-Hulk blocca in volo, loro tappati',
-        vs: 'Gamma Rage', turn: 6, who: 'noi', lands: 5, oppLands: 5, oppLandsTapped: 5, life: { noi: 12, opp: 16 }, hand: 3, oppHand: 2,
+        vs: 'Gamma Rage', turn: 6, who: 'noi', lands: 5, oppLands: 5, oppLandsTapped: 5, life: { noi: 16, opp: 16 }, hand: 3, oppHand: 2,
         tapped: ['undercover-skrull'],
         ours: ['thor-odinson', 'loki-laufeyson', 'lightning-strike'],
         theirs: ['she-hulk-jade-defender', 'abomination-terrifying-titan', 'undercover-skrull'],
@@ -166,11 +167,12 @@ const deck: Deck = {
       /* 3 · Noi di mano. Loro, turno 5: A.I.M. Scientists (4) + Aerial Doombot (1) = cinque terre, tutte tappate. Scientists 4/4 dopo connive.
          Mjölnir {3}{R} + equipaggia degno {1} = 5 terre su 6. Jane pesca per l'Equipaggiamento che entra; Loki pesca per il bersaglio
          dell'abilità di Mjölnir (una volta per turno: l'equipaggiamento e l'attacco di Jane non fanno pescare ancora).
-         Aerial Doombot è un artefatto creatura non pedina: Jane lo esilia e rientra tappato. Jane 3 danni, raddoppiati. */
+         Aerial Doombot è un artefatto creatura non pedina: Jane lo esilia e rientra tappato. Jane 3 danni, raddoppiati.
+         Vite: Jane attacca dal turno 4 (loro 20 - 3 - 3 = 14) e resta tappata: Synthoids 1/3 ci colpisce ai loro turni 3, 4 e 5 (noi 17). */
       {
         title: 'Jane solleva il martello',
-        line: 'Turno 6 contro Doom Reigns: loro a 14 e tappati, noi a 13',
-        vs: 'Doom Reigns', turn: 6, who: 'noi', lands: 5, oppLands: 5, oppLandsTapped: 5, life: { noi: 13, opp: 14 }, hand: 3, oppHand: 3,
+        line: 'Turno 6 contro Doom Reigns: loro a 14 e tappati, noi a 17',
+        vs: 'Doom Reigns', turn: 6, who: 'noi', lands: 5, oppLands: 5, oppLandsTapped: 5, life: { noi: 17, opp: 14 }, hand: 3, oppHand: 3,
         ours: ['the-mighty-thor-jane-foster', 'loki-god-of-mischief', 'mj-lnir-hammer-of-thor'],
         theirs: ['a-i-m-scientists', 'aerial-doombot', 'a-i-m-synthoids'],
         steps: [
@@ -206,7 +208,7 @@ const deck: Deck = {
     ['Doom Reigns: rimozioni e controllo', '3 Kid Loki, 1 Thirst for Knowledge, 1 Blazing Crescendo', '3 Truck Toss, 2 Lightning Strike'],
   ],
   matchups: [
-    { vs: 'Stark Tech', text: 'Iron Man, Master of Machines è 1/4: una Lightning Strike copiata da Loki Laufeyson lo elimina anche con l\'Armatura, Truck Toss solo senza. Quando Jane attacca e lo esilia, rientra tappato e senza equipaggiamenti. Dalla sideboard HULK SMASH! distrugge Iron Man Armor, oppure fa infliggere a Thor i suoi danni a una creatura; lo Scudo no, è indistruttibile. Attenzione a S.H.I.E.L.D. Flying Car, che lo salva dai fulmini, e ad Avengers Disassembled dalla loro sideboard: tre danni a ogni creatura, resta solo Thor Odinson.' },
+    { vs: 'Stark Tech', text: 'Iron Man, Master of Machines è 1/4: una Lightning Strike copiata da Loki Laufeyson lo elimina anche con l\'Armatura, Truck Toss solo senza. Quando Jane attacca e lo esilia, rientra tappato e senza equipaggiamenti. Dalla sideboard HULK SMASH! distrugge Iron Man Armor, oppure fa infliggere a Thor i suoi danni a una creatura; lo Scudo no, è indistruttibile. Attenzione a S.H.I.E.L.D. Flying Car, che lo salva dai fulmini, e a HULK SMASH! dalla loro sideboard, che distrugge Mjölnir.' },
     { vs: 'Doom Reigns', text: 'Partita lunga. Dark Deed dà -4/-4: Thor Odinson si salva se in risposta lanciamo un istantaneo, perché diventa 6/6. Contro Hour of Defeat serve We Say Thee Nay!. Dalla sideboard Kid Loki, un mana: una minaccia che cresce quando peschiamo la seconda carta del turno. M.O.D.O.K. dà -1/-1 alle nostre creature e i tre Loki non reggono: va colpito subito con Lightning Strike. Doctor Doom è indistruttibile: Trickster\'s Stratagem lo rimette nel mazzo. Non esiliarlo con Jane: rientrerebbe con altri due Doombot.' },
     { vs: 'Gamma Rage', text: 'Hulk e She-Hulk hanno raggiungere e fermano i nostri volanti. Una Lightning Strike copiata da Loki fa sei danni e basta per tutti e due; Trickster\'s Stratagem rimette Hulk nel mazzo. Quando Jane attacca, chi ha raggiungere esce e rientra tappato, e Thor passa. She-Hulk può distruggere Mjölnir. The Incredible Hulk non va colpito mentre attacca: ogni danno gli dà un segnalino e un altro combattimento.' },
   ],

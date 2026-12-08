@@ -12,7 +12,7 @@ const deck: Deck = {
   marquee: ['Iron Man, Master of Machines', 'Tony Stark', 'Iron Man Armor', 'War Machine', 'The Vision', 'Iron Lad', 'Ironheart', "Captain America's Shield", 'Pepper Potts', 'S.H.I.E.L.D. Flying Car'],
   fan: ['war-machine-legacy-of-iron', 'tony-stark', 'iron-man-master-of-machines', 'iron-man-armor', 'the-vision'],
   tokens: [{ n: 2, name: 'Treasure' }],   // pedine vere del set (tmsh), incluse oltre le 75 carte
-  price: { main: 29.51, side: 4.11 },
+  price: { main: 29.51, side: 1.90 },
   sale: 64.80,   // prezzo di vendita al pubblico, euro
   list: [
   { title: 'Creature', cards: [
@@ -40,8 +40,8 @@ const deck: Deck = {
     { n: 4, name: 'Stark Industries', key: true }, { n: 3, name: 'Avengers Tower', key: true }, { n: 8, name: 'Island' }, { n: 8, name: 'Mountain' },
   ] },
   { title: 'Sideboard', cards: [
-    { n: 3, name: 'We Say Thee Nay!' }, { n: 2, name: 'I Am Iron Man', key: true }, { n: 2, name: 'Armor Wars', key: true }, { n: 2, name: 'Thirst for Knowledge' },
-    { n: 2, name: "Falcon's Wing Harness" }, { n: 2, name: 'Frozen in Ice' }, { n: 2, name: 'Avengers Disassembled' },
+    { n: 2, name: 'S.H.I.E.L.D. Flying Car', key: true }, { n: 1, name: "Captain America's Shield", key: true }, { n: 1, name: 'Repulsor Blast', key: true }, { n: 1, name: 'Hydraulic Helper', key: true },
+    { n: 2, name: 'Super Suit' }, { n: 2, name: 'Frozen in Ice' }, { n: 2, name: 'HULK SMASH!' }, { n: 2, name: 'We Say Thee Nay!' }, { n: 2, name: 'Photon Blast Barrage' },
   ] },
 ],
   stars: [
@@ -52,7 +52,7 @@ const deck: Deck = {
   { slug: 'the-vision', name: 'The Vision', copies: 2, role: 'L\'androide', text: 'Nato dal lavoro di Stark. 2/5 volante: a ogni nostra magia non creatura sceglie tra pescare, diventare indistruttibile o colpire due volte.' },
   { slug: 'captain-america-s-shield', name: "Captain America's Shield", copies: 1, role: 'Howard Stark, 1943', text: 'Lo Scudo costruito dal padre di Tony: +0/+8, indistruttibile, e quando chi lo porta attacca tappa una creatura avversaria.' },
   { slug: 'iron-lad-diverging-destiny', name: 'Iron Lad, Diverging Destiny', copies: 1, role: 'L\'armatura del futuro', text: 'Artefatto volante a tre mana che non si tappa per attaccare. Guarda la prima carta del mazzo: se è un artefatto, la peschiamo.' },
-  { slug: 'i-am-iron-man', name: 'I Am Iron Man', copies: 4, role: 'La frase', text: 'Due nel mazzo, due in sideboard. Istantaneo: un nostro artefatto o una creatura diventa un 4/4 volante fino a fine turno, e peschiamo una carta.', quote: 'Any questions?', by: 'Tony Stark' },
+  { slug: 'i-am-iron-man', name: 'I Am Iron Man', copies: 2, role: 'La frase', text: 'Istantaneo: un nostro artefatto o una creatura diventa un 4/4 volante fino a fine turno, e peschiamo una carta.', quote: 'Any questions?', by: 'Tony Stark' },
   { slug: 'stark-industries-executive', name: 'Stark Industries Executive', copies: 3, role: 'Pepper Potts', text: 'Per due mana crea un Tesoro: mana in più e un artefatto in più in campo.', quote: 'Tony\'s ideas are . . . expensive. Someone has to make sure we can put them into practice.', by: 'Pepper Potts' },
   { slug: 'shuri-wakandan-inventor', name: 'Shuri, Wakandan Inventor', copies: 3, role: 'L\'ingegnere', text: 'Ogni artefatto costa un mana in meno: Iron Man scende a tre. E può trasformare un artefatto nella copia di un altro per un turno.' },
   { slug: 's-h-i-e-l-d-flying-car', name: 'S.H.I.E.L.D. Flying Car', copies: 2, role: 'Il prototipo di Howard', text: 'Si gioca in qualsiasi momento: se l\'avversario prova a distruggere Iron Man, lo porta via e lo riporta a fine turno.' },
@@ -104,12 +104,13 @@ const deck: Deck = {
       { t: 'Proteggi', d: "S.H.I.E.L.D. Flying Car porta Iron Man al sicuro quando l'avversario prova a eliminarlo. I Am Iron Man trasforma un artefatto in un 4/4 volante e pesca una carta." },
     ],
     scenes: [
-      /* 1 · Noi di mano. T2 Helper, T3 Iron Man (3 terre + {U} di Helper: è un artefatto), T4 Forge e primo attacco (loro a 17).
+      /* 1 · Noi di mano. T2 Helper, T3 Iron Man (3 terre + {U} di Helper: è un artefatto), T4 Forge e primo attacco (loro a 17, Iron Man pesca).
+         Mano: 7 + 4 pescate + Forge + Iron Man - 4 terre - 3 permanenti = 6.
          Loro: T2 Skrull, T4 Hulk con 4 terre + Skrull: tutto tappato nel nostro turno 5. Repulsor {3}{R} = 4 terre su 5. */
       {
         title: 'Repulsor contro Hulk',
         line: 'Turno 5 contro Gamma Rage: Hulk appena sceso, loro tappati',
-        vs: 'Gamma Rage', turn: 5, who: 'noi', lands: 4, oppLands: 4, oppLandsTapped: 4, life: { noi: 20, opp: 17 }, hand: 4, oppHand: 4,
+        vs: 'Gamma Rage', turn: 5, who: 'noi', lands: 4, oppLands: 4, oppLandsTapped: 4, life: { noi: 20, opp: 17 }, hand: 6, oppHand: 4,
         tapped: ['undercover-skrull'],
         ours: ['iron-man-master-of-machines', 'hydraulic-helper', 'futurist-forge', 'repulsor-blast'],
         theirs: ['hulk-gamma-goliath', 'undercover-skrull'],
@@ -185,11 +186,12 @@ const deck: Deck = {
   { turn: 'Sei mana', title: 'I am Iron Man', text: 'Tony Stark indossa l\'armatura: The Invincible Iron Man, 5/5 volante con rapidità, e ogni combattimento mette in campo un artefatto gratis. Con Arc Reactor succede un turno prima.', cards: ['tony-stark-back', 'arc-reactor'] },
 ],
   sideGuide: [
-  ['Mazzi aggressivi di creature', '2 Avengers Disassembled, 2 Frozen in Ice', '1 Vision Quest, 1 Arc Reactor, 1 Ironheart, Clever Champion, 1 Iron Lad, Diverging Destiny'],
-  ['Mazzi di contromagie', '3 We Say Thee Nay!, 2 Armor Wars', '3 Repulsor Blast, 2 Hydraulic Helper'],
-  ['Creature grosse o con abilità forti', '2 Frozen in Ice', '2 Hydraulic Helper'],
-  ['Rimozioni su Iron Man', '2 I Am Iron Man, 2 Falcon\'s Wing Harness', '1 Vision Quest, 3 Hydraulic Helper'],
-  ['Partite lunghe', '2 Thirst for Knowledge', '2 Hydraulic Helper'],
+  ['Gamma Rage e Quantum Realm: creature grosse', '2 Frozen in Ice, 1 Repulsor Blast, 1 Captain America\'s Shield', '2 I Am Iron Man, 1 Vision Quest, 1 Arc Reactor'],
+  ['HYDRA e Street Justice: tante creature piccole', '2 Photon Blast Barrage, 1 Hydraulic Helper, 1 Captain America\'s Shield', '2 I Am Iron Man, 1 Vision Quest, 1 Arc Reactor'],
+  ['Doom Reigns e Scarlet Witch & Vision: controllo e magie', '2 We Say Thee Nay!, 2 S.H.I.E.L.D. Flying Car', '3 Hydraulic Helper, 1 Captain America\'s Shield'],
+  ['Mad Titan, Thor e S.H.I.E.L.D.: Cosmic Cube, Mjölnir, Helicarrier', '2 HULK SMASH!', '2 I Am Iron Man'],
+  ['Thunderbolts e Wakanda Throne: rimozioni su Iron Man', '2 Super Suit, 2 S.H.I.E.L.D. Flying Car, 2 Frozen in Ice', '2 I Am Iron Man, 1 Vision Quest, 1 Arc Reactor, 2 Stark Industries Executive'],
+  ['Ultron Unbound e Wings & Shield', '2 Photon Blast Barrage, 2 Frozen in Ice', '2 I Am Iron Man, 1 Vision Quest, 1 Arc Reactor'],
 ],
   matchups: [],
 }

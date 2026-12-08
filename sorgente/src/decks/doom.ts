@@ -12,7 +12,7 @@ const deck: Deck = {
   marquee: ['Doctor Doom', 'Aerial Doombot', 'Castle Doom', 'Doom Reigns Supreme', 'Doombot', 'M.O.D.O.K.', 'A.I.M.', 'The Masters of Evil', 'Cosmic Cube'],
   fan: ['aerial-doombot', 'castle-doom', 'doctor-doom', 'doom-reigns-supreme', 'm-o-d-o-k'],
   tokens: [{ n: 4, name: 'Doombot' }, { n: 3, name: 'Robot Villain' }, { n: 2, name: 'Villain' }],   // pedine vere del set (tmsh), incluse oltre le 75 carte
-  price: { main: 21.81, side: 1.00 },
+  price: { main: 21.81, side: 0.90 },
   sale: 44.80,   // prezzo di vendita al pubblico, euro
   list: [
   { title: 'Creature', cards: [
@@ -38,8 +38,8 @@ const deck: Deck = {
     { n: 3, name: 'Castle Doom', key: true }, { n: 4, name: 'A.I.M. Labs' }, { n: 2, name: 'Villainous Hideout' }, { n: 8, name: 'Swamp' }, { n: 7, name: 'Island' },
   ] },
   { title: 'Sideboard', cards: [
-    { n: 3, name: 'Depower' }, { n: 2, name: 'We Say Thee Nay!' }, { n: 2, name: 'Cruel Alliance' }, { n: 2, name: 'Hour of Defeat' },
-    { n: 2, name: 'Stolen Stark Tech' }, { n: 2, name: 'Super-Skrull' }, { n: 2, name: 'Frozen in Ice' },
+    { n: 3, name: 'Cruel Alliance' }, { n: 2, name: 'Hour of Defeat' }, { n: 2, name: 'Frozen in Ice' }, { n: 2, name: 'Depower' },
+    { n: 2, name: 'We Say Thee Nay!' }, { n: 2, name: 'Super-Skrull' }, { n: 2, name: 'Decoy Ploy' },
   ] },
 ],
   stars: [
@@ -127,7 +127,7 @@ const deck: Deck = {
         result: 'Da uno contro due a quattro contro uno: Doom indistruttibile, noi a 10',
       },
       /* 2 · Noi di mano. M.O.D.O.K. in campo da due turni: le creature loro hanno -1/-1.
-         Iron Man 1/4 +1 (Helper è un altro artefatto) -1/-1 = 2/3. Helper 2/3 -1/-1 = 1/2, ha difensore e non vola.
+         Iron Man 1/4 +1 (Helper è un altro artefatto) -1/-1 = 1/3. Helper 2/3 -1/-1 = 1/2, ha difensore e non vola.
          Dark Deed 2 + Doctor Doom 6 = 8 terre su 8. Doom + 2 Doombot = tre Villain: 5 → 2.
          Senza Iron Man nessuno blocca i volanti: M.O.D.O.K. 2 + Aerial Doombot 1. Loro senza carte in mano. */
       {
@@ -155,7 +155,8 @@ const deck: Deck = {
       },
       /* 3 · Loro di mano, noi di rimando: quattro terre, due spese nel nostro turno 4, due aperte per We Say Thee Nay!.
          Teamwork 2: Synthoid 1 + Aerial Doombot 1. Hulk costa tutte e cinque le loro terre: non possono pagare {4}.
-         Nostro turno 5: quinta terra, Castle Doom ({3}, {T}, sacrifica un artefatto) = 4 terre su 5. */
+         Loro di mano: 5 terre al loro turno 5, noi 4 al nostro turno 4. Vite 15/15: Aerial Doombot ha colpito 3 volte, il piano ha drenato.
+         Nostro turno 5: pescata, quinta terra, Castle Doom ({3}, {T}, sacrifica un artefatto) = 4 terre su 5. */
       {
         title: 'Niente Hulk, un Doombot',
         line: 'Turno 5 di Gamma Rage: lanciano Hulk, noi con due terre aperte',
@@ -171,6 +172,7 @@ const deck: Deck = {
           { do: 'bin', card: 'hulk-gamma-goliath', note: 'Nessun mana libero: Hulk annullato' },
           { do: 'bin', card: 'we-say-thee-nay' },
           { do: 'turn', who: 'noi', note: 'Tocca a noi: si stappa tutto' },
+          { do: 'draw', n: 1, note: 'Pescata del turno' },
           { do: 'land', note: 'Quinta terra' },
           { do: 'pay', n: 4, note: 'Castle Doom: 3 mana e si tappa' },
           { do: 'destroy', card: 'a-i-m-synthoids', note: 'Sacrifichiamo il Synthoid' },
@@ -190,10 +192,10 @@ const deck: Deck = {
   { turn: 'Partita lunga', title: 'Doom non resta morto', text: 'Se l\'avversario riesce a eliminarlo, Too Evil to Stay Dead lo riporta in campo con altri due Doombot. The Masters of Evil trasformano l\'esercito in 5/4.', cards: ['too-evil-to-stay-dead', 'the-masters-of-evil'] },
 ],
   sideGuide: [
-  ['Mazzi aggressivi di creature', '3 Depower, 2 Cruel Alliance, 2 Frozen in Ice', '2 We Say Thee Nay!, 1 Construct a Cosmic Cube, 1 Robot Domination, 1 The Masters of Evil, 2 Too Evil to Stay Dead'],
-  ['Mazzi di contromagie e controllo', '2 We Say Thee Nay!, 2 Super-Skrull', '3 Dark Deed, 1 Hour of Defeat'],
-  ['Creature grosse', '2 Hour of Defeat, 2 Frozen in Ice', '3 Dark Deed, 1 Robot Domination'],
-  ['Rimozioni su Doctor Doom', '2 Stolen Stark Tech', '1 Robot Domination, 1 Construct a Cosmic Cube'],
+  ['Gamma Rage, Wings & Shield, S.H.I.E.L.D.: un attaccante grosso alla volta', '2 Hour of Defeat, 2 Depower, 2 Frozen in Ice', '2 We Say Thee Nay!, 1 Construct a Cosmic Cube, 1 Robot Domination, 2 Visions of Villainy'],
+  ['Thor, Stark Tech, Scarlet Witch & Vision, Ultron Unbound: magie, artefatti e volanti', '2 We Say Thee Nay!, 2 Super-Skrull', '1 Robot Domination, 1 The Masters of Evil, 2 A.I.M. Synthoids'],
+  ['Thunderbolts, Quantum Realm, Wakanda Throne: creature che tornano, crescono o sono indistruttibili', '3 Cruel Alliance', '2 We Say Thee Nay!, 1 Robot Domination'],
+  ['Street Justice, HYDRA, Mad Titan: rimozioni su Doom e M.O.D.O.K.', '2 Decoy Ploy', '2 We Say Thee Nay!'],
 ],
   matchups: [],
 }

@@ -144,8 +144,9 @@ const deck: Deck = {
         ours: ['winter-soldier-icy-assassin', 'dark-deed', 'red-guardian-super-soldier'],
         theirs: ['hulk-gamma-goliath', 'she-hulk-jade-defender'],
         steps: [
-          { do: 'counter', card: 'she-hulk-jade-defender', n: 1, note: 'Power-up già usato: She-Hulk 5/5' },
           { do: 'land', who: 'opp', note: 'Sesta terra: la loro mano è vuota' },
+          { do: 'pay', who: 'opp', n: 3, note: 'Power-up di She-Hulk, tre mana' },
+          { do: 'counter', card: 'she-hulk-jade-defender', n: 1, note: 'She-Hulk 5/5' },
           { do: 'attack', card: 'hulk-gamma-goliath', note: 'Hulk 6/5, travolgere' },
           { do: 'attack', card: 'she-hulk-jade-defender', note: 'She-Hulk 5/5, travolgere' },
           { do: 'block', card: 'winter-soldier-icy-assassin', on: 'she-hulk-jade-defender', note: 'Winter Soldier blocca She-Hulk' },
@@ -199,7 +200,7 @@ const deck: Deck = {
     ['S.H.I.E.L.D.: un attaccante da solo', '2 Widow\'s Bite, 1 Red Guardian, Super-Soldier', '1 Ghost, Spectral Saboteur, 1 White Widow, Free Agent, 1 Avengers Assemble!'],
   ],
   matchups: [
-    { vs: 'Stark Tech', text: 'Iron Man vola e cresce con ogni artefatto, e i nostri bloccanti non volano. Dark Deed lo uccide finché ha costituzione 4 o meno, Web Up lo esilia. The Sentry tiene il cielo, e dal sideboard Moonstone vola con lui. Attenzione ad Avengers Disassembled dal loro sideboard: tre danni a ogni creatura, ma con la Conspiracy in campo i nostri Villain tornano.' },
+    { vs: 'Stark Tech', text: 'Iron Man vola e cresce con ogni artefatto, e i nostri bloccanti non volano. Dark Deed lo uccide finché ha costituzione 4 o meno, Web Up lo esilia. The Sentry tiene il cielo, e dal sideboard Moonstone vola con lui. Dal loro sideboard entra Photon Blast Barrage, un danno a creatura per ogni copia: prende solo i nostri Villain più piccoli, e con la Conspiracy in campo tornano.' },
     { vs: 'Doom Reigns', text: 'Doom vuole scambiare rimozioni contro creature, e qui siamo più forti: la Conspiracy trasforma ogni loro Dark Deed in una carta sprecata. Doctor Doom è indistruttibile finché ha un artefatto creatura o un Plan: lo togliamo con Web Up. Dal sideboard entrano la quarta Conspiracy e Ghost, che con il lampo evita le magie a velocità stregoneria; il Siero esce, perché un\'Aura contro tante rimozioni è un rischio.' },
     { vs: 'Thanos', text: 'Lo schiocco di Thanos distrugge tutte le creature con valore di mana pari o dispari, a scelta: i nostri Villain muoiono, ma con la Conspiracy tornano. The Sentry è indistruttibile. Thanos è un 4/4 con tocco letale e legame vitale: Dark Deed lo uccide, Web Up lo esilia, Hour of Defeat dal sideboard lo distrugge.' },
   ],

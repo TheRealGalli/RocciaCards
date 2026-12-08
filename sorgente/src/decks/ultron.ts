@@ -179,18 +179,19 @@ const deck: Deck = {
         ],
         result: 'Sette danni, loro a 6: e Vision 6/9 resta stappata a difendere',
       },
-      /* 3 · Noi di mano, loro di rimando: Hulk {3}{R}{G} al loro turno 5, cinque terre tappate. She-Hulk dal turno 4, rimasta a difendere.
-         Turno 6: Daggers 1 + copia 2 + Synthoids 2 = 5 terre su 6. Tre artefatti entrano: tre danni dall'Assault Robot.
+      /* 3 · Noi di mano, loro di rimando: Hulk {3}{R}{G} al loro turno 6, cinque terre tappate su sei (con una non hanno istantanei utili).
+         She-Hulk dal turno 4, rimasta a difendere. Loro a 3: 17 danni tra ping, attacchi e magie chiedono almeno sei turni nostri.
+         Turno 7: Daggers 1 + copia 2 + Synthoids 2 = 5 terre su 7. Tre artefatti entrano: tre danni dall'Assault Robot.
          La copia dei Daggers è un Robot Villain 2/2 indistruttibile. Niente combattimento contro Hulk e She-Hulk. */
       {
         title: 'Tre arrivi, tre colpi',
-        line: 'Turno 6 contro Gamma Rage: loro a 3 dietro Hulk, terre tappate',
-        vs: 'Gamma Rage', turn: 6, who: 'noi', lands: 5, oppLands: 5, oppLandsTapped: 5,
+        line: 'Turno 7 contro Gamma Rage: loro a 3 dietro Hulk, una terra aperta',
+        vs: 'Gamma Rage', turn: 7, who: 'noi', lands: 6, oppLands: 6, oppLandsTapped: 5,
         life: { noi: 7, opp: 3 }, hand: 3, oppHand: 2,
         ours: ['ultron-artificial-malevolence', 'hydra-assault-robot', 'machinesmith-automaton', 'vibranium-energy-daggers', 'a-i-m-synthoids'],
         theirs: ['hulk-gamma-goliath', 'she-hulk-jade-defender'],
         steps: [
-          { do: 'land', note: 'Sesta terra' },
+          { do: 'land', note: 'Settima terra' },
           { do: 'cast', card: 'vibranium-energy-daggers', cost: 1, note: 'Pugnali di vibranio' },
           { do: 'hit', from: 'hydra-assault-robot', to: 'opp', n: 1, note: 'Loro a 2' },
           { do: 'counter', card: 'machinesmith-automaton', n: 1 },

@@ -189,7 +189,7 @@ const deck: Deck = {
           { do: 'token', card: 'clue', name: 'Indizio', note: 'Agent 13 indaga' },
           { do: 'hit', from: 's-h-i-e-l-d-helicarrier', to: 'opp', n: 5, note: 'Iron Man da solo non può bloccare' },
         ],
-        result: 'Cinque danni dal cielo: servono due volanti per fermarlo, Stark Tech ne ha uno',
+        result: 'Cinque danni dal cielo, loro a 0: servono due volanti per fermarlo, Stark Tech ne ha uno',
       },
     ],
   },

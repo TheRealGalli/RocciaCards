@@ -147,8 +147,10 @@ const deck: Deck = {
     scenes: [
       {
         title: 'Lo scudo a Sam',
-        line: 'Turno 5 contro HYDRA: loro a 15, tappati dopo Crossbones; noi a 12',
-        vs: 'HYDRA', turn: 5, who: 'noi', lands: 4, oppLands: 4, oppLandsTapped: 4,
+        /* Loro di mano, cinque terre: T3 HYDRA Troopers, T4 Crossbones, T5 Madame Hydra (Crossbones prende un segnalino e ci toglie 2).
+           Noi: T2 Coulson, T3 Sam, T4 Patriot + lo scudo = 9 mana in quattro terre. */
+        line: 'Turno 5 contro HYDRA: loro a 15, appena scesa Madame Hydra; noi a 12',
+        vs: 'HYDRA', turn: 5, who: 'noi', lands: 4, oppLands: 5, oppLandsTapped: 4,
         life: { noi: 12, opp: 15 }, hand: 3, oppHand: 1,
         ours: ['captain-america-wings-of-freedom', 'agent-phil-coulson', 'patriot-shield-wielder', 'captain-america-s-shield'],
         theirs: ['hydra-troopers', 'madame-hydra', 'crossbones-malicious-mercenary'],
@@ -171,8 +173,10 @@ const deck: Deck = {
       },
       {
         title: 'Steve copre, Sam colpisce',
-        line: 'Turno 5 contro Thunderbolts: Dark Deed in arrivo, noi con due terre aperte',
-        vs: 'Thunderbolts', turn: 5, who: 'opp', lands: 5, landsTapped: 3, oppLands: 5, oppLandsTapped: 0,
+        /* Loro di mano, nel loro turno 6. Noi cinque terre in cinque turni: Patriot 2, Sam 3, scudo 2 + equipaggia 2, Steve 3 = 12 mana;
+           al nostro turno 5 Steve, tre terre tappate. Poi il nostro turno 6. */
+        line: 'Turno 6 contro Thunderbolts: Dark Deed in arrivo, noi con due terre aperte',
+        vs: 'Thunderbolts', turn: 6, who: 'opp', lands: 5, landsTapped: 3, oppLands: 5, oppLandsTapped: 0,
         life: { noi: 14, opp: 13 }, hand: 2, oppHand: 3,
         ours: ['captain-america-super-soldier', 'captain-america-wings-of-freedom', 'patriot-shield-wielder', 'captain-america-s-shield'],
         theirs: ['winter-soldier-icy-assassin', 'black-widow-double-agent', 'dark-deed'],
@@ -236,7 +240,7 @@ const deck: Deck = {
     ['HYDRA: pedine con minaccia e Avengers: Under Siege', '2 Raft Security Officer, 1 Captain America, Super-Soldier, 1 Take Up the Shield, 1 Helicarrier Strike, 1 Brave Brawler', '2 Agent 13, Sharon Carter, 2 Super-Soldier Serum, 1 Avengers Assemble!, 1 War Machine, Legacy of Iron'],
   ],
   matchups: [
-    { vs: 'Stark Tech', text: 'Iron Man, 1/4 volante, blocca Sam: i suoi 3 danni non bastano. Ma quando Sam attacca lo scudo lo tappa, e da tappato Super Villain Lockup lo esilia; se blocca, Helicarrier Strike con il gioco di squadra gli dà 4 danni. Repulsor Blast non uccide Sam con lo scudo. Attenzione ad Avengers Disassembled dalla loro sideboard: 3 danni a ogni creatura, i nostri Hero piccoli muoiono.' },
+    { vs: 'Stark Tech', text: 'Iron Man, 1/4 volante, blocca Sam: i suoi 3 danni non bastano. Ma quando Sam attacca lo scudo lo tappa, e da tappato Super Villain Lockup lo esilia; se blocca, Helicarrier Strike con il gioco di squadra gli dà 4 danni. Repulsor Blast non uccide Sam con lo scudo. Attenzione a Photon Blast Barrage dalla loro sideboard: un danno a creatura per ogni copia, i nostri Hero più piccoli muoiono.' },
     { vs: 'Doom Reigns', text: 'Il pericolo è M.O.D.O.K.: dà -1/-1 alle nostre creature, e Sam senza scudo, Maria Hill e Brave Brawler muoiono. Non abbiamo più il fulmine: lo fermiamo con Helicarrier Strike se attacca o blocca, o con lo scudo che lo tappa e Super Villain Lockup che lo esilia; dalla sideboard Web Up. Dark Deed non uccide Sam con lo scudo, Hour of Defeat sì: Patriot, Steve e Take Up the Shield rispondono. Doctor Doom è indistruttibile finché hanno un artefatto creatura o un Piano: lo scudo lo tappa e Super Villain Lockup lo esilia.' },
     { vs: 'Gamma Rage', text: 'Le loro creature sono più grosse e Hulk e She-Hulk hanno raggiungere: Sam non passa libero in volo, ma lo scudo tappa un bloccante a ogni attacco. Il gigante tappato dallo scudo finisce in Super Villain Lockup; Helicarrier Strike con il gioco di squadra fa 4 danni a chi blocca. Non colpire il loro The Incredible Hulk mentre attacca: ogni danno gli dà un segnalino e un altro combattimento. Dalla sideboard Murdock\'s Crusade esilia chi ha costituzione 4 o più.' },
   ],
