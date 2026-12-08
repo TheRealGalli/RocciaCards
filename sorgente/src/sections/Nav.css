@@ -20,6 +20,8 @@
 .nav-cta{display:inline-flex;align-items:center;min-height:38px;padding:0 18px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font:700 13px/1 var(--body);letter-spacing:.04em;box-shadow:0 0 0 1px #ff4d6a40 inset,0 8px 24px color-mix(in srgb,var(--red) 25%,transparent);transition:background-color .25s var(--ease),transform .25s var(--ease)}
 .nav-cta:hover{background:var(--red2);transform:translateY(-1px)}
 
+.nav-ig{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink);transition:color .25s var(--ease)}
+.nav-ig:hover{color:var(--rc1)}
 .nav-burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg2) 67%,transparent);cursor:pointer;position:relative;padding:0}
 .nav-burger span{position:absolute;left:13px;right:13px;height:1.5px;background:var(--ink);transition:transform .3s var(--ease)}
 .nav-burger span:first-child{top:17px}
