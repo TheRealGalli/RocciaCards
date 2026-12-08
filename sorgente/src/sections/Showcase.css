@@ -110,3 +110,22 @@
   .scc-tilt{transform:none}
   .sc-thumb:hover img,.sc-thumb[aria-selected="true"] img{transform:none}
 }
+
+/* ---- cellulare: la carta grande, subito sotto la striscia per scegliere, poi poche righe ad altezza fissa.
+   Toccando una carta non si sposta niente: cambia solo la carta e il testo nel suo riquadro. ---- */
+@media(max-width:760px){
+  .sc .wrap{display:flex;flex-direction:column}
+  .sc-head .lead{display:none}
+  .sc-stage{display:contents}
+  .sc-visual{order:1;margin-top:26px;gap:10px}
+  .sc-cardbox{width:min(74vw,330px)}
+  .sc-hint,.sc-flipbtn{min-height:40px}
+  .sc-rail{order:2;margin-top:6px;padding-top:12px;padding-bottom:26px}
+  .sc-info{order:3;display:block;height:206px;overflow:hidden;margin-top:6px}
+  .sc-role{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sc-name{font-size:clamp(30px,9vw,40px);line-height:.95;margin-top:8px;text-wrap:wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:1.9em}
+  .sc-slash,.sc-name-back,.sc-face,.sc-quote,.sc-chip-dfc{display:none}
+  .sc-chips{margin-top:10px}
+  .sc-text{margin-top:10px;font-size:15.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .m-how{order:4}
+}

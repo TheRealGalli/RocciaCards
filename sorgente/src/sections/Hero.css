@@ -155,3 +155,18 @@
 .hero-deck:not([aria-selected="true"]):hover::after{opacity:1;transform:translate(-50%,0)}
 @media(max-width:900px){.hero-arrow{display:none}.hero-decks{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin-top:14px;padding:6px 2px 10px;gap:8px}.hero-decks::-webkit-scrollbar{display:none}
   .hero-deck-art{width:42px;height:42px}.hero-deck[aria-selected="true"] .hero-deck-art{width:46px;height:46px}.hero-deck::after{display:none}}
+
+/* ---- cellulare: titolo, ventaglio di carte subito sotto, due tasti. Il testo lungo resta al computer ---- */
+@media(max-width:760px){
+  .hero-grid{gap:0;padding-top:26px}
+  .hero-copy{display:contents}
+  .hero-copy>.eyebrow{order:0}
+  .hero-title{order:1}
+  .hero-tagline{order:2;margin-top:10px}
+  .hero-pitch{display:none}
+  .hero-fan{order:3;height:clamp(250px,74vw,380px);margin-top:4px}
+  .hero-ctas{order:4;flex-direction:row;align-items:stretch;gap:10px;margin-top:6px}
+  .hero-ctas .hero-btn{flex:1 1 0;min-width:0;justify-content:center;padding-inline:12px;white-space:nowrap}
+  .hero-ctas .hero-btn span{display:none}
+  .hero-stats{order:5;margin-top:18px}
+}
