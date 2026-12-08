@@ -1,4 +1,7 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BRAND, LOGO } from '../data'
+
+const BACK = 'img/card-back.webp'
 import './Footer.css'
 
 const SECTIONS = [
@@ -15,37 +18,31 @@ const LEGAL = [
   ['privacy.html', 'Privacy policy'],
 ] as const
 
-/* Mascotte RocciaCards: una carta con la spada del logo, disegnata a pixel (1 unità = 1 pixel del disegno).
-   Disegno originale. Due fotogrammi di passo (gruppi .a e .b) alternati in CSS. */
-function Mascot() {
-  const ink = '#0B1020', paper = '#F3F5F9', blue = '#4DB8F5', deep = '#2F8FD0', steel = '#DDE6F2'
+/* Valanga: quando si arriva in fondo, una manciata di carte (dorso) cade e si ammucchia sul bordo della prima fascia.
+   Posizioni fisse, niente caso: [x in %, rotazione finale, rotazione di partenza, ritardo in s, scala]. */
+const PILE: [number, number, number, number, number][] = [
+  [3, -14, 160, .0, 1], [9, 82, -200, .32, .94], [15, 9, 240, .12, 1.04], [22, -31, -120, .5, .96], [28, 96, 300, .22, 1],
+  [35, 17, -260, .62, 1.06], [41, -8, 180, .06, .95], [47, -77, -150, .42, 1], [53, 24, 220, .7, 1.03], [59, -19, -310, .16, .97],
+  [65, 88, 140, .54, 1], [71, 6, -190, .28, 1.05], [77, -27, 270, .66, .95], [83, 13, -230, .1, 1], [89, -84, 200, .46, .98], [94, 21, -170, .36, 1.02],
+]
+
+function Pile() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect() } }, { threshold: .6 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   return (
-    <svg className="foot-mascot" viewBox="0 0 22 21" shapeRendering="crispEdges" aria-hidden="true">
-      <g className="foot-mascot-body">
-        {/* spada, tenuta in diagonale */}
-        {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={15 + i} y={6 - i} width="1" height="1" fill={paper} />)}
-        {[0, 1, 2, 3, 4].map(i => <rect key={i} x={15 + i} y={5 - i} width="1" height="1" fill={steel} />)}
-        <rect x="13" y="5" width="1" height="1" fill={steel} /><rect x="16" y="8" width="1" height="1" fill={steel} />
-        <rect x="14" y="6" width="1" height="1" fill={steel} /><rect x="15" y="7" width="1" height="1" fill={steel} />
-        <rect x="13" y="7" width="2" height="2" fill={paper} />
-        {/* la carta */}
-        <rect x="2" y="1" width="10" height="14" fill={paper} />
-        <rect x="3" y="2" width="8" height="12" fill={blue} />
-        <rect x="3" y="11" width="8" height="3" fill={deep} />
-        {/* occhi, guardano avanti */}
-        <rect x="6" y="5" width="1" height="2" fill={ink} /><rect x="9" y="5" width="1" height="2" fill={ink} />
-        {/* seme al centro */}
-        <rect x="7" y="9" width="1" height="3" fill={paper} /><rect x="6" y="10" width="3" height="1" fill={paper} />
-      </g>
-      <g className="foot-mascot-a" fill={paper}>
-        <rect x="4" y="16" width="2" height="4" /><rect x="4" y="20" width="3" height="1" />
-        <rect x="8" y="16" width="2" height="2" /><rect x="9" y="18" width="3" height="1" />
-      </g>
-      <g className="foot-mascot-b" fill={paper}>
-        <rect x="4" y="16" width="2" height="2" /><rect x="5" y="18" width="3" height="1" />
-        <rect x="8" y="16" width="2" height="4" /><rect x="8" y="20" width="3" height="1" />
-      </g>
-    </svg>
+    <div ref={ref} className={'foot-pile' + (on ? ' is-in' : '')}>
+      {PILE.map(([x, r, r0, d, s], i) => (
+        <img key={i} src={BACK} alt="" loading="lazy" decoding="async" width={126} height={176}
+          style={{ left: x + '%', '--r': r + 'deg', '--r0': r0 + 'deg', '--d': d + 's', '--s': s } as CSSProperties} />
+      ))}
+    </div>
   )
 }
 
@@ -93,7 +90,7 @@ export default function Footer() {
 
       <div className="foot-stage" aria-hidden="true">
         <span className="foot-word">{BRAND.site}</span>
-        <span className="foot-walk"><Mascot /></span>
+        <Pile />
       </div>
       <div className="foot-bands" aria-hidden="true"><i /><i /><i /><i /></div>
     </footer>

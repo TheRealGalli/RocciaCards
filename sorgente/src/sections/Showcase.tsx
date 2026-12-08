@@ -145,16 +145,24 @@ export default function Showcase() {
           ref={railRef} className="sc-rail" role="tablist" aria-label="Scegli una carta" onKeyDown={onKey}
           variants={railGroup} initial={enter} whileInView="show" viewport={{ once: true, amount: 0.2 }}
         >
-          {STARS.map((s, i) => (
-            <motion.button
-              key={s.slug} variants={rise} type="button" role="tab" id={`sc-tab-${i}`}
-              ref={el => { tabs.current[i] = el }}
-              className="sc-thumb" aria-selected={i === idx} aria-controls="sc-panel" tabIndex={i === idx ? 0 : -1}
-              aria-label={s.name.replace(' // ', ', ')} onClick={() => select(i)}
-            >
-              <img src={img(s.slug)} alt="" width={488} height={680} loading="lazy" draggable={false} />
-              <span className="sc-thumb-n" aria-hidden="true">{pad(i + 1)}</span>
-            </motion.button>
+          {/* due righe centrate: metà sopra, metà sotto; se sono dispari quella in più va sotto. Sul telefono le righe si sciolgono nella striscia che scorre */}
+          {[STARS.slice(0, Math.floor(STARS.length / 2)), STARS.slice(Math.floor(STARS.length / 2))].map((row, r) => (
+            <div className="sc-row" key={r}>
+              {row.map((s, k) => {
+                const i = r ? Math.floor(STARS.length / 2) + k : k
+                return (
+                  <motion.button
+                    key={s.slug} variants={rise} type="button" role="tab" id={`sc-tab-${i}`}
+                    ref={el => { tabs.current[i] = el }}
+                    className="sc-thumb" aria-selected={i === idx} aria-controls="sc-panel" tabIndex={i === idx ? 0 : -1}
+                    aria-label={s.name.replace(' // ', ', ')} onClick={() => select(i)}
+                  >
+                    <img src={img(s.slug)} alt="" width={488} height={680} loading="lazy" draggable={false} />
+                    <span className="sc-thumb-n" aria-hidden="true">{pad(i + 1)}</span>
+                  </motion.button>
+                )
+              })}
+            </div>
           ))}
         </motion.div>
         <div className="m-only m-how">
