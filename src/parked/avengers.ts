@@ -1,0 +1,135 @@
+import type { Deck } from '../decks/types'
+
+/* Avengers Assemble — verde-bianco, Eroi. Ogni Eroe che entra rende più forti gli altri. */
+const deck: Deck = {
+  id: 'avengers',
+  name: 'Avengers Assemble',
+  hero: 'Avengers',
+  side: 'Eroi',
+  title: ['AVENGERS', 'ASSEMBLE'],
+  hud: 'Roccia · New York 01',
+  colors: 'Verde-bianco',
+  tagline: 'Il mazzo di Captain America. Tutto Marvel Super Heroes.',
+  pitch: 'Da soli sono forti, insieme sono gli Avengers. Captain America protegge la squadra, Black Panther e Agent Phil Coulson la fanno crescere, e con Avengers Assemble! ogni Eroe prende +2/+2. 75 carte nuove, sigillate, pronte da giocare.',
+  tag: 'Avengers',
+  marquee: [
+    'Captain America', 'Black Panther', 'Agent Phil Coulson', 'Avengers Assemble!', 'The Thing',
+    'Captain Marvel', 'Tigra', 'She-Hulk', 'Origin of the Avengers', 'Earth\'s Mightiest Heroes',
+  ],
+  fan: ['black-panther-vanguard', 'agent-phil-coulson', 'captain-america-super-soldier', 'avengers-assemble', 'the-thing-ben-grimm'],
+  list: [
+    { title: 'Creature', cards: [
+      { n: 3, name: 'Captain America, Super-Soldier', key: true },
+      { n: 3, name: 'Agent Phil Coulson', key: true },
+      { n: 2, name: 'Tigra, Feline Fury' },
+      { n: 4, name: 'Hero in Training', key: true },
+      { n: 2, name: 'Captain America, Wings of Freedom', key: true },
+      { n: 3, name: 'Black Panther, Vanguard', key: true },
+      { n: 1, name: 'She-Hulk, Jade Defender' },
+      { n: 2, name: 'Wakandan Royal Guard', key: true },
+      { n: 1, name: 'Captain Marvel, Earth\'s Protector' },
+      { n: 2, name: 'The Thing, Ben Grimm', key: true },
+    ] },
+    { title: 'Magie e incantesimi', cards: [
+      { n: 3, name: 'Avengers Assemble!', key: true },
+      { n: 3, name: 'Origin of the Avengers', key: true },
+      { n: 1, name: 'Earth\'s Mightiest Heroes', key: true },
+      { n: 1, name: 'Captain America\'s Shield' },
+      { n: 2, name: 'Super Villain Lockup' },
+      { n: 1, name: 'Epic Fight' },
+      { n: 2, name: 'Go Nuts!' },
+    ] },
+    { title: 'Terre', cards: [
+      { n: 2, name: 'Avengers Tower', key: true }, { n: 2, name: 'Birnin Zana Plaza' }, { n: 12, name: 'Plains' }, { n: 8, name: 'Forest' },
+    ] },
+    { title: 'Sideboard', cards: [
+      { n: 2, name: 'Murdock\'s Crusade' }, { n: 2, name: 'Web Up' }, { n: 2, name: 'Guerrilla Gorilla' }, { n: 2, name: 'Helicarrier Strike' },
+      { n: 2, name: 'Spider-Man, To the Rescue' }, { n: 2, name: 'Take Up the Shield' }, { n: 1, name: 'Super Villain Lockup' },
+      { n: 1, name: 'She-Hulk, Jade Defender' }, { n: 1, name: 'Captain America\'s Shield' },
+    ] },
+  ],
+  price: { main: 15.82, side: 2.06 },
+  stars: [
+    { slug: 'captain-america-super-soldier', name: 'Captain America, Super-Soldier', copies: 3, role: 'Il capitano', text: '3/2 con attacco improvviso a tre mana. Entra con un segnalino scudo: il primo danno o la prima distruzione toglie lo scudo al posto suo. Finché ha lo scudo, noi e gli altri nostri Eroi abbiamo anti-malocchio.' },
+    { slug: 'avengers-assemble', name: 'Avengers Assemble!', copies: 3, role: 'Il grido', text: 'Incantesimo con lampo a cinque mana. I nostri Eroi prendono +2/+2. A ogni fine turno, se abbiamo attaccato con un Eroe o se ne è entrato uno, peschiamo una carta.' },
+    { slug: 'black-panther-vanguard', name: 'Black Panther, Vanguard', copies: 3, role: 'Il re', text: '4/4 a quattro mana. Ogni volta che entra un altro nostro Eroe che non è una pedina, scegliamo: una pedina Soldato 1/1 bianca, oppure +1/+1 a tutte le nostre creature fino a fine turno.' },
+    { slug: 'agent-phil-coulson', name: 'Agent Phil Coulson', copies: 3, role: 'L\'agente', text: '2/2 con cautela a due mana. Tappandolo mettiamo un segnalino +1/+1 su ogni altro Eroe che controlliamo. Più Eroi ci sono, più rende.' },
+    { slug: 'origin-of-the-avengers', name: 'Origin of the Avengers', copies: 3, role: 'L\'origine', text: 'Saga a due mana. Capitolo I: scrutiamo 2. Capitolo II: mettiamo in campo dalla mano un Eroe di costo 3 o meno, gratis; se non lo facciamo, peschiamo. Capitolo III: un segnalino +1/+1 su ogni nostra creatura.' },
+    { slug: 'hero-in-training', name: 'Hero in Training', copies: 4, role: 'La recluta', text: '2/2 a tre mana che entrando ci fa pescare una carta. Se controlliamo già un altro Eroe, guadagniamo anche 2 punti vita.' },
+    { slug: 'captain-america-wings-of-freedom', name: 'Captain America, Wings of Freedom', copies: 2, role: 'Le ali', text: '3/1 volante con attacco improvviso e salvaguardia 1. Quando attacca, ogni altro nostro Eroe prende +X/+X fino a fine turno, dove X è la sua costituzione. Con Avengers Assemble! in campo X è 3.' },
+    { slug: 'wakandan-royal-guard', name: 'Wakandan Royal Guard', copies: 2, role: 'La guardia', text: '4/4 con cautela a cinque mana. Entrando mette un segnalino +1/+1 su una creatura; se è un altro Eroe, ne mette due.' },
+    { slug: 'the-thing-ben-grimm', name: 'The Thing, Ben Grimm', copies: 2, role: 'Il rinforzo', text: '7/7 con travolgere a sei mana. Ogni volta che uno o più nostri Eroi infliggono danno a un giocatore, prende due segnalini +1/+1.' },
+    { slug: 'earth-s-mightiest-heroes', name: 'Earth\'s Mightiest Heroes', copies: 1, role: 'La chiamata', text: 'Stregoneria a sei mana: riveliamo le prime otto carte del mazzo e mettiamo in campo una creatura. Con lavoro di squadra 5, cioè tappando creature con forza totale 5 o più, le mettiamo in campo tutte. Il resto va al cimitero.' },
+    { slug: 'captain-marvel-earth-s-protector', name: 'Captain Marvel, Earth\'s Protector', copies: 1, role: 'La più forte', text: '5/4 con lampo, volare e legame vitale a cinque mana. Più avanti si potenzia: un segnalino +1/+1 e un segnalino indistruttibile.' },
+    { slug: 'tigra-feline-fury', name: 'Tigra, Feline Fury', copies: 2, role: 'La cacciatrice', text: '2/1 con lampo e travolgere a due mana. Ogni volta che guadagniamo punti vita prende un segnalino +1/+1: Hero in Training, Birnin Zana Plaza e Captain Marvel la fanno crescere.' },
+  ],
+  lineage: {
+    title: ['Gli eroi più potenti', 'della Terra'],
+    lead: 'Un soldato, un re, un agente e un mostro di roccia. Da soli combattono, insieme diventano una squadra.',
+    items: [
+      { art: 'captain-america-super-soldier', tag: 'Il capitano', name: 'Captain America', text: 'Steve Rogers, il super-soldato. Con lo scudo protegge tutta la squadra.' },
+      { art: 'black-panther-vanguard', tag: 'Il re', name: 'Black Panther', text: 'T\'Challa, re del Wakanda. Ogni Eroe che arriva gli porta rinforzi.' },
+      { art: 'agent-phil-coulson', tag: 'L\'agente', name: 'Phil Coulson', text: 'L\'uomo dello S.H.I.E.L.D. che ha creduto negli Avengers prima di tutti.' },
+      { art: 'origin-of-the-avengers', tag: 'L\'origine', name: 'Origin of the Avengers', text: 'Il giorno in cui gli eroi decisero di combattere insieme.' },
+      { art: 'avengers-tower', tag: 'La base', name: 'Avengers Tower', text: 'La torre di New York: dà mana agli Eroi e ne cerca altri nel mazzo.' },
+      { art: 'the-thing-ben-grimm', tag: 'Il rinforzo', name: 'The Thing', text: 'Ben Grimm dei Fantastici Quattro. Cresce ogni volta che la squadra colpisce.' },
+    ],
+  },
+  engine: {
+    title: ['Ogni Eroe,', 'più forte la squadra'],
+    lead: 'Con Avengers Assemble! in campo ogni nostro Eroe prende +2/+2, e a fine turno peschiamo una carta se un Eroe ha attaccato o è entrato. Captain America è già in campo: fai entrare gli altri Avengers e guarda quanta forza aggiungono.',
+    card: 'avengers-assemble',
+    itemsLabel: 'Eroi del mazzo',
+    items: [
+      { slug: 'captain-america-super-soldier', name: 'Captain America, Super-Soldier', short: 'Captain America' },
+      { slug: 'agent-phil-coulson', name: 'Agent Phil Coulson', short: 'Coulson' },
+      { slug: 'tigra-feline-fury', name: 'Tigra, Feline Fury', short: 'Tigra' },
+      { slug: 'hero-in-training', name: 'Hero in Training', short: 'Recluta' },
+      { slug: 'captain-america-wings-of-freedom', name: 'Captain America, Wings of Freedom', short: 'Cap volante' },
+      { slug: 'black-panther-vanguard', name: 'Black Panther, Vanguard', short: 'Black Panther' },
+      { slug: 'she-hulk-jade-defender', name: 'She-Hulk, Jade Defender', short: 'She-Hulk' },
+      { slug: 'wakandan-royal-guard', name: 'Wakandan Royal Guard', short: 'Guardia reale' },
+      { slug: 'captain-marvel-earth-s-protector', name: 'Captain Marvel, Earth\'s Protector', short: 'Captain Marvel' },
+      { slug: 'the-thing-ben-grimm', name: 'The Thing, Ben Grimm', short: 'The Thing' },
+    ],
+    start: ['captain-america-super-soldier'],
+    mainLabel: 'Forza in più alla squadra',
+    main: c => `+${2 * c}`,
+    mainUnit: 'forza',
+    sum: c => `${c} ${c === 1 ? 'Eroe' : 'Eroi'} in campo · ognuno +2/+2`,
+    subLabel: 'Carta pescata a fine turno',
+    sub: c => (c > 0 ? '1' : '0'),
+    note: c =>
+      c === 0 ? 'Nessun Eroe in campo: Avengers Assemble! aspetta la squadra.'
+      : c === 1 ? 'Un Eroe da solo prende +2/+2. Il bello comincia quando ne arrivano altri.'
+      : c < 5 ? `${c} Eroi, ${2 * c} punti di forza in più. Se un Eroe attacca o entra, a fine turno peschiamo.`
+      : `${c} Eroi con +2/+2 ciascuno: ${2 * c} punti di forza in più in un solo attacco.`,
+    empty: 'Il campo è vuoto. Fai entrare un Eroe per cominciare.',
+    fine: 'La demo conta solo il +2/+2 di Avengers Assemble! sulla forza. Non conta la forza base degli Eroi, le pedine Soldato e il +1/+1 di Black Panther, i segnalini di Agent Phil Coulson, Wakandan Royal Guard e The Thing, né il bonus d\'attacco di Captain America, Wings of Freedom. La pesca a fine turno è una sola, anche con più Eroi.',
+    panels: [
+      { t: 'Raduna', d: 'Origin of the Avengers mette in campo un Eroe gratis, Hero in Training pesca, Captain America dà anti-malocchio agli altri Eroi finché ha lo scudo.' },
+      { t: 'Rafforza', d: 'Black Panther crea un Soldato o dà +1/+1 per ogni Eroe che entra. Agent Phil Coulson e Wakandan Royal Guard mettono segnalini +1/+1 sulla squadra.' },
+      { t: 'Avanza', d: 'Avengers Assemble! dà +2/+2 a tutti gli Eroi e pesca. The Thing cresce a ogni colpo, Earth\'s Mightiest Heroes porta in campo i rinforzi.' },
+    ],
+  },
+  play: [
+    { turn: 'Turni 1-2', title: 'Si forma la squadra', text: 'Origin of the Avengers al secondo turno: scrutiamo 2 e prepariamo il capitolo II. In alternativa Agent Phil Coulson o Tigra.', cards: ['origin-of-the-avengers', 'agent-phil-coulson', 'tigra-feline-fury'] },
+    { turn: 'Turno 3', title: 'Arriva il capitano', text: 'Il capitolo II di Origin mette in campo gratis Captain America o Hero in Training, e con il mana del turno ne lanciamo un altro. Captain America con lo scudo protegge tutti gli altri Eroi.', cards: ['captain-america-super-soldier', 'hero-in-training', 'origin-of-the-avengers'] },
+    { turn: 'Turno 4', title: 'Il re prende il comando', text: 'Black Panther entra in campo: da qui ogni Eroe che arriva porta un Soldato 1/1 o +1/+1 a tutti. Coulson si tappa e mette un segnalino su ogni altro Eroe.', cards: ['black-panther-vanguard', 'agent-phil-coulson'] },
+    { turn: 'Turno 5', title: 'Avengers, uniti!', text: 'Avengers Assemble! con lampo alla fine del turno avversario, oppure Wakandan Royal Guard con due segnalini su un Eroe. Ogni Eroe prende +2/+2 e a fine turno peschiamo.', cards: ['avengers-assemble', 'wakandan-royal-guard'] },
+    { turn: 'Partita lunga', title: 'I rinforzi', text: 'The Thing cresce di due segnalini ogni volta che i nostri Eroi colpiscono l\'avversario. Earth\'s Mightiest Heroes, pagato con lavoro di squadra, mette in campo tutte le creature tra le prime otto carte.', cards: ['the-thing-ben-grimm', 'earth-s-mightiest-heroes', 'captain-marvel-earth-s-protector'] },
+  ],
+  sideGuide: [
+    ['Creature grosse (Gamma Rage)', '2 Murdock\'s Crusade, 2 Web Up, 2 Helicarrier Strike, 1 Captain America\'s Shield', '2 Go Nuts!, 2 Tigra, Feline Fury, 1 Epic Fight, 1 Earth\'s Mightiest Heroes, 1 Origin of the Avengers'],
+    ['Artefatti e volanti (Stark Tech)', '2 Guerrilla Gorilla, 2 Web Up, 1 She-Hulk, Jade Defender', '2 Go Nuts!, 2 Tigra, Feline Fury, 1 Earth\'s Mightiest Heroes'],
+    ['Rimozioni mirate (Doom Reigns, Thanos)', '2 Take Up the Shield, 2 Spider-Man, To the Rescue', '2 Super Villain Lockup, 1 Epic Fight, 1 Captain America\'s Shield'],
+    ['Mazzi veloci di creature (HYDRA, S.H.I.E.L.D.)', '2 Helicarrier Strike, 1 Super Villain Lockup', '1 Earth\'s Mightiest Heroes, 1 Epic Fight, 1 She-Hulk, Jade Defender'],
+  ],
+  matchups: [
+    { vs: 'Stark Tech', text: 'Le loro minacce volano: Iron Man, The Vision e le armature passano sopra i nostri Eroi di terra. Noi abbiamo poche creature che bloccano in aria, quindi dobbiamo correre più veloce di loro. Dopo il sideboard Guerrilla Gorilla e Web Up tolgono di mezzo i loro artefatti migliori.' },
+    { vs: 'Doom Reigns', text: 'Le loro rimozioni bersagliano: con Captain America e il suo scudo in campo gli altri Eroi hanno anti-malocchio. Ma Dark Deed dà -4/-4 e uccide Captain America stesso, perché lo scudo ferma solo danno e distruzione. Partita di pazienza: conviene allargare il campo prima che Doctor Doom si stabilizzi.' },
+    { vs: 'Gamma Rage', text: 'Le loro creature sono più grosse delle nostre una contro una. Noi rispondiamo con il numero: tanti Eroi, segnalini e Avengers Assemble!. Murdock\'s Crusade esilia una creatura con costituzione 4 o più, e Captain America\'s Shield trasforma un Eroe in un muro.' },
+  ],
+}
+
+export default deck

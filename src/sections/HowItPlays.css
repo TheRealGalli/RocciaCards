@@ -1,0 +1,155 @@
+.hp{padding-bottom:0;background:linear-gradient(180deg,var(--bg),var(--bg2) 50%,var(--bg))}
+.hp-rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.hp-rv.is-in{opacity:1;transform:none}
+.hp-head{margin-bottom:clamp(28px,5vw,56px)}
+.hp-turn{font:500 12.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--arc)}
+.hp-turn>span:first-child{color:var(--gold);margin-right:6px}
+.hp-text{color:var(--ink2);font-size:clamp(16px,1.4vw,19px);line-height:1.6;max-width:44ch;margin-top:14px}
+
+/* fan */
+.hp-fan{--cw:clamp(104px,30vw,150px);position:relative;width:calc(var(--cw)*(1 + (var(--c) - 1)*.62));height:calc(var(--cw)*1.4 + 20px);max-width:100%}
+.hp-card{position:absolute;top:0;mask-size:100% 100%;left:calc(var(--i)*var(--cw)*.62);width:var(--cw);padding:0;border:0;background:none;cursor:zoom-in;border-radius:4.75%/3.5%;
+  transform:translateY(var(--y)) rotate(var(--r));transform-origin:50% 100%;transition:transform .5s var(--ease),filter .3s;z-index:var(--i)}
+.hp-card:hover,.hp-card:focus-visible{transform:translateY(calc(var(--y) - 14px)) rotate(var(--r)) scale(1.04);z-index:10}
+.hp-card .card-img{pointer-events:none}
+
+/* desktop */
+@property --vr{syntax:'<percentage>';inherits:true;initial-value:150%}
+.hp-track,.hp-sticky{display:none}
+@media(min-width:900px){
+  .hp-mobile{display:none}
+  .hp-track{display:block;position:relative}
+  .hp-sticky{display:flex;align-items:center;position:sticky;top:0;height:100vh;min-height:620px;overflow:hidden}
+  .hp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:center;width:min(var(--wrap),100% - 2*var(--pad))}
+  .hp-left{display:flex;gap:clamp(22px,3vw,40px);align-items:stretch;height:min(56vh,460px)}
+  .hp-rail{position:relative;width:44px;flex:none;margin:22px 0}
+  .hp-rail-line,.hp-rail-fill{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px}
+  .hp-rail-line{background:var(--line2)}
+  .hp-rail-fill{background:var(--arc);transform-origin:top;box-shadow:0 0 12px var(--arc);transition:transform .15s linear}
+  .hp-node{position:absolute;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1px solid var(--line2);background:var(--bg);color:var(--mute);font:500 12px/1 var(--mono);letter-spacing:.08em;cursor:pointer;display:grid;place-items:center;transition:all .4s var(--ease)}
+  .hp-node.on{border-color:var(--arc);color:var(--arc)}
+  .hp-node.cur{background:var(--arc);color:#04121a;box-shadow:0 0 0 6px color-mix(in srgb,var(--arc) 13%,transparent),0 0 24px color-mix(in srgb,var(--arc) 40%,transparent)}
+  .hp-texts{position:relative;flex:1;display:grid;align-items:center}
+  .hp-txt{grid-area:1/1;opacity:0;transform:translateY(22px);transition:opacity .5s var(--ease),transform .6s var(--ease);pointer-events:none}
+  .hp-txt.on{opacity:1;transform:none;pointer-events:auto}
+  .hp-big{font:800 clamp(38px,4.4vw,64px)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em;margin-top:16px}
+  .hp-right{display:grid;place-items:center}
+  .hp-stage{grid-area:1/1;display:grid;place-items:center;opacity:0;transform:translateY(30px) scale(.97);transition:opacity .55s var(--ease),transform .7s var(--ease);pointer-events:none}
+  .hp-stage.on{opacity:1;transform:none;pointer-events:auto}
+  .hp-fan{--cw:clamp(150px,15.5vw,235px)}
+  .hp-stage:not(.on) .hp-card{transform:translateY(40px) rotate(0)}
+
+  /* layer FX + HUD + parola chiave: dietro al contenuto, mai cliccabili */
+  .hp-sticky>.hp-grid{position:relative;z-index:2}
+  .hp-fx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .hp-hud{position:absolute;z-index:1;top:clamp(76px,11vh,110px);left:50%;transform:translateX(-50%);width:min(var(--wrap),100% - 2*var(--pad));display:flex;align-items:center;gap:18px;
+    font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:color-mix(in srgb,var(--arc) 70%,transparent);pointer-events:none}
+  .hp-hud-bar{flex:1;height:1px;background:var(--line2);position:relative;overflow:hidden}
+  .hp-hud-bar i{position:absolute;inset:0;background:var(--arc);transform-origin:left;box-shadow:0 0 10px var(--arc)}
+  .hp-kw{position:absolute;z-index:1;left:0;right:0;bottom:clamp(14px,3vh,34px);overflow:hidden;pointer-events:none;
+    mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .hp-kw-in{display:flex;white-space:nowrap;animation:hpKw .9s var(--ease) both}
+  .hp-kw span{font:900 clamp(64px,9vw,132px)/1 var(--display);text-transform:uppercase;letter-spacing:.01em;color:transparent;
+    -webkit-text-stroke:1px color-mix(in srgb,var(--arc) 30%,transparent);padding-right:.3em}
+  .hp-kw b{font-weight:inherit;-webkit-text-stroke:1px color-mix(in srgb,var(--gold) 45%,transparent)}
+  @keyframes hpKw{from{opacity:0;filter:blur(6px);letter-spacing:.12em}}
+  .hp-step{display:inline-block;font:800 15px/1 var(--display);letter-spacing:.06em;padding:4px 7px;border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);border-radius:4px;vertical-align:middle}
+  .hp-txt.on:not(.skim) .hp-step{animation:hpStep .7s var(--ease) both}
+  /* scroll veloce: i passi intermedi scorrono "mossi", il lettering vero parte solo sul passo d'arrivo */
+  .hp-txt.skim{transition-duration:.18s}
+  .hp-txt.skim .hp-big{opacity:.5;filter:blur(2px);transform:skewX(-8deg) translateX(-6px)}
+  .hp-txt.skim .hp-text{opacity:.4;filter:blur(1.5px)}
+  .hp-combo{margin-left:6px;padding:5px 9px;border:1px solid var(--gold);border-radius:4px;color:var(--gold);letter-spacing:.16em;animation:hpCombo .5s cubic-bezier(.34,1.8,.5,1) both;
+    box-shadow:0 0 18px color-mix(in srgb,var(--gold) 35%,transparent)}
+  .hp-combo b{font:800 15px/1 var(--display);letter-spacing:.04em;margin-left:4px}
+  @keyframes hpCombo{from{transform:scale(1.9) rotate(-6deg);opacity:0}}
+  /* MOSSA COMBINATA (durata fissa 1.2 s, sincronizzata col layer FX): le carte attraversate si raccolgono in fila,
+     si caricano, il colpo le prende (lampo) e spariscono; poi la fase d'arrivo entra pulita */
+  .hp-gather{grid-area:1/1;position:relative;z-index:3;display:flex;justify-content:center;align-items:center;pointer-events:none;width:100%}
+  .hp-gather img{width:clamp(70px,6.4vw,104px);margin:0 calc(clamp(70px,6.4vw,104px) * -.18);border-radius:4.75%/3.5%;box-shadow:0 10px 30px #000a;
+    animation:hpGather 1.2s linear both}
+  @keyframes hpGather{
+    0%{opacity:0;transform:translate(var(--gx),var(--gy)) rotate(calc(var(--k) * 9deg - 20deg)) scale(.85)}
+    24%{opacity:1;transform:none;animation-timing-function:ease-in-out}
+    44%{transform:translateY(-6px);filter:brightness(1.25) drop-shadow(0 0 14px var(--arc))}
+    54%{transform:translateY(-2px) scale(1.03);filter:brightness(2.4) drop-shadow(0 0 26px var(--arc2))}
+    58%{opacity:1;transform:scale(1.08);filter:brightness(4)}
+    72%{opacity:0;transform:translateY(-14px) scale(1.3);filter:brightness(5) blur(6px)}
+    100%{opacity:0;transform:scale(1.3)}}
+  [data-super] .hp-stage{opacity:0!important;transition:none!important}
+  [data-super] .hp-stage .hp-card{animation:none!important}
+  .hp-sup{pointer-events:none}
+  .hp-sup-big{font:900 clamp(48px,5.6vw,84px)/.95 var(--display);text-transform:uppercase;margin-top:16px;color:transparent;-webkit-text-stroke:1.5px var(--gold);
+    animation:hpSup 1.2s var(--ease) both;text-shadow:0 0 30px color-mix(in srgb,var(--gold) 30%,transparent)}
+  .hp-sup-big b{color:var(--gold);-webkit-text-stroke:0}
+  @keyframes hpSup{0%{opacity:0;transform:translateX(-20px) skewX(-10deg);letter-spacing:.2em}30%{opacity:1;transform:none;letter-spacing:.01em}56%{transform:scale(1.06)}62%{transform:none}85%{opacity:1}100%{opacity:0}}
+  .hp-txt.hp-sup{transition:opacity .15s}
+  /* indietro veloce: riavvolgimento pulito, niente ingressi ripetuti delle carte */
+  .is-rewind .hp-stage{transition:opacity .12s,transform .12s}
+  .is-rewind .hp-stage.on .hp-card,.is-rewind .hp-stage .hp-card{animation:none!important}
+  .is-rewind .hp-txt{transition-duration:.12s}
+  @keyframes hpStep{0%{transform:scale(1.8) rotate(-8deg);opacity:0;filter:blur(4px)}60%{transform:scale(.92)}}
+  .hp-big{text-shadow:0 2px 24px var(--bg)}
+  .hp-text{text-shadow:0 1px 12px var(--bg)}
+
+  /* ventaglio: ingresso a tema, con rimbalzo; l'ultimo fotogramma è lo stato normale (hover intatto) */
+  .hp-stage.on .hp-card{animation:var(--fan-anim,hpIn) .8s cubic-bezier(.34,1.5,.64,1) backwards;animation-delay:calc(var(--i)*75ms + 140ms)}
+  [data-fx=stark] .hp-stage.on .hp-card{--fan-anim:hpStark}
+  [data-fx=doom] .hp-stage.on .hp-card{--fan-anim:hpDoom}
+  [data-fx=hulk] .hp-stage.on .hp-card{--fan-anim:hpHulk;animation-timing-function:cubic-bezier(.5,0,.75,0)}
+  [data-fx=thor] .hp-stage.on .hp-card{--fan-anim:hpThor}
+  [data-fx=hydra] .hp-stage.on .hp-card{--fan-anim:hpHydra}
+  [data-fx=shield] .hp-stage.on .hp-card{--fan-anim:hpShield}
+  /* THANOS: le carte che escono si sbriciolano (maschere --dz0..9 generate dal layer FX), le nuove si ricompongono dalla polvere */
+  [data-fx=thanos] .hp-stage{transition:opacity .2s .8s,transform .7s var(--ease)}
+  [data-fx=thanos] .hp-stage.on{transition:opacity .25s,transform .7s var(--ease)}
+  [data-fx=thanos] .hp-stage:not(.on) .hp-card{transform:translateY(var(--y)) rotate(var(--r));animation:hpDustOut .8s linear forwards}
+  [data-fx=thanos] .hp-stage.on .hp-card{--fan-anim:hpDustIn;animation-duration:.75s;animation-timing-function:linear;animation-delay:calc(var(--i)*60ms + 300ms)}
+  /* THUNDERBOLTS: il Vuoto avanza su ogni carta fino a farne una sagoma nera, poi le nuove emergono dal nero */
+  [data-fx=thunderbolts] .hp-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(ellipse 75% 70% at 50% 46%,transparent var(--vr),color-mix(in srgb,var(--arc) 55%,transparent) calc(var(--vr) + 3%),#000 calc(var(--vr) + 16%))}
+  [data-fx=thunderbolts] .hp-stage{transition:opacity .2s .6s,transform .7s var(--ease)}
+  [data-fx=thunderbolts] .hp-stage.on{transition:opacity .25s,transform .7s var(--ease)}
+  [data-fx=thunderbolts] .hp-stage:not(.on) .hp-card{transform:translateY(var(--y)) rotate(var(--r));animation:hpVoidOut .55s cubic-bezier(.5,0,.8,.4) forwards}
+  [data-fx=thunderbolts] .hp-stage.on .hp-card{--fan-anim:hpBolts;animation-duration:.9s;animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-delay:calc(var(--i)*70ms + 420ms)}
+  [data-fx=witch] .hp-stage.on .hp-card{--fan-anim:hpWitch}
+  /* i cinque mazzi nuovi: ingresso proprio (solo transform/opacity, più un clip a scatti per Ultron) */
+  [data-fx=cap] .hp-stage.on .hp-card{--fan-anim:hpCap;animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  [data-fx=wakanda] .hp-stage.on .hp-card{--fan-anim:hpWakanda;animation-duration:.6s;animation-timing-function:cubic-bezier(.2,.9,.3,1.2)}
+  [data-fx=quantum] .hp-stage.on .hp-card{--fan-anim:hpQuantum}
+  [data-fx=ultron] .hp-stage.on .hp-card{--fan-anim:hpUltron;animation-duration:.6s;animation-timing-function:steps(1,end)}
+  [data-fx=kitchen] .hp-stage.on .hp-card{--fan-anim:hpKitchen;animation-duration:.65s;animation-timing-function:cubic-bezier(.3,0,.4,1)}
+  @keyframes hpCap{0%{opacity:0;transform:translate(-220px,-40px) rotate(calc(var(--r) - 300deg)) scale(.5)}55%{opacity:1;transform:translate(14px,calc(var(--y) - 8px)) rotate(calc(var(--r) + 8deg))}}
+  @keyframes hpWakanda{from{opacity:0;transform:translate(-90px,-110px) rotate(calc(var(--r) - 14deg)) skewX(-14deg) scale(.9)}}
+  @keyframes hpQuantum{0%{opacity:0;transform:translateY(calc(var(--y) + 40px)) rotate(calc(var(--r) * 3)) scale(.06)}35%{opacity:1}}
+  @keyframes hpUltron{0%{opacity:0;transform:translate(-34px,var(--y)) rotate(var(--r));clip-path:inset(0 0 78% 0)}18%{opacity:1;transform:translate(22px,var(--y)) rotate(var(--r));clip-path:inset(38% 0 22% 0)}
+    36%{transform:translate(-12px,var(--y)) rotate(var(--r));clip-path:inset(8% 0 46% 0)}54%{transform:translate(8px,var(--y)) rotate(var(--r));clip-path:inset(0 0 12% 0)}72%{transform:translate(-3px,var(--y)) rotate(var(--r));clip-path:inset(0)}100%{clip-path:inset(0)}}
+  @keyframes hpKitchen{from{opacity:0;transform:translateY(-130px) rotate(calc(var(--r) + 10deg)) scale(1.06)}}
+  @keyframes hpIn{from{opacity:0;transform:translateY(60px) rotate(0)}}
+  @keyframes hpStark{from{opacity:0;transform:translate(90px,-30px) rotate(calc(var(--r) + 10deg)) scale(.86);filter:brightness(2.2) saturate(.4)}}
+  @keyframes hpDoom{from{opacity:0;transform:translateY(calc(var(--y) + 50px)) rotate(var(--r));clip-path:inset(100% 0 0 0);filter:brightness(1.8) hue-rotate(40deg)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes hpHulk{0%{opacity:0;transform:translateY(-160px) rotate(var(--r)) scale(1.18)}70%{opacity:1;transform:translateY(calc(var(--y) + 12px)) rotate(var(--r)) scale(.96)}85%{transform:translateY(calc(var(--y) - 6px)) rotate(var(--r)) scale(1.01)}}
+  @keyframes hpThor{from{opacity:0;transform:translateY(-120px) rotate(calc(var(--r) * -1)) skewX(-8deg);filter:brightness(3) blur(3px)}}
+  @keyframes hpHydra{from{opacity:0;transform:translate(-50px,110px) rotate(calc(var(--r) - 16deg))}}
+  @keyframes hpShield{from{opacity:0;transform:translateY(var(--y)) rotate(var(--r)) scale(1.22);filter:brightness(2) saturate(0)}}
+  @keyframes hpDustOut{0%{mask-image:var(--dz0)}11%{mask-image:var(--dz1)}22%{mask-image:var(--dz2)}33%{mask-image:var(--dz3)}44%{mask-image:var(--dz4)}
+    55%{mask-image:var(--dz5)}66%{mask-image:var(--dz6)}77%{mask-image:var(--dz7)}88%{mask-image:var(--dz8)}100%{mask-image:var(--dz9);transform:translate(26px,calc(var(--y) - 16px)) rotate(var(--r))}}
+  @keyframes hpDustIn{0%{mask-image:var(--dz9);transform:translate(-18px,calc(var(--y) + 10px)) rotate(var(--r))}11%{mask-image:var(--dz8)}22%{mask-image:var(--dz7)}33%{mask-image:var(--dz6)}
+    44%{mask-image:var(--dz5)}55%{mask-image:var(--dz4)}66%{mask-image:var(--dz3)}77%{mask-image:var(--dz2)}88%{mask-image:var(--dz1)}100%{mask-image:var(--dz0)}}
+  @keyframes hpVoidOut{to{--vr:-25%;filter:brightness(0)}}
+  @keyframes hpBolts{from{--vr:-25%;filter:brightness(0)}}
+  @keyframes hpWitch{from{opacity:0;transform:translateY(var(--y)) rotate(calc(var(--r) - 45deg)) scale(.55);filter:hue-rotate(-30deg) brightness(1.6)}}
+}
+
+/* mobile */
+.hp-mobile{padding-bottom:clamp(56px,10vw,100px)}
+.hp-m-list{list-style:none;margin:0;padding:0 0 0 26px;position:relative}
+.hp-m-list::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--arc),color-mix(in srgb,var(--arc) 13%,transparent))}
+.hp-m-step{position:relative;padding-bottom:44px}
+.hp-m-step:last-child{padding-bottom:0}
+.hp-m-node{position:absolute;left:-26px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--arc);box-shadow:0 0 0 4px color-mix(in srgb,var(--arc) 20%,transparent),0 0 14px var(--arc)}
+.hp-title{margin-top:10px}
+.hp-m-step .hp-fan{margin-top:22px;--cw:min(32vw,130px)}
+.hp-m-step .hp-card{min-width:44px}
+
+@media(prefers-reduced-motion:reduce){.hp-rv{opacity:1;transform:none}.hp-card,.hp-stage,.hp-txt{transition:none!important}.hp-stage .hp-card,.hp-kw-in,.hp-txt.on .hp-step,.hp-combo,.hp-gather img,.hp-sup-big{animation:none!important}}

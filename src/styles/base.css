@@ -1,0 +1,78 @@
+:root{
+  --bg:#050806; --bg2:#080C09; --surface:#0D130F; --surface2:#131B15; --line:#1E2A22; --line2:#2A3A30;
+  --ink:#F3F5F9; --ink2:#C9D0DC; --mute:#8D97A8;
+  --red:#1E8E4E; --red2:#36C56E; --red-deep:#0C3D22; --gold:#C4CEC8; --gold2:#EEF3F0; --arc:#57D98A; --arc2:#B6F2CE;
+  --display:'Anton','Arial Narrow',Impact,sans-serif; --body:'Manrope Variable',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --wrap:1240px; --pad:clamp(18px,4vw,48px); --r:20px; --ease:cubic-bezier(.2,.8,.2,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;font-synthesis-weight:none;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+a{color:inherit}
+button{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+::selection{background:var(--red);color:#fff}
+:focus-visible{outline:2px solid var(--arc);outline-offset:3px;border-radius:6px}
+
+/* ---- layout e tipografia condivisi ---- */
+.wrap{width:min(var(--wrap),100% - 2*var(--pad));margin-inline:auto}
+.section{position:relative;padding:clamp(72px,10vw,140px) 0}
+.eyebrow{font:500 12.5px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--arc);display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
+.h-display{font:900 clamp(44px,7.2vw,104px)/.9 var(--display);letter-spacing:.005em;text-transform:uppercase}
+.h2{font:800 clamp(36px,5vw,68px)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em;margin-top:14px}
+.h3{font:800 clamp(22px,2.4vw,30px)/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.lead{font-size:clamp(17px,1.5vw,20px);line-height:1.55;color:var(--ink2);max-width:60ch;margin-top:18px}
+.mute{color:var(--mute)}
+.gold{color:var(--gold)} .arc{color:var(--arc)} .redc{color:var(--red2)}
+.card-img{aspect-ratio:488/680;border-radius:4.75%/3.5%;width:100%;object-fit:cover;box-shadow:0 18px 40px #000a}
+.panel{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:var(--r)}
+.chip{font:500 11.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:7px 10px;border:1px solid var(--line2);border-radius:999px;color:var(--ink2)}
+
+/* ---- zoom carte ---- */
+.zoom{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh;overflow:visible}
+.zoom::backdrop{background:#04060acc;backdrop-filter:blur(10px)}
+.zoom-row{display:flex;gap:18px;justify-content:center;align-items:center}
+.zoom-row img{height:min(82vh,680px);width:auto;border-radius:4.75%/3.5%;box-shadow:0 30px 80px #000}
+.zoom-x{position:fixed;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:#080C09cc;font-size:24px;line-height:1;cursor:pointer}
+@media(max-width:700px){.zoom-row{flex-direction:column}.zoom-row img{height:auto;width:min(78vw,340px)}}
+
+/* ---- sezioni fuori vista (data-away, messo da App): le animazioni continue si fermano e ripartono al rientro ---- */
+[data-away] :is(.hero-card-float,.hero-fan-glow,.eg-gate-play,.eg-gate,.eg-speed,.prod-glow),
+[data-away] :is(.eg-gate,.eg-speed)::before{animation-play-state:paused!important}
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ---- cellulare: tre sezioni per mazzo (hero, carte, confezione) e tasto per ordinare ---- */
+.m-only{display:none}
+.m-order{display:none}
+@media(max-width:760px){
+  .m-only{display:block}
+  .lin,.mac,.hp,.dl{display:none}
+  .nav-menu a[href="#stark"],.nav-menu a[href="#motore"],.nav-menu a[href="#gioca"],.nav-menu a[href="#lista"],
+  .foot a[href="#stark"],.foot a[href="#motore"],.foot a[href="#gioca"],.foot a[href="#lista"]{display:none}
+  .section{padding:56px 0}
+  .m-how{margin-top:34px;display:grid;gap:12px}
+  .m-how h3{font:400 26px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+  .m-how-step{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  .m-how-step b{font:500 12px/1 var(--mono);color:var(--arc);padding-top:4px}
+  .m-how-step strong{display:block;font:400 18px/1.1 var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--gold)}
+  .m-how-step span{display:block;margin-top:4px;font-size:15px;line-height:1.45;color:var(--ink2)}
+  .m-list{margin-top:22px;border:1px solid var(--line2);border-radius:14px;background:var(--surface);overflow:hidden}
+  .m-list summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:0 16px;font:400 18px/1 var(--display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+  .m-list summary::-webkit-details-marker{display:none}
+  .m-list summary::after{content:"+";font:500 20px/1 var(--mono);color:var(--arc)}
+  .m-list[open] summary::after{content:"−"}
+  .m-list-body{padding:4px 16px 16px}
+  .m-list-body h4{margin:14px 0 6px;font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--arc)}
+  .m-list-body ul{margin:0;padding:0;list-style:none}
+  .m-list-body li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink2)}
+  .m-list-body li b{min-width:18px;color:var(--gold);font-weight:700}
+  .m-order{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:60;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;padding:8px 14px;border-radius:16px;
+    background:var(--red);color:#fff;text-decoration:none;font:400 20px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:0 14px 40px color-mix(in srgb,var(--red) 55%,transparent),inset 0 0 0 1px #ffffff33}
+  .m-order small{font:500 10px/1 var(--mono);letter-spacing:.14em;opacity:.85}
+  .foot{padding-bottom:96px}
+}
+

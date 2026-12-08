@@ -1,0 +1,12 @@
+/* Riga colorata del titolo: testo vero sempre nel flusso (altezza giusta dal primo frame), canvas sopra e fuori dal flusso. */
+.hfx{position:relative;display:block;white-space:nowrap;line-height:.92}   /* come la riga 1 (SplitText .split-parent) */
+.hfx-text{transition:opacity .18s linear}
+.hfx.is-now .hfx-text{transition:none}
+.hfx-base{display:inline-block;width:0;height:0;vertical-align:baseline}
+.hfx-canvas{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;
+  animation:hfx-off 1ms linear 2.4s forwards}   /* sicurezza: anche se il JS si ferma, il canvas sparisce */
+/* durante l'entrata il testo vero è nascosto; sicurezza: torna comunque visibile dopo 2,2 s */
+.hfx.is-run .hfx-text{opacity:0;animation:hfx-on 1ms linear 2.2s forwards}
+@keyframes hfx-on{to{opacity:1}}
+@keyframes hfx-off{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.hfx.is-run .hfx-text{opacity:1;animation:none}.hfx-canvas{display:none}}

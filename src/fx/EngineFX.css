@@ -1,0 +1,72 @@
+/* Strato effetti del motore: canvas nel piano del tavolo, sopra le carte, mai cliccabile. */
+.egx{position:absolute;left:-140px;top:-140px;width:1380px;height:940px;pointer-events:none;transform:translateZ(75px)}
+
+/* ---- retro vero di Magic: mazzo, mano coperta e carte girate ---- */
+.mac .eg-card:not(.is-dfc){backface-visibility:visible;-webkit-backface-visibility:visible}
+.mac .eg-card .eg-cb{display:none}
+.mac .eg-card.is-back>*{visibility:hidden}
+.mac .eg-card.is-back>.eg-cb{display:block;visibility:visible;position:absolute;inset:0;transform:scaleX(-1)}  /* la carta è girata di 180°: il retro va raddrizzato */
+.mac .eg-pile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4.75%/3.5%;box-shadow:0 6px 14px #000b}
+.mac .eg-pile img:nth-child(1){transform:translate(-4px,4px)}
+.mac .eg-pile img:nth-child(2){transform:translate(-2px,2px)}
+.mac img.eg-back{object-fit:cover;background:none;border:0;border-radius:4.75%/3.5%;box-shadow:0 6px 14px #000b}
+
+/* ---- prestazioni: niente fusioni, filtri o sfondi ridisegnati a ogni frame mentre le carte si muovono ---- */
+.mac .eg-glare{mix-blend-mode:normal;background:linear-gradient(155deg,#ffffff1c 0%,transparent 42%)}
+.mac .eg-shard{filter:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--arc) 55%,transparent)}
+.mac .eg-fx circle{filter:none;stroke-width:7px}
+.mac .eg-flash,.mac .eg-stamp,.mac .eg-chips i{will-change:transform,opacity}
+.mac .eg-res,.mac .eg-speed{will-change:transform,opacity}
+/* linee di velocità: scorre una texture già disegnata (transform) invece di ridisegnare lo sfondo */
+.mac .eg-speed{background:none;overflow:hidden}
+.mac .eg-speed::before{content:'';position:absolute;top:0;bottom:0;left:0;right:-262px;will-change:transform;
+  background:repeating-linear-gradient(98deg,transparent 0 56px,color-mix(in srgb,var(--arc) 9%,transparent) 56px 58px,transparent 58px 130px,color-mix(in srgb,var(--gold) 7%,transparent) 130px 131px)}
+.mac .is-fast .eg-speed{animation:none}
+.mac .is-fast .eg-speed::before{animation:egxSpeed .35s linear infinite}
+@keyframes egxSpeed{to{transform:translateX(-262px)}}
+@media (prefers-reduced-motion:reduce){.mac .is-fast .eg-speed::before{animation:none}}
+
+/* ---- partita vera: terre, mani, mana, turno ---- */
+.mac .is-game .eg-felt{background:
+    linear-gradient(180deg,transparent 37.3%,color-mix(in srgb,var(--arc) 22%,transparent) 37.6%,transparent 37.9%),
+    linear-gradient(180deg,color-mix(in srgb,var(--red) 7%,transparent) 0 10%,transparent 10% 89%,color-mix(in srgb,var(--arc) 6%,transparent) 89%),
+    radial-gradient(1px 1px at 1px 1px,color-mix(in srgb,var(--arc) 16%,transparent) 1px,transparent 1.5px) 0 0/22px 22px,
+    radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--red) 12%,var(--surface)) 0%,var(--bg2) 70%)}
+.mac .egx-land{position:absolute;display:grid;place-items:center;border-radius:6px;opacity:0;pointer-events:none;will-change:transform,opacity;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--arc) 30%,var(--surface2)),color-mix(in srgb,var(--arc) 8%,var(--bg)));
+  border:1.5px solid color-mix(in srgb,var(--arc2) 70%,transparent);box-shadow:0 4px 10px #0009,inset 0 0 12px color-mix(in srgb,var(--arc) 30%,transparent)}
+.mac .egx-land svg{width:62%;fill:var(--arc2)}
+.mac .egx-land--opp{background:linear-gradient(160deg,color-mix(in srgb,var(--red2) 30%,var(--surface2)),color-mix(in srgb,var(--red) 8%,var(--bg)));border-color:color-mix(in srgb,var(--red2) 65%,transparent)}
+.mac .egx-land--opp svg{fill:var(--red2)}
+.mac .egx-lc{position:absolute;transform:translateY(-50%);white-space:nowrap;opacity:0;pointer-events:none;
+  font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:color-mix(in srgb,var(--bg) 80%,transparent);
+  padding:6px 10px;border-radius:999px;border:1px solid var(--line2)}
+.mac .egx-hand{position:absolute;opacity:0;pointer-events:none}
+.mac .egx-hand img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4.75%/3.5%;box-shadow:0 5px 12px #000b;opacity:0;transform-origin:50% 120%;will-change:transform,opacity}
+.mac .egx-hand b{position:absolute;left:50%;top:-14px;transform:translateX(-50%);min-width:28px;text-align:center;
+  font:400 20px/1 var(--display);color:#111;background:var(--gold2);padding:4px 7px 3px;border-radius:8px;box-shadow:0 4px 12px #000a;z-index:1}
+.mac .egx-hand--opp b{top:auto;bottom:-16px;font-size:16px;background:color-mix(in srgb,var(--red2) 80%,#fff)}
+.mac .egx-hand--opp img{transform-origin:50% -20%}
+.mac .egx-mote{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;opacity:0;pointer-events:none;will-change:transform,opacity;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--arc2) 35%,var(--arc) 70%,transparent 72%);box-shadow:0 0 14px var(--arc),0 0 4px #fff}
+.mac .egx-status{position:absolute;left:12px;top:8px;z-index:3;display:flex;align-items:center;gap:8px;pointer-events:none;opacity:0;
+  font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);border:1px solid var(--line2);border-radius:999px;padding:8px 14px}
+.mac .egx-status b{font-weight:600;color:var(--gold2)}
+.mac .egx-status span:first-of-type{color:var(--ink)}
+.mac .egx-status i{font-style:normal;opacity:.5}
+.mac .egx-status b:empty,.mac .egx-status b:empty+i{display:none}
+.mac .egx-band{position:absolute;left:0;right:0;top:44%;z-index:4;display:flex;align-items:baseline;justify-content:center;gap:16px;padding:14px 0 12px;pointer-events:none;opacity:0;will-change:transform,opacity;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 88%,transparent) 18%,color-mix(in srgb,var(--bg) 88%,transparent) 82%,transparent);
+  border-block:1px solid color-mix(in srgb,var(--arc) 45%,transparent)}
+.mac .egx-band b{font:400 clamp(28px,4vw,52px)/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--gold2)}
+.mac .egx-band small{font:500 12px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.mac .egx-band.is-opp{border-color:color-mix(in srgb,var(--red2) 55%,transparent)}
+.mac .egx-band.is-opp b{color:var(--red2)}
+.mac .is-game .eg-life b{font-size:44px}
+
+/* demo spenta: nessun livello grafico tenuto pronto (si accendono solo quando la demo parte) */
+.mac .eg-track.is-off :is(.eg-card,.eg-flash,.eg-stamp,.eg-chips i,.eg-res,.eg-speed,.egx-land,.egx-hand img,.egx-mote,.egx-band){will-change:auto}
+.mac .eg-track.is-off .eg-speed,.mac .eg-track.is-off .eg-speed::before{display:none}
+.mac .egx-hand--noi img{transform-origin:50% 160%;box-shadow:0 6px 14px #000c,0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent)}
+.mac .egx-hand--noi b{top:-20px}
