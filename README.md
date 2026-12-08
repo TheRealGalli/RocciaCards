@@ -3,15 +3,21 @@
 Sito di RocciaCards.com: mazzi a tema costruiti con il set Marvel Super Heroes, a prezzo fisso e sigillati.
 Concept di prodotto, non in vendita.
 
-## Sviluppo
+## Com'è fatto il repository
+
+- La **radice** è il sito già costruito (`index.html`, `assets/`, `img/`, `fonts/`): è quello che GitHub Pages pubblica dal ramo `main`.
+- `sorgente/` è il progetto (Vite + React). `sorgente/public` punta alle cartelle `img/` e `fonts/` della radice.
+
+## Modificare e pubblicare
 
 ```bash
-npm install
-npm run dev
+cd sorgente && npm install && npm run dev
 ```
 
-## Pubblicazione
+```bash
+./pubblica.sh
+```
 
-`npm run build` genera il sito in `dist/`. A ogni push su `main` il workflow `.github/workflows/pages.yml` lo costruisce e lo pubblica su GitHub Pages (in Settings → Pages scegliere "GitHub Actions" come sorgente).
+`pubblica.sh` ricostruisce il sito e aggiorna la radice; poi basta un commit e un push.
 
 Un mazzo si apre con `?mazzo=<id>`, per esempio `?mazzo=thor`.
