@@ -10,7 +10,7 @@ export const art = (s: string) => `img/art-${s}.webp`
 export const thumb = (s: string) => `img/b-${s}.webp`      // miniatura per le bolle del cambio mazzo
 export const LOGO = 'img/logo-roccia.webp'
 
-export const BRAND = { site: 'RocciaCards.com', group: 'Roccia Industries', family: [['RocciaGames.com', 'https://rocciagames.com'], ['RocciaMusic.com', 'https://rocciamusic.com'], ['RocciaCards.com', '#top']] as const }
+export const BRAND = { site: 'RocciaCards.com', group: 'Roccia Industries', family: [['RocciaMusic.com', 'https://rocciamusic.com'], ['RocciaGames.com', 'https://rocciagames.com'], ['RocciaCards.com', '#top']] as const }
 
 const mods = import.meta.glob<{ default: Deck }>('./decks/*.ts', { eager: true })
 const ORDER = ['stark', 'doom', 'cap', 'thunderbolts', 'hulk', 'quantum', 'kitchen', 'hydra', 'thor', 'wakanda', 'witch', 'ultron', 'shield', 'thanos']
@@ -61,6 +61,4 @@ export const PRODUCT = {
     ['Sigillato', 'Nella confezione RocciaCards, come un mazzo appena uscito.'],
     ['Prezzo fisso', 'Un prezzo solo, uguale per tutti. Lista pronta per la rotazione di gennaio 2027.'],
   ],
-  status: 'Concept di prodotto · non in vendita',
-  legal: 'RocciaCards.com non è affiliato né approvato da Wizards of the Coast o da Marvel. Magic: The Gathering è un marchio di Wizards of the Coast LLC. Marvel e i personaggi collegati sono marchi di MARVEL. Immagini e testi delle carte da Scryfall.',
 }
