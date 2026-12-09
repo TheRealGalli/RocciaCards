@@ -75,3 +75,6 @@ h1,h2,h3,p{margin:0}
   .m-order small{font:500 10px/1 var(--mono);letter-spacing:.14em;opacity:.85}
 }
 
+
+/* lettere divise: la maschera non taglia la cima delle lettere tonde */
+.split-char-mask{padding-top:.06em;margin-top:-.06em}
