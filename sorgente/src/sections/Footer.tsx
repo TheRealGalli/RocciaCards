@@ -21,11 +21,6 @@ const GEMS = [
   ['Elixir', 'https://rocciaelixir.com', '#A06BEB', 'RocciaElixir.com · gemma del Potere'],
 ] as const
 
-const LEGAL = [
-  ['termini.html', 'Termini di servizio'],
-  ['privacy.html', 'Privacy policy'],
-] as const
-
 /* Valanga: quando si arriva in fondo, una manciata di carte (dorso) cade e si ammucchia sul bordo della prima fascia.
    Posizioni fisse, niente caso: [x in %, rotazione finale, rotazione di partenza, ritardo in s, scala]. */
 const PILE: [number, number, number, number, number][] = [
@@ -70,13 +65,6 @@ export default function Footer() {
               {SECTIONS.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}
             </ul>
           </nav>
-
-          <nav className="foot-col" aria-label="Note legali">
-            <p className="foot-head">Note legali</p>
-            <ul>
-              {LEGAL.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}
-            </ul>
-          </nav>
         </div>
       </div>
 
@@ -84,7 +72,7 @@ export default function Footer() {
         <span className="foot-word">{BRAND.site}</span>
         <Pile />
       </div>
-      <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><p className="ri-nome">Roccia Industries<span> · proprietà del King del Rap</span></p><ul className="ri-gemme">
+      <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><p className="ri-motto">Ogni carta al suo posto. L’ha deciso il King.</p><div className="ri-riga"><p className="ri-nome">Roccia Industries<span> · proprietà del King del Rap</span></p><nav className="ri-legali" aria-label="Note legali"><a href="termini.html">Termini</a><a href="privacy.html">Privacy</a></nav></div><ul className="ri-gemme">
           {GEMS.map(([name, href, g, title]) => (
             <li key={name}>
               <a href={href} style={{ '--g': g } as CSSProperties} title={title} {...(name === 'Cards' ? { 'aria-current': 'page' as const } : {})}><i />{name}</a>
