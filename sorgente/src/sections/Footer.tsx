@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { BRAND, LOGO } from '../data'
+import { BRAND } from '../data'
 
 const BACK = 'img/card-back.webp'
 import './Footer.css'
@@ -48,7 +48,7 @@ export default function Footer() {
         <Pile />
       </div>
       <p className="foot-motto foot-motto--sopra">Ogni carta al suo posto. L’ha deciso il King.</p>
-      <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><div className="ri-riga"><p className="ri-nome"><img className="ri-logo" src={LOGO} alt="" width={24} height={24} />Roccia Industries<span> · proprietà del King del Rap</span></p><nav className="ri-legali" aria-label="Note legali"><a href="termini.html">Termini</a><a href="privacy.html">Privacy</a></nav></div><ul className="ri-gemme">
+      <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><div className="ri-riga"><p className="ri-nome"><b>©</b>Roccia Industries<span> · proprietà del King del Rap</span></p><nav className="ri-legali" aria-label="Note legali"><a href="termini.html">Termini</a><a href="privacy.html">Privacy</a></nav></div><ul className="ri-gemme">
           {GEMS.map(([name, href, g, title]) => (
             <li key={name}>
               <a href={href} style={{ '--g': g } as CSSProperties} title={title} {...(name === 'Cards' ? { 'aria-current': 'page' as const } : {})}><i />{name}</a>
