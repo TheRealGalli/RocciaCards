@@ -10,6 +10,8 @@ const GEMS = [
   ['Games', 'https://rocciagames.com', '#E3000F', 'RocciaGames.com · gemma della Realtà'],
   ['Cards', './', '#47BCF6', 'RocciaCards.com · gemma dello Spazio'],
   ['Elixir', 'https://rocciaelixir.com', '#A06BEB', 'RocciaElixir.com · gemma del Potere'],
+  ['Karats', 'https://rocciakarats.com', '#FFD23F', 'RocciaKarats.com · gemma della Mente'],
+  ['Tech', 'https://rocciatech.com', '#F28C28', 'RocciaTech.com · gemma dell’Anima'],
 ] as const
 
 /* Valanga: quando si arriva in fondo, una manciata di carte (dorso) cade e si ammucchia sul bordo della prima fascia.
@@ -54,8 +56,6 @@ export default function Footer() {
               <a href={href} style={{ '--g': g } as CSSProperties} title={title} {...(name === 'Cards' ? { 'aria-current': 'page' as const } : {})}><i />{name}</a>
             </li>
           ))}
-          <li className="ri-vuota" aria-hidden="true"><i /></li>
-          <li className="ri-vuota" aria-hidden="true"><i /></li>
         </ul></div></div>
     </footer>
   )
