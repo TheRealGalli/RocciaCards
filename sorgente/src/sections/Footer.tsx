@@ -4,15 +4,6 @@ import { BRAND, LOGO } from '../data'
 const BACK = 'img/card-back.webp'
 import './Footer.css'
 
-const SECTIONS = [
-  ['#carte', 'Le carte'],
-  ['#stark', 'Il tema'],
-  ['#motore', 'Il motore'],
-  ['#gioca', 'Come gioca'],
-  ['#lista', 'La lista'],
-  ['#compra', 'La confezione'],
-] as const
-
 /* Striscia comune ai quattro siti di Roccia Industries: le gemme, due sedi vuote. Qui Cards è la casa. */
 const GEMS = [
   ['Music', 'https://www.rocciamusic.com', '#28A833', 'RocciaMusic.com · gemma del Tempo'],
@@ -52,28 +43,12 @@ function Pile() {
 export default function Footer() {
   return (
     <footer className="foot">
-      <div className="wrap">
-        <div className="foot-grid">
-          <a className="foot-home" href="#top" aria-label={`${BRAND.site}, torna su`}>
-            <span className="foot-logo"><img src={LOGO} alt="" width={44} height={44} /></span>
-            <span className="foot-site">{BRAND.site}</span>
-          </a>
-
-          <nav className="foot-col" aria-label="Sezioni della pagina">
-            <p className="foot-head">Pagina</p>
-            <ul>
-              {SECTIONS.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}
-            </ul>
-          </nav>
-        </div>
-      </div>
-
       <div className="foot-stage" aria-hidden="true">
         <span className="foot-word">{BRAND.site}</span>
         <Pile />
       </div>
       <p className="foot-motto foot-motto--sopra">Ogni carta al suo posto. L’ha deciso il King.</p>
-      <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><div className="ri-riga"><p className="ri-nome">Roccia Industries<span> · proprietà del King del Rap</span></p><nav className="ri-legali" aria-label="Note legali"><a href="termini.html">Termini</a><a href="privacy.html">Privacy</a></nav></div><ul className="ri-gemme">
+      <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><div className="ri-riga"><p className="ri-nome"><img className="ri-logo" src={LOGO} alt="" width={24} height={24} />Roccia Industries<span> · proprietà del King del Rap</span></p><nav className="ri-legali" aria-label="Note legali"><a href="termini.html">Termini</a><a href="privacy.html">Privacy</a></nav></div><ul className="ri-gemme">
           {GEMS.map(([name, href, g, title]) => (
             <li key={name}>
               <a href={href} style={{ '--g': g } as CSSProperties} title={title} {...(name === 'Cards' ? { 'aria-current': 'page' as const } : {})}><i />{name}</a>

@@ -13,7 +13,8 @@
 .foot-col a[aria-current]{color:var(--ink)}
 
 /* palco: la scritta grande dietro, le carte che cadono e si ammucchiano sulla prima fascia */
-.foot-stage{position:relative;height:clamp(150px,19vw,270px);margin-top:clamp(28px,4vw,48px)}
+/* niente logo né menu sopra: il palco è più alto, così le carte hanno spazio per cadere */
+.foot-stage{position:relative;height:clamp(230px,27vw,360px);margin-top:0}
 .foot-word{position:absolute;left:50%;bottom:calc(clamp(30px,3.9vw,60px) - .17em);translate:-50% 0;font:900 clamp(52px,12.4vw,200px)/1 var(--display);letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;
   color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--rc1) 26%,transparent);user-select:none}
 .foot-pile{position:absolute;inset:0}
@@ -35,6 +36,8 @@
 .ri .ri-riga{display:block;text-align:center}
 .ri p.ri-nome{font:500 clamp(9px,1.5vw,12px)/1 var(--mono),ui-monospace,'JetBrains Mono','SF Mono',Menlo,monospace;letter-spacing:.3em;text-transform:uppercase;color:#F5F1EC;white-space:nowrap;opacity:1}
 .ri p.ri-nome span{display:inline;height:auto;background:none;color:rgba(245,241,236,.62)}
+.ri p.ri-nome{display:inline-flex;align-items:center;gap:clamp(8px,1vw,12px);vertical-align:middle}
+.ri .ri-logo{display:block;flex:none;width:clamp(18px,1.9vw,24px);height:auto;max-width:none;margin:0;border-radius:0}
 .ri .ri-legali{position:absolute;top:0;bottom:0;right:clamp(16px,3vw,48px);display:flex;flex-direction:column;justify-content:space-around;align-items:flex-end;gap:0}
 .ri .ri-legali a{display:inline-block;min-height:0;padding:3px 0;font:500 clamp(8.5px,1.05vw,10.5px)/1 var(--mono),ui-monospace,'JetBrains Mono','SF Mono',Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,241,236,.7);text-decoration:none;transition:color .2s}
 .ri .ri-legali a:hover,.ri .ri-legali a[aria-current]{color:#F5F1EC}
