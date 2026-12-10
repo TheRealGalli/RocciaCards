@@ -19,7 +19,7 @@
   color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--rc1) 26%,transparent);user-select:none}
 .foot-pile{position:absolute;inset:0}
 .foot-pile img{position:absolute;bottom:clamp(-40px,-2.4vw,-18px);width:clamp(46px,5.6vw,88px);height:auto;margin-left:calc(clamp(46px,5.6vw,88px) / -2);border-radius:5.5%/4%;
-  box-shadow:0 10px 22px rgba(0,0,0,.5);opacity:0;transform:rotate(var(--r)) scale(var(--s));transform-origin:50% 62%;will-change:transform}
+  box-shadow:0 10px 22px rgba(0,0,0,.5);opacity:0;transform:rotate(var(--r)) scale(var(--s));transform-origin:50% 62%}
 .foot-pile.is-in img{opacity:1;animation:foot-fall 1.15s var(--d) both}
 @keyframes foot-fall{
   0%{opacity:1;transform:translateY(-760px) rotate(var(--r0)) scale(var(--s));animation-timing-function:cubic-bezier(.5,0,.9,.55)}

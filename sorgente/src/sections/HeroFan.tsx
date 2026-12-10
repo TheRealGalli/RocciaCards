@@ -34,8 +34,12 @@ export default function HeroFan() {
       raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(step) : 0
     }
     const kick = () => { if (!raf) raf = requestAnimationFrame(step) }
+    // hero fuori schermo: il puntatore non muove nulla (niente stile ricalcolato per un ventaglio che non si vede)
+    let near = true
+    const io = new IntersectionObserver(([e]) => { near = e.isIntersecting })
+    io.observe(rig)
     const onMove = (e: PointerEvent) => {
-      if (!fine.matches || reduce.matches) return
+      if (!near || !fine.matches || reduce.matches) return
       tx = (e.clientX / window.innerWidth) * 2 - 1
       ty = (e.clientY / window.innerHeight) * 2 - 1
       kick()
@@ -45,6 +49,7 @@ export default function HeroFan() {
     document.documentElement.addEventListener('pointerleave', onLeave)
     return () => {
       cancelAnimationFrame(raf)
+      io.disconnect()
       window.removeEventListener('pointermove', onMove)
       document.documentElement.removeEventListener('pointerleave', onLeave)
     }

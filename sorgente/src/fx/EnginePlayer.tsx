@@ -225,7 +225,8 @@ function ScrollPlayer({ preps }: { preps: Prep[] }) {
       if (fresh && abs >= 2 && (idle || Math.sign(T - P) !== dir)) stepTo((idle ? T : dir > 0 ? Math.floor(P) : Math.ceil(P)) + (idle ? dir : dir > 0 ? 1 : -1))
     }
     const kick = () => { if (vis && !document.hidden && !raf) raf = requestAnimationFrame(tick) }
-    const onScroll = () => { if (onRef.current && tr.getBoundingClientRect().bottom < -40) { leaveRef.current(); return } measure(); if (jump.current != null) { P = jump.current; jump.current = null; gear = 1; hold = 0; first = false } if (first && vis) { first = false; if (Math.abs(T - P) > 3) P = Math.max(0, T - 1) } kick() }
+    // lontano dallo schermo e spento: nessuna misura a ogni scroll della pagina (al rientro ci pensa l'osservatore)
+    const onScroll = () => { if (!vis && !onRef.current) return; if (onRef.current && tr.getBoundingClientRect().bottom < -40) { leaveRef.current(); return } measure(); if (jump.current != null) { P = jump.current; jump.current = null; gear = 1; hold = 0; first = false } if (first && vis) { first = false; if (Math.abs(T - P) > 3) P = Math.max(0, T - 1) } kick() }
     const io = new IntersectionObserver(([en]) => { vis = en.isIntersecting; if (vis) { first = true; gear = 1; hold = 0; preload(); onScroll() } else if (raf) { cancelAnimationFrame(raf); raf = 0; last = 0 } }, { rootMargin: '200px 0px' })
     io.observe(tr)
     // immagini di tutte le scene, scaricate quando la sezione si avvicina

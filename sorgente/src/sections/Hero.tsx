@@ -6,6 +6,7 @@ import HeroTitleFX from '../fx/HeroTitleFX'
 import { Code } from '../lib/Kinetic'
 import { D, DECK, DECKS, FX, THEME, thumb } from '../data'
 import HeroFan from './HeroFan'
+import { usePageLive } from '../lib/pageLife'
 import './Hero.css'
 
 
@@ -15,10 +16,11 @@ const TITLE_TO = { yPercent: 0, opacity: 1 }
 export default function Hero({ onDeck }: { onDeck: (id: string) => void }) {
   const at = DECKS.indexOf(D), n = DECKS.length
   const prev = DECKS[(at - 1 + n) % n], next = DECKS[(at + 1) % n]
+  const page = usePageLive()   // velo WebGL rilasciato mentre la pagina è nella cache avanti/indietro
   return (
     <section id="top" className="hero" aria-labelledby="hero-title">
       <div className="hero-bg" aria-hidden="true">
-        <DarkVeil
+        {page.live && <DarkVeil
           className="hero-veil"
           color={THEME.red}
           speed={0.3}
@@ -30,7 +32,8 @@ export default function Hero({ onDeck }: { onDeck: (id: string) => void }) {
           quality={0.5}
           dpr={1}
           mouseStrength={0.6}
-        />
+          intro={!page.back}
+        />}
         <div className="hero-bg-arc" />
         <div className="hero-bg-grid" />
         <div className="hero-bg-fade" />

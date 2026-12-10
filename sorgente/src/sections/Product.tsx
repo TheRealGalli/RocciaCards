@@ -2,7 +2,7 @@ import { K, Code } from '../lib/Kinetic'
 import { lazy, Suspense } from 'react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { D, LIST, PRODUCT, DECK, THEME, rgba, art, LOGO } from '../data'
-import StarBorder from '../reactbits/StarBorder'
+import { usePageLive } from '../lib/pageLife'
 // un solo import del pezzo 3D: lo stesso usato per scaricarlo in anticipo e per montarlo
 let boxChunk: ReturnType<typeof importBox> | null = null
 const importBox = () => import('./ProductBox')
@@ -43,6 +43,7 @@ const BoxShell = () => (
 export default function Product() {
   const ref = useRef<HTMLElement>(null)
   const [near, setNear] = useState(false)
+  const page = usePageLive()   // scena 3D smontata (contesto WebGL rilasciato) mentre la pagina è nella cache avanti/indietro
   useEffect(() => {
     const el = ref.current
     if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); return }
@@ -88,7 +89,7 @@ export default function Product() {
     <section id="compra" className="section prod" ref={ref} aria-labelledby="prod-title">
       <div className="wrap prod-grid">
         <div className="prod-visual prod-in" style={{ '--i': 0 } as CSSProperties}>
-          {near ? <Suspense fallback={<BoxShell />}><ProductBox fallback={<BoxFallback />} /></Suspense> : <BoxShell />}
+          {near && page.live ? <Suspense fallback={<BoxShell />}><ProductBox fallback={<BoxFallback />} /></Suspense> : <BoxShell />}
           <span className="prod-serial" aria-hidden="true">RC-{D.id.slice(0, 2).toUpperCase()} · 75</span>
           <div className="prod-seal" role="img" aria-label={`Prezzo fisso: ${D.sale.toFixed(2).replace(".", ",")} euro`}>
             <span className="prod-seal-in">
