@@ -49,8 +49,8 @@ export default function Footer() {
         <span className="foot-word">{BRAND.site}</span>
         <Pile />
       </div>
-      <p className="foot-motto foot-motto--sopra">Ogni carta al suo posto. L’ha deciso il King.</p>
-      <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><div className="ri-riga"><p className="ri-nome"><b>©</b>Roccia Industries<span> · proprietà del King del Rap</span></p><nav className="ri-legali" aria-label="Note legali"><a href="termini.html">Termini</a><a href="privacy.html">Privacy</a></nav></div><ul className="ri-gemme">
+      <p className="foot-motto foot-motto--sopra">Ogni carta al suo posto. L’ha deciso il nuovo King.</p>
+      <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><div className="ri-riga"><p className="ri-nome"><b>©</b>Roccia Industries<span> · proprietà del nuovo King del Rap</span></p><nav className="ri-legali" aria-label="Note legali"><a href="termini.html">Termini</a><a href="privacy.html">Privacy</a></nav></div><ul className="ri-gemme">
           {GEMS.map(([name, href, g, title]) => (
             <li key={name}>
               <a href={href} style={{ '--g': g } as CSSProperties} title={title} {...(name === 'Cards' ? { 'aria-current': 'page' as const } : {})}><i />{name}</a>
