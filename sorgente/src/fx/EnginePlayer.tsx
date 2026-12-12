@@ -11,6 +11,7 @@ import type { Scene } from '../decks/types'
 import Board, { BACK, type BoardApi } from './EngineBoard'
 import { actDur, fallbackScene, prepScene, type Act, type Prep } from './engineModel'
 import { Letters, Words } from './engineTheme'
+import { mana } from '../lib/mana'
 
 const c01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 const eo = (t: number) => 1 - (1 - t) ** 3
@@ -335,7 +336,7 @@ function StaticScene({ prep, i, n }: { prep: Prep; i: number; n: number }) {
         <Board ref={board} prep={prep} deck={FX} onZoom={onZoom} />
       </div>
       {prep.result && <div className="eg-res is-static"><span><b>{prep.result}</b></span></div>}
-      <ol className="eg-notes">{prep.acts.map((a, j) => <li key={j}>{caption(a)}</li>)}</ol>
+      <ol className="eg-notes">{prep.acts.map((a, j) => <li key={j}>{mana(caption(a))}</li>)}</ol>
     </article>
   )
 }

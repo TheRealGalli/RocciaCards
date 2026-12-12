@@ -5,6 +5,7 @@ import { D, STARS, img } from '../data'
 import { useZoom } from '../lib/zoom'
 import ShowcaseCard from './ShowcaseCard'
 import './Showcase.css'
+import { mana } from '../lib/mana'
 
 const EASE = [0.2, 0.8, 0.2, 1] as const
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -129,7 +130,7 @@ export default function Showcase() {
                     In vista: <strong>{visibleName}</strong>
                   </p>
                 )}
-                <p className="sc-text">{star.text}</p>
+                <p className="sc-text">{mana(star.text)}</p>
                 {star.quote && (
                   <figure className="sc-quote">
                     <blockquote lang="en">{star.quote}</blockquote>
@@ -168,7 +169,7 @@ export default function Showcase() {
         <div className="m-only m-how">
           <h3>Come vince</h3>
           {D.engine.panels.map((p, i) => (
-            <div key={p.t} className="m-how-step"><b>{String(i + 1).padStart(2, '0')}</b><div><strong>{p.t}</strong><span>{p.d}</span></div></div>
+            <div key={p.t} className="m-how-step"><b>{String(i + 1).padStart(2, '0')}</b><div><strong>{p.t}</strong><span>{mana(p.d)}</span></div></div>
           ))}
         </div>
       </div>

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { D, LINEAGE, art, faces } from '../data'
 import { useZoom } from '../lib/zoom'
 import './Lineage.css'
+import { mana } from '../lib/mana'
 
 /* Aggiunge .is-in quando la sezione entra in vista (ingressi allo scroll). */
 function useLineageReveal<T extends HTMLElement>() {
@@ -34,7 +35,7 @@ export default function Lineage() {
         <div className="lin-head" ref={head}>
           <span className="eyebrow lin-rv"><Code text="Il tema" /></span>
           <h2 className="h2 lin-rv" style={{ '--i': 1 } as CSSProperties}><K text={D.lineage.title[0]} /> <span className="gold"><K text={D.lineage.title[1]} /></span></h2>
-          <p className="lead lin-rv" style={{ '--i': 2 } as CSSProperties}>{D.lineage.lead}</p>
+          <p className="lead lin-rv" style={{ '--i': 2 } as CSSProperties}>{mana(D.lineage.lead)}</p>
           <span className="lin-serial lin-rv" aria-hidden="true" style={{ '--i': 3 } as CSSProperties}>
             ARCHIVIO {D.hero.toUpperCase()} · {String(LINEAGE.length).padStart(2, '0')} VOCI
           </span>
@@ -67,7 +68,7 @@ export default function Lineage() {
                 <span className="lin-body">
                   <span className="lin-tag">{l.tag}</span>
                   <span className="lin-name">{l.name}</span>
-                  <span className="lin-text">{l.text}</span>
+                  <span className="lin-text">{mana(l.text)}</span>
                   <span className="lin-cta" aria-hidden="true">Vedi la carta <i>→</i></span>
                 </span>
               </button>

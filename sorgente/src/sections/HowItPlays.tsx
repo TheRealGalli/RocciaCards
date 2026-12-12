@@ -6,6 +6,7 @@ import SplitText, { type SplitTextEffect } from '../reactbits/SplitText/SplitTex
 import DecryptedText from '../reactbits/DecryptedText/DecryptedText'
 import { useZoom } from '../lib/zoom'
 import './HowItPlays.css'
+import { mana } from '../lib/mana'
 
 /* Layer FX (canvas) caricato a parte: solo su desktop e solo quando la sezione si avvicina. */
 const PlayFX = lazy(() => import('../fx/PlayFX'))
@@ -57,7 +58,7 @@ function MobileStep({ i }: { i: number }) {
       <span className="hp-m-node" aria-hidden="true" />
       <div className="hp-turn"><span>{String(i + 1).padStart(2, '0')}</span> {p.turn}</div>
       <h3 className="h3 hp-title">{p.title}</h3>
-      <p className="hp-text">{p.text}</p>
+      <p className="hp-text">{mana(p.text)}</p>
       <Fan cards={p.cards} onZoom={open} />
     </li>
   )
@@ -165,7 +166,7 @@ export default function HowItPlays() {
         <div ref={head} className="hp-head hp-rv">
           <span className="eyebrow"><Code text="La partita" /></span>
           <h2 className="h2"><K text="Una partita, passo per passo" /></h2>
-          <p className="lead">{D.playLead ? D.playLead + ' ' : ''}Ecco come si svolge una partita tipo.</p>
+          <p className="lead">{D.playLead ? <>{mana(D.playLead)} </> : ''}Ecco come si svolge una partita tipo.</p>
         </div>
       </div>
 
@@ -213,7 +214,7 @@ export default function HowItPlays() {
                     <h3 className="hp-big">
                       {i === view && i === settled ? <SplitText key={'s' + idx} text={p.title} tag="span" trigger="load" splitType="chars" effect={TITLE_FX[id] ?? 'rise'} mask={id !== 'thanos' && id !== 'shield'} delay={26} duration={0.8} textAlign="left" /> : p.title}
                     </h3>
-                    <p className="hp-text">{p.text}</p>
+                    <p className="hp-text">{mana(p.text)}</p>
                   </div>
                 ))}
               </div>

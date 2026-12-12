@@ -1,0 +1,2 @@
+/* simbolo di mana in mezzo al testo: alto quanto le lettere, i simboli vicini quasi si toccano come sulle carte */
+.ms{display:inline-block;width:1.02em;height:1.02em;vertical-align:-.16em;margin:0 .07em;border-radius:50%;box-shadow:-.04em .07em 0 #000a;user-select:none}
