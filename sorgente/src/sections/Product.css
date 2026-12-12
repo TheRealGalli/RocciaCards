@@ -171,8 +171,8 @@
 @keyframes prodSeal{from{opacity:0;transform:rotate(18deg) scale(2.2)}to{opacity:1;transform:rotate(-11deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.prod.is-in .prod-seal{animation:none}}
 
-/* lingua delle carte: due bandierine in alto a sinistra del riquadro, di fronte al numero di serie. Cambiano solo il prezzo. */
-.prod-lang{position:absolute;top:calc(7% - 9px);left:5%;z-index:4;display:flex;gap:8px}
+/* lingua delle carte: due bandierine appena sopra l'angolo in alto a sinistra del riquadro. Cambiano solo il prezzo. */
+.prod-lang{position:absolute;top:6%;left:4%;transform:translateY(calc(-100% - 8px));z-index:4;display:flex;gap:8px}
 .prod-flag{display:flex;align-items:center;gap:7px;padding:6px 9px 6px 6px;border:1px solid var(--line);border-radius:999px;background:#0006;color:var(--mute);
   font:500 10.5px/1 var(--mono);letter-spacing:.2em;cursor:pointer;opacity:.6;transition:opacity .2s,border-color .2s,color .2s,background .2s;-webkit-tap-highlight-color:transparent}
 .prod-flag svg{width:24px;height:16px;border-radius:3px;display:block;filter:saturate(.55);transition:filter .2s}
@@ -182,5 +182,7 @@
 .prod-flag:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .prod-seal-in{animation:prodPrice .35s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes prodPrice{from{transform:scale(.82);opacity:.2}}
-@media(max-width:520px){.prod-lang{top:10px;left:10px}.prod-flag{padding:8px 10px 8px 8px}}
+/* telefono: arrivando da un link a #compra le bandierine non finiscono sotto il menu fisso */
+@media(max-width:900px){.prod{scroll-margin-top:36px}}
+@media(max-width:520px){.prod-flag{padding:8px 10px 8px 8px}}
 @media (prefers-reduced-motion:reduce){.prod-seal-in{animation:none}}

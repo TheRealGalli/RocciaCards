@@ -16,11 +16,11 @@
 .nav-links a:hover{color:var(--ink)}
 .nav-links a:hover::after{transform:scaleX(1)}
 
-.nav-actions{display:flex;align-items:center;gap:10px}
+.nav-actions{display:flex;align-items:center;gap:4px}
 .nav-cta{display:inline-flex;align-items:center;min-height:38px;padding:0 18px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font:700 13px/1 var(--body);letter-spacing:.04em;box-shadow:0 0 0 1px #ff4d6a40 inset,0 8px 24px color-mix(in srgb,var(--red) 25%,transparent);transition:background-color .25s var(--ease),transform .25s var(--ease)}
 .nav-cta:hover{background:var(--red2);transform:translateY(-1px)}
 
-.nav-ig{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink);transition:color .25s var(--ease)}
+.nav-ig{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-12px;color:var(--ink);transition:color .25s var(--ease)}
 .nav-ig:hover{color:var(--rc1)}
 
 
@@ -35,4 +35,4 @@
   .nav-cta{padding:0 14px;font-size:12.5px}
 }
 @media(max-width:350px){.nav-brand span{display:none}}
-@media(max-width:760px){.nav-cta{display:none}.nav-bar{gap:12px}.nav-ig{margin-right:-12px}}
+@media(max-width:760px){.nav-cta{display:none}.nav-bar{gap:12px}}
