@@ -54,11 +54,23 @@ export const listText = () => LIST.map(g => (g.title === 'Sideboard' ? '\nSidebo
 /* Colore esadecimale -> rgba, per canvas e componenti che non leggono le variabili CSS. */
 export const rgba = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})` }
 
+/* Lingua delle carte nella confezione: cambia solo il prezzo (foto, scatola 3D e animazioni restano in inglese).
+   L'inglese è il prezzo base `sale`. L'italiano costa di più all'acquisto: +20% sui mazzi sotto i 50 €, +15% sopra,
+   sempre con ,80 finale. Un mazzo può fissare il suo prezzo italiano con `saleIt`. */
+export type Lang = 'en' | 'it'
+export const priceOf = (d: Deck, l: Lang) =>
+  l === 'en' ? d.sale : d.saleIt ?? Math.round(d.sale * (d.sale < 50 ? 1.2 : 1.15) - .8) + .8
+let lang: Lang = 'en'
+const langSubs = new Set<() => void>()
+export const getLang = () => lang
+export const setLang = (l: Lang) => { if (l !== lang) { lang = l; langSubs.forEach(f => f()) } }
+export const onLang = (f: () => void) => { langSubs.add(f); return () => { langSubs.delete(f) } }
+
 export const PRODUCT = {
   features: [
     ['75 carte', 'Le 60 del mazzo e le 15 di sideboard, esattamente come nella lista.'],
     ['Come appena sbustate', 'Carte nuove, mai giocate.'],
     ['Sigillato', 'Nella confezione RocciaCards, come un mazzo appena uscito.'],
-    ['Prezzo fisso', 'Un prezzo solo, uguale per tutti. Lista pronta per la rotazione di gennaio 2027.'],
+    ['Prezzo fisso', 'Un prezzo per lingua, inglese o italiano, uguale per tutti. Lista pronta per la rotazione di gennaio 2027.'],
   ],
 }

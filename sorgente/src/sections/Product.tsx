@@ -1,7 +1,7 @@
 import { K, Code } from '../lib/Kinetic'
 import { lazy, Suspense } from 'react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { D, LIST, PRODUCT, DECK, THEME, rgba, art, LOGO } from '../data'
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { D, LIST, PRODUCT, DECK, THEME, rgba, art, LOGO, priceOf, getLang, setLang, onLang, type Lang } from '../data'
 import { usePageLive } from '../lib/pageLife'
 // un solo import del pezzo 3D: lo stesso usato per scaricarlo in anticipo e per montarlo
 let boxChunk: ReturnType<typeof importBox> | null = null
@@ -40,7 +40,25 @@ const BoxShell = () => (
   </div>
 )
 
+// bandierine disegnate (le emoji delle bandiere non si vedono su Windows)
+const FLAGS: Record<Lang, { label: string; svg: React.ReactNode }> = {
+  en: { label: 'Carte in inglese', svg: (
+    <svg viewBox="0 0 60 40" aria-hidden="true">
+      <rect width="60" height="40" fill="#012169" />
+      <path d="M0 0 60 40M60 0 0 40" stroke="#fff" strokeWidth="8" />
+      <path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" strokeWidth="3" />
+      <path d="M30 0V40M0 20H60" stroke="#fff" strokeWidth="13" />
+      <path d="M30 0V40M0 20H60" stroke="#C8102E" strokeWidth="7" />
+    </svg>) },
+  it: { label: 'Carte in italiano', svg: (
+    <svg viewBox="0 0 60 40" aria-hidden="true">
+      <rect width="20" height="40" fill="#009246" /><rect x="20" width="20" height="40" fill="#fff" /><rect x="40" width="20" height="40" fill="#CE2B37" />
+    </svg>) },
+}
+
 export default function Product() {
+  const lang = useSyncExternalStore(onLang, getLang)
+  const price = priceOf(D, lang)
   const ref = useRef<HTMLElement>(null)
   const [near, setNear] = useState(false)
   const page = usePageLive()   // scena 3D smontata (contesto WebGL rilasciato) mentre la pagina è nella cache avanti/indietro
@@ -91,10 +109,17 @@ export default function Product() {
         <div className="prod-visual prod-in" style={{ '--i': 0 } as CSSProperties}>
           {near && page.live ? <Suspense fallback={<BoxShell />}><ProductBox fallback={<BoxFallback />} /></Suspense> : <BoxShell />}
           <span className="prod-serial" aria-hidden="true">RC-{D.id.slice(0, 2).toUpperCase()} · 75</span>
-          <div className="prod-seal" role="img" aria-label={`Prezzo fisso: ${D.sale.toFixed(2).replace(".", ",")} euro`}>
-            <span className="prod-seal-in">
+          <div className="prod-lang" role="group" aria-label="Lingua delle carte">
+            {(['en', 'it'] as Lang[]).map(l => (
+              <button key={l} type="button" className="prod-flag" aria-pressed={lang === l} aria-label={FLAGS[l].label} title={FLAGS[l].label} onClick={() => setLang(l)}>
+                {FLAGS[l].svg}<span>{l.toUpperCase()}</span>
+              </button>
+            ))}
+          </div>
+          <div className="prod-seal" role="img" aria-label={`Prezzo fisso, ${FLAGS[lang].label.toLowerCase()}: ${price.toFixed(2).replace(".", ",")} euro`}>
+            <span className="prod-seal-in" key={lang}>
               <small>Prezzo fisso</small>
-              <b>{Math.floor(D.sale)}<i>,</i>{String(Math.round(D.sale * 100) % 100).padStart(2, '0')}<em>€</em></b>
+              <b>{Math.floor(price)}<i>,</i>{String(Math.round(price * 100) % 100).padStart(2, '0')}<em>€</em></b>
               <small>in arrivo</small>
             </span>
           </div>
