@@ -741,10 +741,16 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
 .ar-narr-t em.is-res b{color:var(--arc);font-weight:700}
 .ar-narr.is-opp .ar-narr-t em.is-res b{color:var(--red2)}
 @media(min-width:701px){
-  .ar-narr-b{height:118px}
-  .ar-narr-cards{width:46px}.ar-narr-cards.has-rel{width:62px}
-  .ar-narr-cards .ar-narr-img{width:46px}
-  .ar-narr-img.is-rel{width:32px!important}
+  /* riquadro compatto e sempre uguale (96 px); la fascia della mano è alta almeno quanto riquadro + frecce + margini,
+     così il pannello dei comandi sopra non viene mai toccato, anche su schermi bassi */
+  .ar-narr-b{height:96px;padding:10px 12px 8px}
+  .ar-narr-t{gap:2px}
+  .ar-narr-t p{-webkit-line-clamp:1;font-size:13.5px}
+  .ar-narr-t em{-webkit-line-clamp:2;font-size:12px}
+  .ar-narr-cards{width:44px}.ar-narr-cards.has-rel{width:60px}
+  .ar-narr-cards .ar-narr-img{width:44px}
+  .ar-narr-img.is-rel{width:30px!important;bottom:-4px}
+  .ar-hand{height:clamp(130px,15vh,150px)}
 }
 @media(max-width:700px){
   .ar-narr-b{height:66px}
@@ -846,3 +852,16 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
 .ar-big.is-still *,.ar-big.is-still{animation:none!important;transition:none!important}
 .ar-big.is-still .ar-big-chip{display:none}
 @media(prefers-reduced-motion:reduce){.ar-big *,.ar-big{animation:none!important;transition:none!important}.ar-big-chip{display:none}}
+
+/* computer: la fascia dei comandi ha altezza fissa; il pannello delle scelte (sorveglia, bersagli, carte da scegliere)
+   cresce verso l'alto sopra il campo invece di spingerlo, e quando la scelta finisce torna piccolo: il campo non si restringe mai */
+@media (min-width:701px) and (min-height:501px), (min-width:961px){
+  .ar-mebar{height:100px;min-height:100px}
+  .ar-prompt{position:absolute;right:14px;bottom:6px;z-index:12;transition:box-shadow .2s}
+  .ar-prompt:has(.ar-chooser),.ar-prompt:has(.ar-num){background:color-mix(in srgb,var(--bg) 95%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--arc) 30%,transparent),0 -18px 60px #000d}
+  .ar-chooser{max-height:min(46vh,420px)}
+}
+
+/* unico pulsante «avanti»: rotondo e acceso, un filo più grande per non mancarlo */
+.ar-btn.ar-btn--step.is-hot{width:46px;min-width:46px;height:46px;color:#fff}
+@media(max-width:700px){.ar-btn.ar-btn--step.is-hot{width:44px;min-width:44px;height:44px}}

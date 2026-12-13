@@ -87,7 +87,7 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
     }
     preload(now, true); preload(later)
   }, [g])
-  useEffect(() => { preload([...g.objs.values()].filter(o => o.zone === 'hand' || o.zone === 'battlefield').map(o => img(faceSlug(g, o))).filter(u => !isReady(u)), true) }, [g, version])
+  useEffect(() => { preload([...g.objs.values()].filter(o => o.zone === 'hand' || o.zone === 'battlefield' || o.zone === 'stack').map(o => img(faceSlug(g, o))).filter(u => !isReady(u)), true) }, [g, version])
 
   const d = ctl.pending && who(ctl.pending) === 0 ? ctl.pending : null
   const meDeck = deckById(setup.me)!, oppDeck = deckById(setup.opp)!
@@ -548,11 +548,10 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
       {top
         ? <button type="button" className="ar-btn is-hot" onClick={() => ctl.pass()}>Lascia risolvere</button>
         : <>
-            {/* passo singolo: piccolo, con l'icona; il pulsante grande e rosso chiude tutto il turno */}
-            {!(g.active === 0 && g.step === 'main2') && <button type="button" className="ar-btn ar-btn--step" onClick={() => ctl.pass()} title="Passa: vai al passo successivo" aria-label="Passa al passo successivo">
+            {/* un solo pulsante: avanti di un passo. A fine turno, se non c'è niente da fare, il gioco passa da solo */}
+            <button type="button" className="ar-btn ar-btn--step is-hot" onClick={() => ctl.pass()} title="Avanti: vai al passo successivo" aria-label="Avanti al passo successivo">
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 5l7 7-7 7M13 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>}
-            <button type="button" className="ar-btn is-hot" onClick={() => ctl.passTurn()} title="Passa finché non comincia il turno successivo (ti fermi se l'avversario lancia qualcosa o attacca)">{g.active === 0 ? 'Fine turno' : 'Passa il turno'}</button>
+            </button>
           </>}
     </>
   } else if (d.kind === 'attackers') {
@@ -849,7 +848,7 @@ function CardView({ g, o, cls, onClick, onZoom, badge, onDown }: { g: Game; o: O
     >
       {broken
         ? <TokenFace g={g} o={o} />
-        : <img key={s + (retry ? '#r' : '')} src={img(s) + (retry ? '?r=1' : '')} alt="" draggable={false} decoding="async" onError={() => setErr(e => ({ s, n: e?.s === s ? e.n + 1 : 1 }))} />}
+        : <img key={s + (retry ? '#r' : '')} src={img(s) + (retry ? '?r=1' : '')} alt="" draggable={false} onError={() => setErr(e => ({ s, n: e?.s === s ? e.n + 1 : 1 }))} />}
       {pt}
       {crea && o.damage > 0 && <b className="ar-dmg">−{o.damage}</b>}
       {counters.length > 0 && <span className="ar-ctr">{counters.map(([k, n]) => k === '+1/+1'

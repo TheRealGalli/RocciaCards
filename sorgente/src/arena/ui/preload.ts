@@ -1,9 +1,12 @@
 /* Arena · immagini pronte prima che servano: le carte dei due mazzi e le grandi illustrazioni dei momenti.
-   Si scaricano e si decodificano una alla volta nei momenti liberi (niente scatti), le più urgenti per prime. */
+   Fino a 4 alla volta: le urgenti (mani, campo, la carta che sta per essere lanciata) partono subito,
+   le altre (il resto dei mazzi) nei momenti liberi, ma senza aspettare all'infinito durante le animazioni. */
 const ready = new Map<string, Promise<void>>()
 const done = new Set<string>()
 let queue: string[] = []
-let running = false
+let urgentQ: string[] = []
+let active = 0
+const MAX = 4
 
 const load = (url: string): Promise<void> => {
   let p = ready.get(url)
@@ -19,19 +22,23 @@ const load = (url: string): Promise<void> => {
   }
   return p
 }
-const idle = (f: () => void) => { const w = window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 400 }); else setTimeout(f, 30) }
+const idle = (f: () => void) => { const w = window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 150 }); else setTimeout(f, 16) }
 const pump = () => {
-  if (running) return
-  const url = queue.shift()
-  if (!url) return
-  running = true
-  idle(() => { void load(url).then(() => { running = false; pump() }) })
+  while (active < MAX && (urgentQ.length || queue.length)) {
+    const fromUrgent = urgentQ.length > 0
+    const url = (fromUrgent ? urgentQ : queue).shift()!
+    if (done.has(url)) continue
+    active++
+    const go = () => { void load(url).then(() => { active--; pump() }) }
+    if (fromUrgent) go(); else idle(go)
+  }
 }
 
 /* mette in coda (le prime della lista sono le più urgenti) */
 export function preload(urls: string[], urgent = false) {
-  const fresh = urls.filter(u => !done.has(u) && !queue.includes(u))
-  queue = urgent ? [...fresh, ...queue] : [...queue, ...fresh]
+  const fresh = urls.filter(u => !done.has(u))
+  if (urgent) { queue = queue.filter(u => !fresh.includes(u)); urgentQ = [...new Set([...fresh, ...urgentQ])] }
+  else queue = [...queue, ...fresh.filter(u => !queue.includes(u) && !urgentQ.includes(u))]
   pump()
 }
 export const isReady = (url: string) => done.has(url)
