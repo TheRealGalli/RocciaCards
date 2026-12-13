@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react'
 import { ZoomProvider } from './lib/zoom'
 import { DECKS, setDeck, img } from './data'
 import Nav from './sections/Nav'
@@ -10,6 +10,10 @@ import HowItPlays from './sections/HowItPlays'
 import DeckList from './sections/DeckList'
 import Product from './sections/Product'
 import Footer from './sections/Footer'
+import { closeArena, loadArena, useArenaRoute } from './arena/route'
+
+// l'Arena (motore delle regole + interfaccia di gioco) è un pezzo a parte: la pagina principale non lo scarica
+const Arena = lazy(loadArena)
 
 const VAR: Record<string, string> = { bg: 'bg', bg2: 'bg2', surface: 'surface', surface2: 'surface2', line: 'line', line2: 'line2', red: 'red', red2: 'red2', redDeep: 'red-deep', gold: 'gold', gold2: 'gold2', arc: 'arc', arc2: 'arc2' }
 const fromUrl = () => { try { const m = new URLSearchParams(location.search).get('mazzo'); return DECKS.find(d => d.id === m)?.id } catch { return undefined } }
@@ -17,6 +21,11 @@ const fromUrl = () => { try { const m = new URLSearchParams(location.search).get
 const SECTIONS = [Showcase, Lineage, Machines, HowItPlays, DeckList, Product]
 
 export default function App() {
+  const arena = useArenaRoute()
+  return arena ? <ZoomProvider><Suspense fallback={<div className="ar-wait" />}><Arena onExit={(d?: string) => closeArena(d ?? fromUrl() ?? DECKS[0].id)} /></Suspense></ZoomProvider> : <Site />
+}
+
+function Site() {
   const [id, setId] = useState(() => fromUrl() ?? DECKS[0].id)
   const [stage, setStage] = useState(() => (typeof location !== 'undefined' && location.hash.length > 1 ? SECTIONS.length : 0))
   const deck = setDeck(id)          // il mazzo attivo: le sezioni lo leggono da data.ts e si rimontano (key)

@@ -36,3 +36,18 @@
 }
 @media(max-width:350px){.nav-brand span{display:none}}
 @media(max-width:760px){.nav-cta{display:none}.nav-bar{gap:12px}}
+
+/* ---- Arena: marchio prima di "Carte" (desktop) e nella barra del telefono ---- */
+.nav-links a.nav-arena{display:inline-flex;align-items:center;gap:8px;color:var(--gold2);margin-right:6px;padding:9px 14px 9px 11px;
+  border:1px solid color-mix(in srgb,var(--arc) 38%,transparent);border-radius:999px;background:color-mix(in srgb,var(--arc) 7%,transparent);
+  font-family:var(--display);font-size:15px;font-weight:400;letter-spacing:.12em;transition:color .25s var(--ease),border-color .25s var(--ease),background-color .25s var(--ease)}
+.nav-links a.nav-arena::after{display:none}
+.nav-links a.nav-arena:hover{color:#fff;border-color:var(--arc);background:color-mix(in srgb,var(--arc) 16%,transparent)}
+.nav-arena-ico{flex-shrink:0;color:var(--arc)}
+.nav-arena--m{display:none}
+@media(max-width:900px){
+  .nav-arena--m{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 11px;border-radius:999px;text-decoration:none;color:var(--gold2);
+    border:1px solid color-mix(in srgb,var(--arc) 40%,transparent);background:color-mix(in srgb,var(--arc) 8%,transparent);
+    font:400 15px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;margin-right:4px}
+}
+@media(max-width:380px){.nav-arena--m span{display:none}.nav-arena--m{padding:0 12px}}

@@ -1,0 +1,3255 @@
+[
+ {
+  "name": "A.I.M. Labs",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {B}.",
+  "colors": [],
+  "color_identity": [
+   "B",
+   "U"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "B",
+   "U"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "A.I.M. Scientists",
+  "set": "msh",
+  "mana_cost": "{3}{U}",
+  "cmc": 4,
+  "type_line": "Creature — Human Scientist Villain",
+  "oracle_text": "When this creature enters, it connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)\nBasic landcycling {2} ({2}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.)",
+  "power": "3",
+  "toughness": "3",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Landcycling",
+   "Basic landcycling",
+   "Typecycling",
+   "Cycling",
+   "Connive"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "A.I.M. Synthoids",
+  "set": "msh",
+  "mana_cost": "{2}",
+  "cmc": 2,
+  "type_line": "Artifact Creature — Robot Villain",
+  "oracle_text": "When this creature enters, surveil 2. (Look at the top two cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.)",
+  "power": "1",
+  "toughness": "3",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Surveil"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Abomination, Terrifying Titan",
+  "set": "msh",
+  "mana_cost": "{3}{R/G}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Gamma Villain",
+  "oracle_text": "Trample\nPower-up — {5}{R/G}{R/G}: Put a +1/+1 counter on Abomination. He fights up to one target creature an opponent controls. (Activate each power-up ability only once. Reduce the cost by his mana cost if he entered this turn.)",
+  "power": "4",
+  "toughness": "4",
+  "colors": [
+   "G",
+   "R"
+  ],
+  "color_identity": [
+   "G",
+   "R"
+  ],
+  "keywords": [
+   "Power-up",
+   "Trample",
+   "Fight"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Aerial Doombot",
+  "set": "msh",
+  "mana_cost": "{U}",
+  "cmc": 1,
+  "type_line": "Artifact Creature — Robot Villain",
+  "oracle_text": "Flying\nPower-up — {5}{U}: Put three +1/+1 counters on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+  "power": "1",
+  "toughness": "1",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Flying",
+   "Power-up"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Agent 13, Sharon Carter",
+  "set": "msh",
+  "mana_cost": "{2}{W}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Spy Hero",
+  "oracle_text": "Whenever a creature you control attacks alone, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+  "power": "3",
+  "toughness": "2",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Investigate"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Agent Maria Hill",
+  "set": "msh",
+  "mana_cost": "{W}",
+  "cmc": 1,
+  "type_line": "Legendary Creature — Human Spy Hero",
+  "oracle_text": "Whenever Agent Maria Hill becomes tapped to pay a teamwork cost, put a +1/+1 counter on her and draw a card.",
+  "power": "2",
+  "toughness": "1",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Agent Phil Coulson",
+  "set": "msh",
+  "mana_cost": "{1}{W}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Spy Hero",
+  "oracle_text": "Vigilance\n{T}: Put a +1/+1 counter on each other Hero you control.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Vigilance"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Agents of HYDRA",
+  "set": "msh",
+  "mana_cost": "{1}{B}",
+  "cmc": 2,
+  "type_line": "Creature — Human Spy Villain",
+  "oracle_text": "When this creature dies, create a 2/1 black Villain creature token with menace. (It can't be blocked except by two or more creatures.)",
+  "power": "1",
+  "toughness": "1",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Agents of S.H.I.E.L.D.",
+  "set": "msh",
+  "mana_cost": "{2}{W}",
+  "cmc": 3,
+  "type_line": "Creature — Human Spy Hero",
+  "oracle_text": "Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn.",
+  "power": "2",
+  "toughness": "4",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Ant-Man's Army",
+  "set": "msh",
+  "mana_cost": "{2}{G}",
+  "cmc": 3,
+  "type_line": "Creature — Insect",
+  "oracle_text": "When this creature enters, create a Food token or a Treasure token. (A Food token is an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\" A Treasure token is an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+  "power": "3",
+  "toughness": "2",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [
+   "Treasure",
+   "Food"
+  ],
+  "produced_mana": [
+   "B",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Ant-Man, Colony Commander",
+  "set": "msh",
+  "mana_cost": "{1}{G}{U}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Rogue Hero",
+  "oracle_text": "Whenever Ant-Man attacks, you may pay {1}. When you do, put a +1/+1 counter on target creature.\nWhenever you put a +1/+1 counter on a creature, create a 1/1 green Insect creature token. This ability triggers only once each turn.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "G",
+   "U"
+  ],
+  "color_identity": [
+   "G",
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Arc Reactor",
+  "set": "msh",
+  "mana_cost": "{5}",
+  "cmc": 5,
+  "type_line": "Artifact",
+  "oracle_text": "Improvise (Your artifacts can help cast this spell. Each artifact you tap after you're done activating mana abilities pays for {1}.)\nThis artifact enters tapped.\n{T}: Add {C}{C}{C}.",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Improvise"
+  ],
+  "produced_mana": [
+   "C"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Arnim Zola, Bio-Fanatic",
+  "set": "msh",
+  "mana_cost": "{2}{B}",
+  "cmc": 3,
+  "type_line": "Legendary Artifact Creature — Scientist Villain",
+  "oracle_text": "{3}, {T}: Create a tapped 2/1 black Villain creature token with menace. Activate only if there are two or more creature cards in your graveyard. (It can't be blocked except by two or more creatures.)",
+  "power": "2",
+  "toughness": "3",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Asgardian Citadel",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {R} or {W}.",
+  "colors": [],
+  "color_identity": [
+   "R",
+   "W"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "R",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Atlantis Attacks",
+  "set": "msh",
+  "mana_cost": "{5}{U}{U}",
+  "cmc": 7,
+  "type_line": "Sorcery",
+  "oracle_text": "Teamwork 4 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 4 or more.)\nChoose one. If this spell was cast using teamwork, choose both instead.\n• Target player creates a 6/5 blue Leviathan creature token with hexproof.\n• Return one or two target nonland permanents to their owners' hands.",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Teamwork"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Avengers Assemble!",
+  "set": "msh",
+  "mana_cost": "{4}{W}",
+  "cmc": 5,
+  "type_line": "Enchantment",
+  "oracle_text": "Flash\nHeroes you control get +2/+2.\nAt the beginning of each end step, if you attacked with a Hero this turn or a Hero entered the battlefield under your control this turn, draw a card.",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Flash"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Avengers Hangar",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {U}.",
+  "colors": [],
+  "color_identity": [
+   "U",
+   "W"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "U",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Avengers Tower",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a Hero spell or to activate an ability of a Hero source.\n{4}, {T}: Look at the top three cards of your library. You may reveal a Hero card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [],
+  "produced_mana": [
+   "B",
+   "C",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Avengers: Under Siege",
+  "set": "msh",
+  "mana_cost": "{2}{B}{R}",
+  "cmc": 4,
+  "type_line": "Enchantment — Saga",
+  "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Create two 2/1 black Villain creature tokens with menace.\nII — This Saga deals 2 damage to each non-Villain creature and each opponent.\nIII — Create a Treasure token for each Villain you control.",
+  "colors": [
+   "B",
+   "R"
+  ],
+  "color_identity": [
+   "B",
+   "R"
+  ],
+  "keywords": [
+   "Treasure"
+  ],
+  "layout": "saga"
+ },
+ {
+  "name": "Baron Helmut Zemo",
+  "set": "msh",
+  "mana_cost": "{B}{B}{B}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Noble Villain",
+  "oracle_text": "Whenever you cast a black spell from your hand, Baron Helmut Zemo connives.\nBoast — Exile any number of black cards from your graveyard with fifteen or more black mana symbols among their mana costs: Copy those exiled cards. You may cast up to three of the copies without paying their mana costs. (Activate only if this creature attacked this turn and only once each turn.)",
+  "power": "3",
+  "toughness": "3",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Boast",
+   "Connive"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Baron Strucker, HYDRA Overlord",
+  "set": "msh",
+  "mana_cost": "{2}{B}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Villain",
+  "oracle_text": "Villain spells you cast cost {1} less to cast.\nWhenever another Villain you control enters, you may have it connive. Do this only once each turn. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on that creature.)",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Connive"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Birnin Zana Plaza",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {G} or {W}.",
+  "colors": [],
+  "color_identity": [
+   "G",
+   "W"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "G",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Black Panther, Vanguard",
+  "set": "msh",
+  "mana_cost": "{2}{G}{W}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Human Warrior Hero",
+  "oracle_text": "Whenever another nontoken Hero you control enters, choose one —\n• Create a 1/1 white Soldier creature token.\n• Creatures you control get +1/+1 until end of turn.",
+  "power": "4",
+  "toughness": "4",
+  "colors": [
+   "G",
+   "W"
+  ],
+  "color_identity": [
+   "G",
+   "W"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Black Widow, Double Agent",
+  "set": "msh",
+  "mana_cost": "{1}{W}{B}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Hero Villain",
+  "oracle_text": "Deathtouch\nWhenever a creature you control attacks alone, it gains first strike and menace until end of turn. (It can't be blocked except by two or more creatures.)",
+  "power": "3",
+  "toughness": "2",
+  "colors": [
+   "B",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "W"
+  ],
+  "keywords": [
+   "Deathtouch"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Black Widow, Super Spy",
+  "set": "msh",
+  "mana_cost": "{1}{B}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Spy Hero",
+  "oracle_text": "Menace\nWhenever Black Widow deals combat damage to a player, that player exiles cards from the top of their library until they exile a nonland card. You may put a +1/+1 counter on Black Widow. If you don't, you may cast the exiled nonland card until end of turn and mana of any type can be spent to cast that spell.",
+  "power": "2",
+  "toughness": "1",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Menace"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Blazing Crescendo",
+  "set": "fra",
+  "mana_cost": "{1}{R}",
+  "cmc": 2,
+  "type_line": "Instant",
+  "oracle_text": "Target creature gets +3/+1 until end of turn.\nExile the top card of your library. Until the end of your next turn, you may play that card.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Brave Brawler",
+  "set": "msh",
+  "mana_cost": "{1}{W}",
+  "cmc": 2,
+  "type_line": "Creature — Human Warrior Hero",
+  "oracle_text": "Lifelink\nPower-up — {4}{W}: Put two +1/+1 counters on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+  "power": "2",
+  "toughness": "1",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Power-up",
+   "Lifelink"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Bruce Banner // The Incredible Hulk",
+  "set": "msh",
+  "mana_cost": "{U}",
+  "cmc": 1,
+  "type_line": "Legendary Creature — Human Scientist Hero // Legendary Creature — Gamma Berserker Hero",
+  "color_identity": [
+   "G",
+   "R",
+   "U"
+  ],
+  "keywords": [
+   "Reach",
+   "Enrage",
+   "Transform",
+   "Trample"
+  ],
+  "layout": "modal_dfc",
+  "card_faces": [
+   {
+    "name": "Bruce Banner",
+    "mana_cost": "{U}",
+    "type_line": "Legendary Creature — Human Scientist Hero",
+    "oracle_text": "{X}{X}, {T}: Draw X cards. Activate only as a sorcery.\n{2}{R}{R}{G}{G}: Transform Bruce Banner. Activate only as a sorcery.",
+    "power": "1",
+    "toughness": "1"
+   },
+   {
+    "name": "The Incredible Hulk",
+    "mana_cost": "{2}{R}{R}{G}{G}",
+    "type_line": "Legendary Creature — Gamma Berserker Hero",
+    "oracle_text": "Reach, trample\nEnrage — Whenever The Incredible Hulk is dealt damage, put a +1/+1 counter on him. If he's attacking, untap him and there is an additional combat phase after this phase.",
+    "power": "8",
+    "toughness": "8"
+   }
+  ]
+ },
+ {
+  "name": "Bullseye, Death Dealer",
+  "set": "msh",
+  "mana_cost": "{2}{B/R}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Assassin Villain",
+  "oracle_text": "When Bullseye enters, you may sacrifice an artifact or discard a nonland card. When you do, Bullseye deals 2 damage to any target.\n{3}, {T}, Sacrifice an artifact or discard a nonland card: Bullseye deals 2 damage to any target.",
+  "power": "2",
+  "toughness": "3",
+  "colors": [
+   "B",
+   "R"
+  ],
+  "color_identity": [
+   "B",
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Captain America's Shield",
+  "set": "msh",
+  "mana_cost": "{2}",
+  "cmc": 2,
+  "type_line": "Legendary Artifact — Equipment",
+  "oracle_text": "Indestructible\nEquipped creature gets +0/+8 and has vigilance.\nWhenever equipped creature attacks, tap target creature defending player controls.\nEquip {2}",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Indestructible",
+   "Equip"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Captain America, Super-Soldier",
+  "set": "msh",
+  "mana_cost": "{1}{W}{W}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Soldier Hero",
+  "oracle_text": "First strike\nCaptain America enters with a shield counter on him. (If he would be dealt damage or destroyed, remove a shield counter from him instead.)\nAs long as Captain America has a shield counter on him, you and other Heroes you control have hexproof.",
+  "power": "3",
+  "toughness": "2",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "First strike"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Captain America, Wings of Freedom",
+  "set": "msh",
+  "mana_cost": "{2}{W}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Soldier Hero",
+  "oracle_text": "Flying, first strike, ward {1}\nWhenever Captain America attacks, each other Hero you control gets +X/+X until end of turn, where X is Captain America's toughness.",
+  "power": "3",
+  "toughness": "1",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Flying",
+   "First strike",
+   "Ward"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Castle Doom",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast an artifact spell.\n{3}, {T}, Sacrifice an artifact: Create a 3/3 colorless Robot Villain artifact creature token named Doombot. Activate only as a sorcery.",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [],
+  "produced_mana": [
+   "B",
+   "C",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Cloak and Dagger, Entwined",
+  "set": "msh",
+  "mana_cost": "{1}{W}{B}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Hero",
+  "oracle_text": "Deathtouch, lifelink\nWhen Cloak and Dagger enter, choose target opponent and up to one target creature they control. They reveal their hand. You may exile a nonland card from their hand or the chosen creature until Cloak and Dagger leave the battlefield.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "B",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "W"
+  ],
+  "keywords": [
+   "Lifelink",
+   "Deathtouch"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Construct a Cosmic Cube",
+  "set": "msh",
+  "mana_cost": "{2}{B}",
+  "cmc": 3,
+  "type_line": "Enchantment — Plan",
+  "oracle_text": "Whenever you draw your second card each turn, create a 2/1 black Villain creature token with menace and put a plan counter on this enchantment.\nWhen the seventh plan counter is put on this enchantment, sacrifice it. When you do, you control target opponent during their next turn. (You see all cards that player could see and make all decisions for them.)",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Cosmic Cube",
+  "set": "msh",
+  "mana_cost": "{5}",
+  "cmc": 5,
+  "type_line": "Artifact",
+  "oracle_text": "Ward {2}\nWhenever you attack, look at the top six cards of your library. You may cast a spell from among them with mana value less than or equal to the greatest power among attacking creatures you control without paying its mana cost. Put the rest on the bottom of your library in a random order.",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Ward"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Crossbones, Malicious Mercenary",
+  "set": "msh",
+  "mana_cost": "{3}{B}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Human Mercenary Villain",
+  "oracle_text": "Deathtouch\nWhenever another Villain you control enters, put a +1/+1 counter on Crossbones. He deals 2 damage to each opponent. This ability triggers only once each turn.",
+  "power": "3",
+  "toughness": "3",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Deathtouch"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Cruel Alliance",
+  "set": "msh",
+  "mana_cost": "{2}{B}",
+  "cmc": 3,
+  "type_line": "Sorcery",
+  "oracle_text": "Teamwork 2 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 2 or more.)\nExile target creature with mana value 3 or less. If this spell was cast using teamwork, instead exile target creature and you gain 3 life.",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Teamwork"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Daredevil, Man Without Fear",
+  "set": "msh",
+  "mana_cost": "{2}{R}{W}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Human Hero",
+  "oracle_text": "Vigilance, haste\nRadar Sense — You may look at the top card of your library any time.\nWhenever you attack, you may exile the top card of your library. If that card is a Hero card, Daredevil gets +2/+1 until end of turn. You may play that card this turn.",
+  "power": "3",
+  "toughness": "4",
+  "colors": [
+   "R",
+   "W"
+  ],
+  "color_identity": [
+   "R",
+   "W"
+  ],
+  "keywords": [
+   "Radar Sense",
+   "Vigilance",
+   "Haste"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Dark Deed",
+  "set": "msh",
+  "mana_cost": "{1}{B}",
+  "cmc": 2,
+  "type_line": "Instant",
+  "oracle_text": "Target creature gets -4/-4 until end of turn.",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Dark Fortress",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "{T}: Add {C}.\n{T}: Add {B} or {R}. Activate only if this land entered this turn or if you control a basic land.",
+  "colors": [],
+  "color_identity": [
+   "B",
+   "R"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "B",
+   "C",
+   "R"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Dependable Quinjet",
+  "set": "msh",
+  "mana_cost": "{3}",
+  "cmc": 3,
+  "type_line": "Artifact — Vehicle",
+  "oracle_text": "Flying\n{T}: Add one mana of any color.\nCrew 4 (Tap any number of creatures you control with total power 4 or more: This Vehicle becomes an artifact creature until end of turn.)",
+  "power": "3",
+  "toughness": "3",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Flying",
+   "Crew"
+  ],
+  "produced_mana": [
+   "B",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Doc Samson, Super Psychiatrist",
+  "set": "msh",
+  "mana_cost": "{4}{G}",
+  "cmc": 5,
+  "type_line": "Legendary Creature — Gamma Doctor Hero",
+  "oracle_text": "If you would put one or more counters on a permanent you control, put that many plus one of each of those kinds of counters on that permanent instead.\n{T}: Add X mana of any one color, where X is Doc Samson's power.",
+  "power": "3",
+  "toughness": "6",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "B",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Doctor Doom",
+  "set": "msh",
+  "mana_cost": "{4}{B}{B}",
+  "cmc": 6,
+  "type_line": "Legendary Creature — Human Scientist Villain",
+  "oracle_text": "When Doctor Doom enters, create two 3/3 colorless Robot Villain artifact creature tokens named Doombot.\nAs long as you control an artifact creature or a Plan, Doctor Doom has indestructible.\nAt the beginning of your end step, you draw a card and lose 1 life.",
+  "power": "3",
+  "toughness": "3",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Doom Reigns Supreme",
+  "set": "msh",
+  "mana_cost": "{1}{B}",
+  "cmc": 2,
+  "type_line": "Enchantment — Plan",
+  "oracle_text": "Whenever a Villain you control enters, each opponent loses 1 life and you gain 1 life. Put a plan counter on this enchantment.\nWhen the fifth plan counter is put on this enchantment, sacrifice it. When you do, target opponent exiles the top five cards of their library. You may cast up to two spells from among the exiled cards without paying their mana costs.",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Elektra, Daughter of the Hand",
+  "set": "msh",
+  "mana_cost": "{2}{B}{B}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Human Ninja Villain",
+  "oracle_text": "Sneak {1}{B}{B} (You may cast this spell for {1}{B}{B} if you also return an unblocked attacker you control to hand during the declare blockers step. She enters tapped and attacking.)\nWhen Elektra enters, destroy target creature an opponent controls with power 3 or less.",
+  "power": "3",
+  "toughness": "3",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Sneak"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Epic Fight",
+  "set": "msh",
+  "mana_cost": "{2}{G}",
+  "cmc": 3,
+  "type_line": "Sorcery",
+  "oracle_text": "Choose one or both —\n• Double target creature's power and toughness until end of turn.\n• Target creature you control fights target creature an opponent controls.",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [
+   "Fight",
+   "Double"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Fisk Tower",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {B}.",
+  "colors": [],
+  "color_identity": [
+   "B",
+   "W"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "B",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Forest",
+  "set": "mdd",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Basic Land — Forest",
+  "oracle_text": "({T}: Add {G}.)",
+  "colors": [],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "G"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Futurist Forge",
+  "set": "msh",
+  "mana_cost": "{1}{U}",
+  "cmc": 2,
+  "type_line": "Artifact",
+  "oracle_text": "When this artifact enters, draw a card.\n{3}{U}, Sacrifice this artifact: Draw two cards.",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Gathering Place",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "{T}: Add {C}.\n{T}: Add {G} or {W}. Activate only if this land entered this turn or if you control a basic land.",
+  "colors": [],
+  "color_identity": [
+   "G",
+   "W"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "C",
+   "G",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Ghost, Spectral Saboteur",
+  "set": "msh",
+  "mana_cost": "{2}{U/B}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Rogue Villain",
+  "oracle_text": "Flash\nIntangibility — Ghost can't be blocked.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "B",
+   "U"
+  ],
+  "color_identity": [
+   "B",
+   "U"
+  ],
+  "keywords": [
+   "Intangibility",
+   "Flash"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Giant Growth",
+  "set": "msh",
+  "mana_cost": "{G}",
+  "cmc": 1,
+  "type_line": "Instant",
+  "oracle_text": "Target creature gets +3/+3 until end of turn.",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Giant-Sized Flying Ant",
+  "set": "msh",
+  "mana_cost": "{3}{U}",
+  "cmc": 4,
+  "type_line": "Creature — Insect",
+  "oracle_text": "Flash\nFlying\nWhen this creature enters, choose one —\n• Tap target nonland permanent.\n• Untap target nonland permanent.",
+  "power": "3",
+  "toughness": "2",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Flying",
+   "Flash"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Gleaming Bastion",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "{T}: Add {C}.\n{T}: Add {W} or {U}. Activate only if this land entered this turn or if you control a basic land.",
+  "colors": [],
+  "color_identity": [
+   "U",
+   "W"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "C",
+   "U",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Go Nuts!",
+  "set": "msh",
+  "mana_cost": "{G}",
+  "cmc": 1,
+  "type_line": "Sorcery",
+  "oracle_text": "Teamwork 3 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 3 or more.)\nChoose one. If this spell was cast using teamwork, choose both instead.\n• Put a +1/+1 counter on target creature.\n• Target creature you control fights target creature an opponent controls.",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [
+   "Fight",
+   "Teamwork"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Guerrilla Gorilla",
+  "set": "msh",
+  "mana_cost": "{1}{G}",
+  "cmc": 2,
+  "type_line": "Creature — Ape Soldier Hero",
+  "oracle_text": "Reach\nSacrifice this creature: Destroy target noncreature artifact or noncreature enchantment. Activate only as a sorcery.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [
+   "Reach"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "HULK SMASH!",
+  "set": "msh",
+  "mana_cost": "{1}{R}",
+  "cmc": 2,
+  "type_line": "Instant",
+  "oracle_text": "Teamwork 4 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 4 or more.)\nChoose one. If this spell was cast using teamwork, choose both instead.\n• Destroy target noncreature artifact.\n• Target creature you control deals damage equal to its power to target creature an opponent controls.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Teamwork"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "HYDRA Assault Robot",
+  "set": "msh",
+  "mana_cost": "{1}{R}",
+  "cmc": 2,
+  "type_line": "Artifact Creature — Robot Villain",
+  "oracle_text": "Whenever another Villain and/or artifact you control enters, this creature deals 1 damage to target opponent.",
+  "power": "1",
+  "toughness": "3",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "HYDRA Troopers",
+  "set": "msh",
+  "mana_cost": "{2}{B}",
+  "cmc": 3,
+  "type_line": "Creature — Human Soldier Villain",
+  "oracle_text": "When this creature enters, create a tapped 2/1 black Villain creature token with menace if there are two or more creature cards in your graveyard. Otherwise, mill two cards. (Put the top two cards of your library into your graveyard.)",
+  "power": "3",
+  "toughness": "2",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Mill"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Hawkeye, Master Marksman",
+  "set": "msh",
+  "mana_cost": "{1}{R}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Archer Hero",
+  "oracle_text": "Reach, first strike\nTrick Arrows — Whenever Hawkeye becomes tapped, you may pay {1} up to three times. When you do, choose up to that many —\n• Net — Target creature can't block this turn.\n• Explosive — Hawkeye deals 2 damage to target player.\n• Boomerang — Discard a card, then draw a card.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Explosive",
+   "Reach",
+   "First strike",
+   "Trick Arrows",
+   "Boomerang",
+   "Net"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Helicarrier Strike",
+  "set": "msh",
+  "mana_cost": "{W}",
+  "cmc": 1,
+  "type_line": "Instant",
+  "oracle_text": "Teamwork 2 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 2 or more.)\nHelicarrier Strike deals 2 damage to target attacking or blocking creature. If this spell was cast using teamwork, it deals 4 damage to that creature instead.",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Teamwork"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Hell's Kitchen",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {B} or {R}.",
+  "colors": [],
+  "color_identity": [
+   "B",
+   "R"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "B",
+   "R"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Hero in Training",
+  "set": "msc",
+  "mana_cost": "{2}{W}",
+  "cmc": 3,
+  "type_line": "Creature — Human Hero",
+  "oracle_text": "When this creature enters, draw a card. If you control another Hero, you gain 2 life.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Hex Magic",
+  "set": "msh",
+  "mana_cost": "{2}{R}",
+  "cmc": 3,
+  "type_line": "Sorcery — Arcane",
+  "oracle_text": "Exile all the cards from your hand, then draw that many cards. Until the end of your next turn, you may play cards exiled this way.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Hour of Defeat",
+  "set": "msh",
+  "mana_cost": "{3}{B}",
+  "cmc": 4,
+  "type_line": "Instant",
+  "oracle_text": "Destroy target creature. Surveil 1. (Look at the top card of your library. You may put it into your graveyard.)",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Surveil"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Hulk, Gamma Goliath",
+  "set": "msh",
+  "mana_cost": "{3}{R}{G}",
+  "cmc": 5,
+  "type_line": "Legendary Creature — Gamma Berserker Hero",
+  "oracle_text": "Reach, trample\nPower-up abilities of other creatures you control cost {3} less to activate.\nPower-up — {6}{R}{G}: Put five +1/+1 counters on Hulk. (Activate each power-up ability only once. Reduce the cost by his mana cost if he entered this turn.)",
+  "power": "6",
+  "toughness": "5",
+  "colors": [
+   "G",
+   "R"
+  ],
+  "color_identity": [
+   "G",
+   "R"
+  ],
+  "keywords": [
+   "Power-up",
+   "Reach",
+   "Trample"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Hydraulic Helper",
+  "set": "msh",
+  "mana_cost": "{1}{U}",
+  "cmc": 2,
+  "type_line": "Artifact Creature — Robot",
+  "oracle_text": "Defender\n{T}: Add {U}. This mana can't be spent to cast a nonartifact spell.",
+  "power": "2",
+  "toughness": "3",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Defender"
+  ],
+  "produced_mana": [
+   "U"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "I Am Iron Man",
+  "set": "msh",
+  "mana_cost": "{2}{U}",
+  "cmc": 3,
+  "type_line": "Instant",
+  "oracle_text": "Until end of turn, target artifact or creature becomes an artifact creature with base power and toughness 4/4 and gains flying.\nDraw a card.",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Iron Fist, Living Weapon",
+  "set": "msh",
+  "mana_cost": "{2}{R}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Warrior Hero",
+  "oracle_text": "Whenever you cast a spell that targets a creature you control, Iron Fist gains \"{T}: Iron Fist deals damage equal to his power to any other target\" until end of turn.",
+  "power": "2",
+  "toughness": "3",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Iron Lad, Diverging Destiny",
+  "set": "msh",
+  "mana_cost": "{2}{U}",
+  "cmc": 3,
+  "type_line": "Legendary Artifact Creature — Human Hero",
+  "oracle_text": "Flying, vigilance\nYou may look at the top card of your library any time.\n{T}: Reveal the top card of your library. If it's an artifact card, draw a card.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Flying",
+   "Vigilance"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Iron Man Armor",
+  "set": "msh",
+  "mana_cost": "{3}",
+  "cmc": 3,
+  "type_line": "Artifact — Equipment",
+  "oracle_text": "When this Equipment enters, attach it to target creature you control.\nEquipped creature gets +2/+1 and has flying.\n{2}: If this Equipment isn't a creature, it becomes a 0/0 Construct Hero artifact creature with flying and \"This creature gets +1/+1 for each artifact you control\" until end of turn.\nEquip {2}",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Equip"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Iron Man, Master of Machines",
+  "set": "msh",
+  "mana_cost": "{2}{U}{R}",
+  "cmc": 4,
+  "type_line": "Legendary Artifact Creature — Human Hero",
+  "oracle_text": "Flying, vigilance\nIron Man gets +1/+0 for each other artifact you control.\nWhenever Iron Man attacks, if an artifact entered the battlefield under your control this turn, draw a card.",
+  "power": "1",
+  "toughness": "4",
+  "colors": [
+   "R",
+   "U"
+  ],
+  "color_identity": [
+   "R",
+   "U"
+  ],
+  "keywords": [
+   "Flying",
+   "Vigilance"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Ironheart, Clever Champion",
+  "set": "msh",
+  "mana_cost": "{4}{U}",
+  "cmc": 5,
+  "type_line": "Legendary Artifact Creature — Human Hero",
+  "oracle_text": "Improvise (Your artifacts can help cast this spell. Each artifact you tap after you're done activating mana abilities pays for {1}.)\nFlying\nNoncreature spells you cast have improvise.",
+  "power": "3",
+  "toughness": "4",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Flying",
+   "Improvise"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Island",
+  "set": "mdd",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Basic Land — Island",
+  "oracle_text": "({T}: Add {U}.)",
+  "colors": [],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "U"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Jessica Jones, Private Eye",
+  "set": "msh",
+  "mana_cost": "{2}{R}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Detective Hero",
+  "oracle_text": "{T}, Put a stun counter on Jessica Jones: Exile the top X cards of your library, where X is Jessica Jones's power. You may play those cards this turn. (If a permanent with a stun counter would become untapped, remove one from it instead.)",
+  "power": "2",
+  "toughness": "3",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "K'un-Lun Warrior",
+  "set": "msh",
+  "mana_cost": "{1}{R}",
+  "cmc": 2,
+  "type_line": "Creature — Human Warrior Hero",
+  "oracle_text": "When this creature enters, you may sacrifice an artifact or discard a card. If you do, draw a card.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Kang the Conqueror",
+  "set": "msh",
+  "mana_cost": "{2}{U}{U}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Human Villain",
+  "oracle_text": "Flying\nPower-up — {5}{U}{U}{U}: Put a +1/+1 counter on Kang. Take an extra turn after this one. During that turn, power-up abilities can't be activated. (Activate each power-up ability only once. Reduce the cost by his mana cost if he entered this turn.)",
+  "power": "4",
+  "toughness": "5",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Flying",
+   "Power-up"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "King T'Challa // Black Panther, Hope Enduring",
+  "set": "msh",
+  "mana_cost": "{1}{W}{U}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Noble Hero // Legendary Creature — Human Warrior Hero",
+  "color_identity": [
+   "U",
+   "W"
+  ],
+  "keywords": [
+   "Transform",
+   "Double strike",
+   "Flash"
+  ],
+  "layout": "modal_dfc",
+  "card_faces": [
+   {
+    "name": "King T'Challa",
+    "mana_cost": "{1}{W}{U}",
+    "type_line": "Legendary Creature — Human Noble Hero",
+    "oracle_text": "Flash\nWhenever a player draws their second card each turn, you draw a card.\n{4}{W}{U}: Transform King T'Challa. Activate only as a sorcery.",
+    "power": "3",
+    "toughness": "2"
+   },
+   {
+    "name": "Black Panther, Hope Enduring",
+    "mana_cost": "{4}{W}{U}",
+    "type_line": "Legendary Creature — Human Warrior Hero",
+    "oracle_text": "Flash\nDouble strike\nPrevent all damage that would be dealt to Black Panther.\nWhenever Black Panther deals combat damage to a player, draw a card.",
+    "power": "3",
+    "toughness": "3"
+   }
+  ]
+ },
+ {
+  "name": "Kree Commandos",
+  "set": "msh",
+  "mana_cost": "{2}{W}",
+  "cmc": 3,
+  "type_line": "Creature — Kree Soldier Villain",
+  "oracle_text": "Flying, vigilance\nProwess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)",
+  "power": "2",
+  "toughness": "1",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Flying",
+   "Prowess",
+   "Vigilance"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Kree Sentinel",
+  "set": "msh",
+  "mana_cost": "{4}{R}",
+  "cmc": 5,
+  "type_line": "Artifact Creature — Kree Robot Villain",
+  "oracle_text": "Reach\nBasic landcycling {2} ({2}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.)",
+  "power": "5",
+  "toughness": "5",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Reach",
+   "Landcycling",
+   "Basic landcycling",
+   "Typecycling",
+   "Cycling"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Lightning Strike",
+  "set": "msh",
+  "mana_cost": "{1}{R}",
+  "cmc": 2,
+  "type_line": "Instant",
+  "oracle_text": "Lightning Strike deals 3 damage to any target.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Loki Laufeyson",
+  "set": "msh",
+  "mana_cost": "{1}{R}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — God Sorcerer Villain",
+  "oracle_text": "{1}, {T}: When you next cast an instant or sorcery spell with mana value less than or equal to Loki's power this turn, copy that spell. You may choose new targets for the copy.\nPower-up — {4}{R}: Put two +1/+1 counters on Loki. (Activate each power-up ability only once. Reduce the cost by his mana cost if he entered this turn.)",
+  "power": "2",
+  "toughness": "1",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Power-up"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Loki, God of Mischief",
+  "set": "msh",
+  "mana_cost": "{1}{U}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — God Sorcerer Villain",
+  "oracle_text": "Whenever a player or permanent becomes the target of an ability you control, draw a card. This ability triggers only once each turn.",
+  "power": "2",
+  "toughness": "1",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Los Diablos Missile Base",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {R} or {G}.",
+  "colors": [],
+  "color_identity": [
+   "G",
+   "R"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "G",
+   "R"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Luke Cage, Power Man",
+  "set": "msh",
+  "mana_cost": "{3}{W}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Human Hero",
+  "oracle_text": "Unbreakable Skin — Whenever Luke Cage attacks alone, he gets +2/+0 and gains indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy him.)",
+  "power": "2",
+  "toughness": "5",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Unbreakable Skin"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "M.O.D.O.K.",
+  "set": "msh",
+  "mana_cost": "{3}{B}{B}",
+  "cmc": 5,
+  "type_line": "Legendary Artifact Creature — Villain",
+  "oracle_text": "Flying, lifelink\nMental Organism — Pay 3 life: M.O.D.O.K. connives. Activate only during your turn. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)\nDesigned Only for Killing — Creatures your opponents control get -1/-1.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Mental Organism",
+   "Flying",
+   "Lifelink",
+   "Designed Only for Killing",
+   "Connive"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Machinesmith Automaton",
+  "set": "msh",
+  "mana_cost": "{2}{R}",
+  "cmc": 3,
+  "type_line": "Artifact Creature — Robot Villain",
+  "oracle_text": "Trample\nWhenever another artifact you control enters, put a +1/+1 counter on this creature.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Trample"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Madame Hydra",
+  "set": "msh",
+  "mana_cost": "{2}{B}{R}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Human Villain",
+  "oracle_text": "Whenever you cast a Villain spell, create a 2/1 black Villain creature token with menace. (It can't be blocked except by two or more creatures.)",
+  "power": "2",
+  "toughness": "3",
+  "colors": [
+   "B",
+   "R"
+  ],
+  "color_identity": [
+   "B",
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Misty Knight, Hero for Hire",
+  "set": "msh",
+  "mana_cost": "{1}{R}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Detective Hero",
+  "oracle_text": "{2}, {T}, Discard a card: Draw a card for each card you've discarded this turn.",
+  "power": "3",
+  "toughness": "1",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Mjölnir, Hammer of Thor",
+  "set": "msh",
+  "mana_cost": "{3}{R}",
+  "cmc": 4,
+  "type_line": "Legendary Artifact — Equipment",
+  "oracle_text": "When Mjölnir enters, it deals 4 damage to up to one target creature.\nDouble all damage equipped creature would deal.\nEquip worthy {1} (A creature is worthy if it's a legendary non-Villain that's red and/or white.)\n{2}{R}, Discard this card: It deals 2 damage to each creature.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Equip",
+   "Double"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Mountain",
+  "set": "mdd",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Basic Land — Mountain",
+  "oracle_text": "({T}: Add {R}.)",
+  "colors": [],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "R"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Multiversal Incursion",
+  "set": "msh",
+  "mana_cost": "{5}{U}{U}",
+  "cmc": 7,
+  "type_line": "Sorcery",
+  "oracle_text": "For each nontoken creature you control, create a token that's a copy of that creature, except it isn't legendary.",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Nick Fury, Agent of S.H.I.E.L.D.",
+  "set": "msh",
+  "mana_cost": "{W}",
+  "cmc": 1,
+  "type_line": "Legendary Creature — Human Spy Hero",
+  "oracle_text": "Power-up — {W}{U}{B}{R}{G}: Put two +1/+1 counters on Nick Fury, then look at the top seven cards of your library. You may put a Hero, Equipment, or Vehicle card from among them onto the battlefield. If it's a double-faced card, you may transform it. Put the rest on the bottom of your library in a random order. (Activate each power-up ability only once. Reduce the cost by his mana cost if he entered this turn.)",
+  "power": "2",
+  "toughness": "1",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "keywords": [
+   "Power-up",
+   "Transform"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Night Nurse, Healer of Heroes",
+  "set": "msh",
+  "mana_cost": "{1}{W}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Doctor Hero",
+  "oracle_text": "Flash\nLifelink\nWhen Night Nurse enters, choose target permanent card in your graveyard that was put there from anywhere this turn. Return it to your hand.",
+  "power": "2",
+  "toughness": "1",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Lifelink",
+   "Flash"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Ninja of the Hand",
+  "set": "msh",
+  "mana_cost": "{2}{B}",
+  "cmc": 3,
+  "type_line": "Creature — Human Ninja Villain",
+  "oracle_text": "Deathtouch\nPower-up — {4}{B}: Each opponent discards a card. Put a +1/+1 counter on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Power-up",
+   "Deathtouch"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Okoye, Dora Milaje Leader",
+  "set": "msh",
+  "mana_cost": "{3}{W}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Human Warrior Hero",
+  "oracle_text": "When Okoye enters, create two 1/1 white Soldier creature tokens.\nAttacking creature tokens you control have first strike.",
+  "power": "3",
+  "toughness": "2",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Panther Pounce",
+  "set": "msh",
+  "mana_cost": "{W}",
+  "cmc": 1,
+  "type_line": "Instant",
+  "oracle_text": "Target player investigates. Target creature gets +1/+0 and gains flying until end of turn. Untap it. (To investigate, create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Investigate"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Patriot, Shield Wielder",
+  "set": "msh",
+  "mana_cost": "{1}{W}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Hero",
+  "oracle_text": "{2}, {T}: Another target creature you control gets +2/+0 and gains hexproof until end of turn. (It can't be the target of spells or abilities your opponents control.)",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Photon Blast Barrage",
+  "set": "msh",
+  "mana_cost": "{X}{R}{R}",
+  "cmc": 2,
+  "type_line": "Sorcery",
+  "oracle_text": "When you cast this spell, copy it X times. You may choose new targets for the copies.\nPhoton Blast Barrage deals 1 damage to target creature.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Plains",
+  "set": "mdd",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Basic Land — Plains",
+  "oracle_text": "({T}: Add {W}.)",
+  "colors": [],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Punishing Punch",
+  "set": "msh",
+  "mana_cost": "{2}{G}",
+  "cmc": 3,
+  "type_line": "Instant",
+  "oracle_text": "This spell costs {2} less to cast if there are two or more creature cards in your graveyard.\nTarget creature you control deals damage equal to twice its power to target creature an opponent controls.",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Pym Particles",
+  "set": "msh",
+  "mana_cost": "{U}",
+  "cmc": 1,
+  "type_line": "Sorcery",
+  "oracle_text": "Target creature gains vigilance until end of turn and can't be blocked this turn.\nDraw a card.",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Pym Technologies",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {G} or {U}.",
+  "colors": [],
+  "color_identity": [
+   "G",
+   "U"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "G",
+   "U"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Quicksilver, Brash Blur",
+  "set": "msh",
+  "mana_cost": "{R}",
+  "cmc": 1,
+  "type_line": "Legendary Creature — Mutant Hero",
+  "oracle_text": "If Quicksilver, Brash Blur is in your opening hand, you may begin the game with him on the battlefield.\nHaste\nPower-up — {4}{R}: Put a +1/+1 counter and a double strike counter on Quicksilver. (Activate each power-up ability only once. Reduce the cost by his mana cost if he entered this turn.)",
+  "power": "1",
+  "toughness": "1",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Power-up",
+   "Haste"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Red Guardian, Super-Soldier",
+  "set": "msh",
+  "mana_cost": "{2}{W}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Soldier Villain",
+  "oracle_text": "Flash\nWhen Red Guardian enters, destroy target creature an opponent controls that dealt damage this turn.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Flash"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Repulsor Blast",
+  "set": "msh",
+  "mana_cost": "{3}{R}",
+  "cmc": 4,
+  "type_line": "Sorcery",
+  "oracle_text": "Teamwork 2 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 2 or more.)\nRepulsor Blast deals 5 damage to target creature. If this spell was cast using teamwork, it also deals 2 damage to that creature's controller.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Teamwork"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Restorative Technique",
+  "set": "msh",
+  "mana_cost": "{2}{G}",
+  "cmc": 3,
+  "type_line": "Sorcery",
+  "oracle_text": "Target player gains 2 life, then searches their library for a basic land card, puts it onto the battlefield tapped, then shuffles. Put a +1/+1 counter on up to one target creature.",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Rewrite History",
+  "set": "msh",
+  "mana_cost": "{2}{U}",
+  "cmc": 3,
+  "type_line": "Enchantment — Plan",
+  "oracle_text": "Whenever one or more creatures you control become tapped, draw a card, then discard a card and put a plan counter on this enchantment.\nWhen the fourth plan counter is put on this enchantment, sacrifice it. When you do, return up to two target instant and/or sorcery cards from your graveyard to your hand.",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Robot Domination",
+  "set": "msh",
+  "mana_cost": "{3}{B}",
+  "cmc": 4,
+  "type_line": "Enchantment — Plan",
+  "oracle_text": "Whenever one or more creature cards are put into your graveyard from anywhere, you draw a card, lose 1 life, and put a plan counter on this enchantment.\nWhen the third plan counter is put on this enchantment, sacrifice it and create three 2/2 colorless Robot Villain artifact creature tokens.",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "S.H.I.E.L.D. Flying Car",
+  "set": "msh",
+  "mana_cost": "{2}{U}",
+  "cmc": 3,
+  "type_line": "Artifact — Vehicle",
+  "oracle_text": "Flash\nFlying\nWhen this Vehicle enters, exile up to one target creature you control. Return that card to the battlefield under its owner's control at the beginning of the next end step.\nCrew 1",
+  "power": "3",
+  "toughness": "3",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Flying",
+   "Crew",
+   "Flash"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "S.H.I.E.L.D. Helicarrier",
+  "set": "msh",
+  "mana_cost": "{4}",
+  "cmc": 4,
+  "type_line": "Artifact — Vehicle",
+  "oracle_text": "Flying\nWhen this Vehicle enters, create two 1/1 white Soldier creature tokens.\nCrew 6 (Tap any number of creatures you control with total power 6 or more: This Vehicle becomes an artifact creature until end of turn.)",
+  "power": "4",
+  "toughness": "5",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Flying",
+   "Crew"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Scientist Supreme of A.I.M.",
+  "set": "msh",
+  "mana_cost": "{U}{B}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Scientist Villain",
+  "oracle_text": "Pay 2 life: Copy target activated or triggered ability you control from an artifact source. You may choose new targets for the copy. Activate only during your turn and only once each turn. (Mana abilities can't be targeted.)",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "B",
+   "U"
+  ],
+  "color_identity": [
+   "B",
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "She-Hulk, Jade Defender",
+  "set": "msh",
+  "mana_cost": "{3}{G}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Gamma Hero",
+  "oracle_text": "Reach, trample\nPower-up — {4}{G}{G}: Destroy up to one target artifact or enchantment. Put a +1/+1 counter on She-Hulk. (Activate each power-up ability only once. Reduce the cost by her mana cost if she entered this turn.)",
+  "power": "4",
+  "toughness": "4",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [
+   "Power-up",
+   "Reach",
+   "Trample"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Shuri, Wakandan Inventor",
+  "set": "msh",
+  "mana_cost": "{1}{U}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Artificer Hero",
+  "oracle_text": "Artifact spells you cast cost {1} less to cast.\n{1}, {T}: Target artifact you control becomes a copy of a second target artifact you control until end of turn, except it isn't legendary. Activate only as a sorcery.",
+  "power": "2",
+  "toughness": "1",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Speed, Young Avenger",
+  "set": "msh",
+  "mana_cost": "{1}{R}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Mutant Hero",
+  "oracle_text": "Haste\nWhenever you cast a noncreature spell, you may pay {1}. When you do, target creature with haste can't be blocked this turn except by creatures with haste.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Haste"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Stark Industries",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {R}.",
+  "colors": [],
+  "color_identity": [
+   "R",
+   "U"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "R",
+   "U"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Stark Industries Executive",
+  "set": "msh",
+  "mana_cost": "{R}",
+  "cmc": 1,
+  "type_line": "Creature — Human Advisor",
+  "oracle_text": "{2}, {T}: Create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+  "power": "1",
+  "toughness": "2",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Treasure"
+  ],
+  "produced_mana": [
+   "B",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Stature, Size Shifter",
+  "set": "msh",
+  "mana_cost": "{U}",
+  "cmc": 1,
+  "type_line": "Legendary Creature — Human Hero",
+  "oracle_text": "Stature can't be blocked if her power is 1 or less.\nPower-up — {X}{U}{U}: Put X +1/+1 counters on Stature. (Activate each power-up ability only once. Reduce the cost by her mana cost if she entered this turn.)",
+  "power": "1",
+  "toughness": "1",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Power-up"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Storm, Windrider",
+  "set": "msh",
+  "mana_cost": "{1}{G}{W}{W}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Mutant Hero",
+  "oracle_text": "Flying\nCreatures with flying can't attack you or block creatures you control.\nWhenever you cast a spell that targets one or more creatures, those creatures gain flying until end of turn.",
+  "power": "4",
+  "toughness": "4",
+  "colors": [
+   "G",
+   "W"
+  ],
+  "color_identity": [
+   "G",
+   "W"
+  ],
+  "keywords": [
+   "Flying"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Super Villain Lockup",
+  "set": "msh",
+  "mana_cost": "{1}{W}",
+  "cmc": 2,
+  "type_line": "Enchantment",
+  "oracle_text": "Flash\nWhen this enchantment enters, exile target tapped creature an opponent controls until this enchantment leaves the battlefield.",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Flash"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Super-Skrull",
+  "set": "msh",
+  "mana_cost": "{1}{B}{B}{B}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Skrull Shapeshifter Villain",
+  "oracle_text": "Flying\n{2}{W}: Create a 0/4 colorless Wall creature token with defender.\n{3}{G}: Super-Skrull gets +4/+4 until end of turn.\n{4}{R}: Super-Skrull deals 4 damage to target creature.\n{5}{U}: Target player draws four cards.",
+  "power": "4",
+  "toughness": "5",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "keywords": [
+   "Flying"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Super-Soldier Serum",
+  "set": "msh",
+  "mana_cost": "{1}{W}",
+  "cmc": 2,
+  "type_line": "Enchantment — Aura",
+  "oracle_text": "Enchant creature\nEnchanted creature gets +2/+2, has first strike and vigilance, and is a legendary Soldier in addition to its other types.\nWhenever enchanted creature attacks or blocks, attach any number of target Equipment you control to it.",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Enchant"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Swamp",
+  "set": "mdd",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Basic Land — Swamp",
+  "oracle_text": "({T}: Add {B}.)",
+  "colors": [],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "B"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Take Up the Shield",
+  "set": "msh",
+  "mana_cost": "{1}{W}",
+  "cmc": 2,
+  "type_line": "Instant",
+  "oracle_text": "Put a +1/+1 counter on target creature. It gains lifelink and indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy it.)",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Team Tactics",
+  "set": "msh",
+  "mana_cost": "{1}{R}",
+  "cmc": 2,
+  "type_line": "Instant",
+  "oracle_text": "Teamwork 1 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 1 or more.)\nTarget creature gains double strike until end of turn. If this spell was cast using teamwork, that creature also gains trample until end of turn.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Teamwork"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Thanos, the Mad Titan",
+  "set": "msh",
+  "mana_cost": "{R}{W}{B}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Eternal Villain",
+  "oracle_text": "Deathtouch, lifelink\nPower-up — {C}{W}{U}{B}{R}{G}: Put two +1/+1 counters on Thanos. Choose odd or even. Destroy each other creature with mana value of the chosen quality. (Activate each power-up ability only once. Reduce the cost by his mana cost if he entered this turn. Zero is even.)",
+  "power": "4",
+  "toughness": "4",
+  "colors": [
+   "B",
+   "R",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "keywords": [
+   "Deathtouch",
+   "Power-up",
+   "Lifelink"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "The Astonishing Ant-Man",
+  "set": "msh",
+  "mana_cost": "{G}{U}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Scientist Hero",
+  "oracle_text": "Whenever you draw a card, put a +1/+1 counter on The Astonishing Ant-Man.\n{2}{G}, {T}, Remove any number of +1/+1 counters from The Astonishing Ant-Man: Create that many 1/1 green Insect creature tokens.",
+  "power": "1",
+  "toughness": "1",
+  "colors": [
+   "G",
+   "U"
+  ],
+  "color_identity": [
+   "G",
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "The Kingpin of Crime",
+  "set": "msh",
+  "mana_cost": "{1}{W}{B}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human Villain",
+  "oracle_text": "Extort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life.)\nWhenever you attack, you may pay 2 life. If you do, until end of turn, creatures you control with toughness greater than their power assign combat damage equal to their toughness rather than their power.",
+  "power": "1",
+  "toughness": "5",
+  "colors": [
+   "B",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "W"
+  ],
+  "keywords": [
+   "Extort"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "The Masters of Evil",
+  "set": "msh",
+  "mana_cost": "{5}{B}",
+  "cmc": 6,
+  "type_line": "Legendary Creature — Human Villain",
+  "oracle_text": "Other Villains you control get +2/+1.\n{1}{B}, Discard this card: Search your library for a Plan card, reveal it, put it into your hand, then shuffle.",
+  "power": "5",
+  "toughness": "6",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "The Mighty Thor, Jane Foster",
+  "set": "msh",
+  "mana_cost": "{1}{W}{U}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Human God Hero",
+  "oracle_text": "Flying\nWhenever The Mighty Thor attacks, exile up to one target nontoken artifact or creature, then return that card to the battlefield tapped under its owner's control.\nWhenever an Equipment you control enters, draw a card.",
+  "power": "3",
+  "toughness": "3",
+  "colors": [
+   "U",
+   "W"
+  ],
+  "color_identity": [
+   "U",
+   "W"
+  ],
+  "keywords": [
+   "Flying"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "The Scarlet Witch",
+  "set": "msh",
+  "mana_cost": "{2}{R}",
+  "cmc": 3,
+  "type_line": "Legendary Creature — Mutant Warlock Hero",
+  "oracle_text": "Instant and sorcery spells you cast with mana value 4 or greater cost {X} less to cast, where X is The Scarlet Witch's power.",
+  "power": "2",
+  "toughness": "3",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "The Sentry, Golden Guardian",
+  "set": "msh",
+  "mana_cost": "{3}{W}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Human Hero",
+  "oracle_text": "Flying, vigilance, indestructible\nWhen The Sentry enters, target opponent creates The Void, a legendary 5/5 black Horror Villain creature token with flying, indestructible, and \"The Void attacks each combat if able.\"",
+  "power": "5",
+  "toughness": "5",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Flying",
+   "Indestructible",
+   "Vigilance"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "The Vision",
+  "set": "msh",
+  "mana_cost": "{4}",
+  "cmc": 4,
+  "type_line": "Legendary Artifact Creature — Robot Hero",
+  "oracle_text": "Flying, vigilance\nWhenever you cast a noncreature spell, choose one that hasn't been chosen this turn —\n• Solar Beam — The Vision gains double strike until end of turn.\n• Density Control — The Vision gains indestructible until end of turn.\n• Technopathy — Draw a card.",
+  "power": "2",
+  "toughness": "5",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Density Control",
+   "Flying",
+   "Vigilance",
+   "Technopathy",
+   "Solar Beam"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "The Wondrous Wasp",
+  "set": "msh",
+  "mana_cost": "{1}{U}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Hero",
+  "oracle_text": "Flash\nFlying\nWasp's Sting — When The Wondrous Wasp enters, tap up to one target creature. It loses all abilities for as long as The Wondrous Wasp remains on the battlefield.",
+  "power": "2",
+  "toughness": "1",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Flying",
+   "Wasp's Sting",
+   "Flash"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Thirst for Knowledge",
+  "set": "trc",
+  "mana_cost": "{2}{U}",
+  "cmc": 3,
+  "type_line": "Instant",
+  "oracle_text": "Draw three cards. Then discard two cards unless you discard an artifact card.",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Thor Odinson",
+  "set": "msh",
+  "mana_cost": "{3}{R}{W}",
+  "cmc": 5,
+  "type_line": "Legendary Creature — God Warrior Hero",
+  "oracle_text": "Flying, vigilance, prowess, prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn twice.)",
+  "power": "4",
+  "toughness": "4",
+  "colors": [
+   "R",
+   "W"
+  ],
+  "color_identity": [
+   "R",
+   "W"
+  ],
+  "keywords": [
+   "Flying",
+   "Prowess",
+   "Vigilance"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Thor, God of Thunder",
+  "set": "msh",
+  "mana_cost": "{3}{R}{R}",
+  "cmc": 5,
+  "type_line": "Legendary Creature — God Warrior Hero",
+  "oracle_text": "Flying\nWhen Thor enters, exile target Equipment, instant, or sorcery card from your graveyard. Until the end of your next turn, you may play that card.\nWhenever you cast a noncreature spell, Thor deals damage equal to that spell's mana value to any target.",
+  "power": "5",
+  "toughness": "5",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [
+   "Flying"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Thunderbolts Conspiracy",
+  "set": "msh",
+  "mana_cost": "{3}{B}",
+  "cmc": 4,
+  "type_line": "Enchantment",
+  "oracle_text": "Flash\nWhenever a Villain you control dies, return it to the battlefield under its owner's control with a finality counter on it. That creature is a Hero in addition to its other types. (If a creature with a finality counter on it would die, exile it instead.)",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Flash"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Tony Stark // The Invincible Iron Man",
+  "set": "msh",
+  "mana_cost": "{1}{U}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Artificer Hero // Legendary Artifact Creature — Human Hero",
+  "color_identity": [
+   "R",
+   "U"
+  ],
+  "keywords": [
+   "Flying",
+   "Transform",
+   "Haste"
+  ],
+  "layout": "modal_dfc",
+  "card_faces": [
+   {
+    "name": "Tony Stark",
+    "mana_cost": "{1}{U}",
+    "type_line": "Legendary Creature — Human Artificer Hero",
+    "oracle_text": "{1}, {T}: Look at the top four cards of your library. You may reveal an artifact card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.\n{4}{U}{R}: Transform Tony Stark. Activate only as a sorcery.",
+    "power": "1",
+    "toughness": "3"
+   },
+   {
+    "name": "The Invincible Iron Man",
+    "mana_cost": "{4}{U}{R}",
+    "type_line": "Legendary Artifact Creature — Human Hero",
+    "oracle_text": "Flying, haste\nAt the beginning of combat on your turn, you may put an artifact card from your hand onto the battlefield. If it's an Equipment, attach it to The Invincible Iron Man.",
+    "power": "5",
+    "toughness": "5"
+   }
+  ]
+ },
+ {
+  "name": "Too Evil to Stay Dead",
+  "set": "msh",
+  "mana_cost": "{2}{B}",
+  "cmc": 3,
+  "type_line": "Sorcery",
+  "oracle_text": "Teamwork 4 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 4 or more.)\nChoose target creature card in your graveyard with mana value 4 or less. If this spell was cast using teamwork, instead choose target creature card in your graveyard. Return the chosen card to the battlefield.",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Teamwork"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Training Compound",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "{T}: Add {C}.\n{T}: Add {R} or {G}. Activate only if this land entered this turn or if you control a basic land.",
+  "colors": [],
+  "color_identity": [
+   "G",
+   "R"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "C",
+   "G",
+   "R"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Trickster's Stratagem",
+  "set": "msh",
+  "mana_cost": "{3}{U}",
+  "cmc": 4,
+  "type_line": "Sorcery",
+  "oracle_text": "The owner of target creature an opponent controls puts it into their library second from the top or on the bottom. Then up to one target creature you control connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on that creature.)",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Connive"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Truck Toss",
+  "set": "msh",
+  "mana_cost": "{2}{R}{R}",
+  "cmc": 4,
+  "type_line": "Instant",
+  "oracle_text": "This spell costs {2} less to cast if you control a Vehicle.\nTruck Toss deals 4 damage to any target.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "U.S.Agent, John Walker",
+  "set": "msh",
+  "mana_cost": "{3}{W/B}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Human Soldier Hero",
+  "oracle_text": "When U.S.Agent enters, create a colorless Equipment artifact token named Sturdy Shield with \"Equipped creature gets +1/+2\" and equip {2}. Attach it to U.S.Agent.",
+  "power": "3",
+  "toughness": "2",
+  "colors": [
+   "B",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "W"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Ultron Drone",
+  "set": "msh",
+  "mana_cost": "{3}",
+  "cmc": 3,
+  "type_line": "Artifact Creature — Robot Villain",
+  "oracle_text": "Power-up — {6}: Put two +1/+1 counters on this creature and create a 2/2 colorless Robot Villain artifact creature token. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+  "power": "2",
+  "toughness": "3",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Power-up"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Ultron, Artificial Malevolence",
+  "set": "msh",
+  "mana_cost": "{3}",
+  "cmc": 3,
+  "type_line": "Legendary Artifact Creature — Robot Villain",
+  "oracle_text": "Whenever another nontoken artifact you control enters, you may pay {2}. If you do, create a token that's a copy of it. If the token isn't a creature, it becomes a 2/2 Robot Villain creature in addition to its other types.",
+  "power": "2",
+  "toughness": "4",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Undercover Skrull",
+  "set": "msh",
+  "mana_cost": "{1}{G}",
+  "cmc": 2,
+  "type_line": "Creature — Skrull Shapeshifter Villain",
+  "oracle_text": "As long as there are two or more creature cards in your graveyard, this creature gets +2/+2 and is all creature types.\n{T}: Add one mana of any color.",
+  "power": "1",
+  "toughness": "1",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [],
+  "produced_mana": [
+   "B",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Vibranium Energy Daggers",
+  "set": "msh",
+  "mana_cost": "{1}",
+  "cmc": 1,
+  "type_line": "Artifact — Equipment",
+  "oracle_text": "Indestructible (Effects that say \"destroy\" don't destroy this Equipment.)\nEquipped creature gets +2/+2.\nEquip {3} ({3}: Attach to target creature you control. Equip only as a sorcery.)",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Indestructible",
+   "Equip"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Villainous Hideout",
+  "set": "msh",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Land",
+  "oracle_text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a Villain spell or to activate an ability of a Villain source.\n{3}, {T}: Target Villain you control connives. Activate only as a sorcery. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on that creature.)",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Connive"
+  ],
+  "produced_mana": [
+   "B",
+   "C",
+   "G",
+   "R",
+   "U",
+   "W"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Vision Quest",
+  "set": "msh",
+  "mana_cost": "{X}{U}{R}",
+  "cmc": 2,
+  "type_line": "Sorcery",
+  "oracle_text": "Search your library and/or graveyard for an artifact creature card with mana value X or less and put it onto the battlefield with X additional +1/+1 counters on it. If X is 4 or greater, it gains haste until end of turn. If you search your library this way, shuffle.",
+  "colors": [
+   "R",
+   "U"
+  ],
+  "color_identity": [
+   "R",
+   "U"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Visions of Villainy",
+  "set": "msh",
+  "mana_cost": "{2}{B}",
+  "cmc": 3,
+  "type_line": "Instant",
+  "oracle_text": "This spell costs {1} less to cast if you control a Villain.\nYou draw two cards and lose 2 life.",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Viv Vision, Teen Synthezoid",
+  "set": "msh",
+  "mana_cost": "{3}",
+  "cmc": 3,
+  "type_line": "Legendary Artifact Creature — Robot Hero",
+  "oracle_text": "Flying\nCybernetic Senses — Whenever Viv Vision attacks, draw a card if her power is 4 or greater.\nPower-up — {7}: Put two +1/+1 counters on Viv Vision. (Activate each power-up ability only once. Reduce the cost by her mana cost if she entered this turn.)",
+  "power": "2",
+  "toughness": "2",
+  "colors": [],
+  "color_identity": [],
+  "keywords": [
+   "Flying",
+   "Power-up",
+   "Cybernetic Senses"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Wakandan Drone Flock",
+  "set": "msh",
+  "mana_cost": "{3}{W}",
+  "cmc": 4,
+  "type_line": "Artifact Creature — Robot",
+  "oracle_text": "Flying\nWhen this creature enters, scry 2. (Look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)",
+  "power": "3",
+  "toughness": "3",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Scry",
+   "Flying"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Wakandan Royal Guard",
+  "set": "msh",
+  "mana_cost": "{4}{G}",
+  "cmc": 5,
+  "type_line": "Creature — Human Soldier Hero",
+  "oracle_text": "Vigilance\nWhen this creature enters, put a +1/+1 counter on target creature. If that creature is another Hero, put two +1/+1 counters on it instead.",
+  "power": "4",
+  "toughness": "4",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [
+   "Vigilance"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "War Machine, Legacy of Iron",
+  "set": "msh",
+  "mana_cost": "{2}{R/W}",
+  "cmc": 3,
+  "type_line": "Legendary Artifact Creature — Human Hero",
+  "oracle_text": "Flying\nAt the beginning of combat on your turn, another target creature you control gets +X/+0 until end of turn, where X is War Machine's power.",
+  "power": "1",
+  "toughness": "3",
+  "colors": [
+   "R",
+   "W"
+  ],
+  "color_identity": [
+   "R",
+   "W"
+  ],
+  "keywords": [
+   "Flying"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "We Say Thee Nay!",
+  "set": "msh",
+  "mana_cost": "{1}{U}",
+  "cmc": 2,
+  "type_line": "Instant — Arcane",
+  "oracle_text": "Teamwork 2 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 2 or more.)\nCounter target spell unless its controller pays {2}. Counter that spell unless its controller pays {4} instead if this spell was cast using teamwork.",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Teamwork"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Web Up",
+  "set": "msh",
+  "mana_cost": "{2}{W}",
+  "cmc": 3,
+  "type_line": "Enchantment",
+  "oracle_text": "When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "White Widow, Free Agent",
+  "set": "msh",
+  "mana_cost": "{3}{W}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Human Hero Villain",
+  "oracle_text": "When White Widow enters, choose one —\n• Put a +1/+1 counter on each of up to two target creatures.\n• Return target artifact or enchantment card from your graveyard to your hand.",
+  "power": "2",
+  "toughness": "3",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [],
+  "layout": "normal"
+ },
+ {
+  "name": "Wiccan, Rising Magician",
+  "set": "msh",
+  "mana_cost": "{4}{U}",
+  "cmc": 5,
+  "type_line": "Legendary Creature — Mutant Warlock Hero",
+  "oracle_text": "Flying\nWhenever you cast a noncreature spell, exile another target nonland, nontoken permanent. Return that card to the battlefield under its owner's control at the beginning of the next end step.",
+  "power": "4",
+  "toughness": "4",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "keywords": [
+   "Flying"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Widow's Bite",
+  "set": "msh",
+  "mana_cost": "{1}{B}",
+  "cmc": 2,
+  "type_line": "Instant",
+  "oracle_text": "Teamwork 3 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 3 or more.)\nChoose one. If this spell was cast using teamwork, choose both instead.\n• Target creature gains deathtouch until end of turn.\n• Target creature gets -2/-2 until end of turn.",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "keywords": [
+   "Teamwork"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Winter Soldier, Icy Assassin",
+  "set": "msh",
+  "mana_cost": "{W}{B}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Assassin Villain",
+  "oracle_text": "Vigilance, menace\nWinter Soldier gets +2/+0 for each Equipment attached to him.\n{3}{W}{B}: Return this card from your graveyard to the battlefield with a finality counter on him. Then you may attach an Equipment you control to him. (If a creature with a finality counter on it would die, exile it instead.)",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "B",
+   "W"
+  ],
+  "color_identity": [
+   "B",
+   "W"
+  ],
+  "keywords": [
+   "Vigilance",
+   "Menace"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "Wolverine, Fierce Fighter",
+  "set": "msh",
+  "mana_cost": "{2}{R}{G}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Mutant Berserker Hero",
+  "oracle_text": "Haste\nWhen Wolverine enters, he fights up to one other target creature.\nIf damage would be dealt to Wolverine, instead that damage is dealt, but all other damage already dealt to him is healed.",
+  "power": "3",
+  "toughness": "5",
+  "colors": [
+   "G",
+   "R"
+  ],
+  "color_identity": [
+   "G",
+   "R"
+  ],
+  "keywords": [
+   "Heal",
+   "Haste",
+   "Fight"
+  ],
+  "layout": "normal"
+ },
+ {
+  "name": "World War Hulk",
+  "set": "msh",
+  "mana_cost": "{3}{G}{G}",
+  "cmc": 5,
+  "type_line": "Enchantment — Saga",
+  "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — The next red or green creature spell you cast this turn can be cast without paying its mana cost.\nII — Put three +1/+1 counters on target creature you control.\nIII — Choose target creature you control. Until end of turn, double its power and toughness and it gains trample.",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [
+   "Double"
+  ],
+  "layout": "saga"
+ }
+]
