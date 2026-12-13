@@ -3,6 +3,9 @@ import type { Game } from '../engine/game'
 import type { Flags, Obj, PlayerId } from '../engine/types'
 import { pkey } from './knowledge'
 
+/* switches for the planning features (all on in play; the simulator turns them off one by one to measure them) */
+export const BOT_FEAT = { plan: true, blockAhead: true, holdAnswers: true, raceClock: true, reach: true }
+
 /* per-decision cache of the expensive queries (keywords, flags, P/T): the Game does not change while the bot thinks */
 type QI = { kw: Set<string>; fl: Flags; pt: [number, number] }
 const QC = new Map<number, QI>()

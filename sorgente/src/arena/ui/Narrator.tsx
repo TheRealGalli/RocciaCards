@@ -5,7 +5,7 @@ import { mana } from '../../lib/mana'
 import { img } from '../../data'
 import type { Game } from '../engine/game'
 import type { Obj } from '../engine/types'
-import { faceSlug, themeVars } from './cards'
+import { faceSlug, themeVars, round } from './cards'
 import DeckBackdrop from './DeckBackdrop'
 
 type Beat = { i: number; text: string; turn: number; who: 0 | 1 | null; card?: Obj; hint?: string }
@@ -22,6 +22,9 @@ const VERB_HINT: [RegExp, string][] = [
   [/ è neutralizzata/, 'la magia è stata annullata'],
   [/ non ha più bersagli validi/, 'la magia non fa nulla: il bersaglio non c\'è più'],
 ]
+
+const READ_MS = 1600   // tempo per leggere una mossa
+const SMALL = '(max-width: 700px), (max-height: 500px) and (max-width: 960px)'
 
 export default function Narrator({ g, version }: { g: Game; version: number }) {
   const meName = g.players[0].name, oppName = g.players[1].name
@@ -51,22 +54,36 @@ export default function Narrator({ g, version }: { g: Game; version: number }) {
   const [pos, setPos] = useState<number | null>(null)   // null = segue l'ultima
   const [hidden, setHidden] = useState(false)
   const lastOpp = useRef(-1)
+  // le mosse si leggono una alla volta: se ne arrivano tante insieme, la nuvoletta le scorre con calma
+  const [shown, setShown] = useState(0)
+  useEffect(() => {
+    if (shown >= beats.length - 1) return
+    const t = window.setTimeout(() => setShown(v => Math.min(beats.length - 1, v + 1)), shown < beats.length - 6 ? 250 : READ_MS)
+    return () => clearTimeout(t)
+  }, [shown, beats.length])
   // quando l'avversario fa qualcosa, la nuvoletta ricompare
   useEffect(() => {
     const k = beats.findLastIndex(b => b.who === 1)
     if (k > lastOpp.current) { lastOpp.current = k; setHidden(false); setPos(null) }
   }, [beats])
+  // telefono: lo spazio è poco, la nuvoletta resta il tempo di leggerla e poi si ritira (si riapre col 💬)
+  const atLive = pos === null && shown >= beats.length - 1
+  useEffect(() => {
+    if (hidden || !atLive || !beats.length || !window.matchMedia(SMALL).matches) return
+    const t = window.setTimeout(() => setHidden(true), 4200)
+    return () => clearTimeout(t)
+  }, [hidden, atLive, beats.length, shown])
   if (!beats.length || hidden) return hidden && beats.length ? <button type="button" className="ar-narr-open" onClick={() => setHidden(false)} aria-label="Mostra il racconto della partita">💬</button> : null
-  const idx = pos === null ? beats.length - 1 : Math.min(pos, beats.length - 1)
+  const idx = pos === null ? Math.min(shown, beats.length - 1) : Math.min(pos, beats.length - 1)
   const b = beats[idx]
   const deckId = b.who === null ? g.players[1].deckId : g.players[b.who].deckId
   return (
     <div className={'ar-narr' + (b.who === 0 ? ' is-me' : ' is-opp')} style={themeVars(deckId) as CSSProperties} aria-live="polite">
-      <div key={b.i} className="ar-narr-b has-bd">
+      <div key={b.i} className="ar-narr-b has-bd" onClick={() => { if (window.matchMedia(SMALL).matches) setHidden(true) }}>
         <DeckBackdrop deck={deckId} focus="right" scale={0.5} boost={3} />
         {b.card && <img className="ar-narr-img" src={img(faceSlug(g, b.card))} alt="" />}
         <div className="ar-narr-t">
-          <small>Turno {b.turn} · {b.who === 1 ? oppName : b.who === 0 ? 'Tu' : 'Partita'}</small>
+          <small>Turno {round(b.turn)} · {b.who === 1 ? oppName : b.who === 0 ? 'Tu' : 'Partita'}</small>
           <p>{mana(b.text)}</p>
           {b.hint && <em>{b.hint}</em>}
         </div>

@@ -16,11 +16,13 @@ export type MoveKind =
   | 'die' | 'exile' | 'bounce' | 'discard'
   | 'counter' | 'uncounter' | 'gain' | 'drain' | 'draw' | 'reveal'
   | 'turn' | 'win'
+  | 'damage' | 'summon'   // interne ad ArenaFX: il danno (cifra sul bersaglio) e il volo della carta giocata
 
-export type Move = { kind: MoveKind; F: Box; O: Pt; T: Pt; text?: string; dir: number; sc: number }
+/** alt: variante (summon: è una terra, volo più piccolo) */
+export type Move = { kind: MoveKind; F: Box; O: Pt; T: Pt; text?: string; dir: number; sc: number; alt?: boolean }
 type Death = 'shatter' | 'dust' | 'void' | 'shrink' | 'glitch' | 'burn'
 
-type Style = {
+export type Style = {
   /** emblema del mazzo, centrato in (cx, cy), raggio s; t = 0..1 avanzamento (rotazioni, tratti che si disegnano) */
   sig: (g: G, cx: number, cy: number, s: number, a: number, t: number, r: Rnd) => void
   /** aggiunge al percorso corrente una particella (poi un solo fill per gruppo) */
@@ -423,7 +425,7 @@ export const DUR: Record<MoveKind, number> = {
   enter: 0.95, land: 0.55, token: 1.05, attack: 0.85, block: 0.7,
   die: 1.05, exile: 0.95, bounce: 0.75, discard: 0.65,
   counter: 0.85, uncounter: 0.85, gain: 0.95, drain: 0.95, draw: 0.55, reveal: 0.8,
-  turn: 1.35, win: 2.2,
+  turn: 1.35, win: 2.2, damage: 0.9, summon: 0.85,
 }
 
 type Paint = (g: G, a: number, r: Rnd, m: Move, st: Style) => void
@@ -723,15 +725,44 @@ const win: Paint = (g, a, r, m, st) => {
   motes(g, st, st.k2, 0.9 * fade, 40, i => { const an = r(i) * TAU, d = 30 + eo(ph(a, 0.1, 1)) * (s + r(i + 6) * s * 2); return [T.x + Math.cos(an) * d, T.y + Math.sin(an) * d, 4 + r(i + 9) * 6, an + a * 4] })
 }
 
+/* danno: anello d'urto e lampo sul bersaglio (il colpo vero è in fx/attacks, qui la firma sotto la cifra ASCII) */
+const damage: Paint = (g, a, r, m, st) => {
+  const { F } = m, C = mid(F), s = Math.min(160, Math.max(F.w, F.h)) * m.sc
+  const q = ph(a, 0, 0.5)
+  disc(g, C.x, C.y, s * 0.6, 'arc2', 0.3 * (1 - q) ** 2)
+  ring(g, C.x, C.y, s * (0.25 + 0.6 * eo(q)), st.k2, 0.85 * (1 - q), 3 * (1 - q) + 1)
+  ring(g, C.x, C.y, s * (0.2 + 0.9 * eo(ph(a, 0.08, 0.7))), st.k1, 0.5 * (1 - ph(a, 0.08, 0.7)), 1.2)
+  const x = g.x
+  x.beginPath()
+  for (let i = 0; i < 8; i++) { const an = r(i) * TAU, d0 = s * 0.15 + eo(q) * s * 0.3, d1 = d0 + s * (0.2 + 0.3 * r(i + 9)) * (1 - q); x.moveTo(C.x + Math.cos(an) * d0, C.y + Math.sin(an) * d0); x.lineTo(C.x + Math.cos(an) * d1, C.y + Math.sin(an) * d1) }
+  x.lineCap = 'round'; x.strokeStyle = g.c('arc2', 0.9 * (1 - q)); x.lineWidth = 2; x.stroke()
+}
+
+/* summon: bagliore al centro del tavolo, la scia del mazzo fino al posto della carta, l'onda all'arrivo */
+const summon: Paint = (g, a, r, m, st) => {
+  const { F, O } = m, C = mid(F), k = m.alt ? 0.7 : 1
+  const form = ph(a, 0, 0.42), fly = ph(a, 0.4, 0.74), arr = ph(a, 0.72, 1)
+  if (fly < 1) {
+    disc(g, O.x, O.y, (60 + 60 * eo(form)) * k, st.k1, 0.5 * Math.min(1, form * 3) * (1 - fly))
+    st.sig(g, O.x, O.y, 50 * k * (0.6 + 0.4 * eo(form)), 0.55 * Math.min(1, form * 3) * (1 - fly), form, r)
+  }
+  if (fly > 0 && arr < 1) st.trail(g, O, C, fly, 1 - arr, r, 0.8 * k)
+  if (arr > 0) {
+    glow(g, frame(F, 1, 3), st.k1, 1 - arr, 2.4, 'arc2')
+    ring(g, C.x, C.y, Math.max(F.w, F.h) * (0.5 + 0.9 * eo(arr)), st.k2, 0.8 * (1 - arr), 3 * (1 - arr) + 1)
+    disc(g, C.x, C.y, Math.max(F.w, F.h) * 0.8, 'arc2', 0.6 * (1 - arr) ** 2)
+  }
+}
+
 export const PAINT: Record<MoveKind, Paint> = {
   cast: castLike(false), ability: castLike(true), resolve, countered, target,
   enter: enterLike('enter'), land: enterLike('land'), token: enterLike('token'), attack, block,
   die: die(1), exile, bounce, discard: die(0.6),
   counter: counter(true), uncounter: counter(false), gain: life(true), drain: life(false), draw, reveal,
-  turn, win,
+  turn, win, damage, summon,
 }
 /** priorità quando ci sono troppe mosse insieme: le basse cedono il posto */
 export const PRIORITY: Record<MoveKind, number> = {
   win: 9, turn: 8, countered: 7, cast: 6, die: 6, exile: 6, token: 5, enter: 5, attack: 5, ability: 4, block: 4, bounce: 4,
-  gain: 3, drain: 3, counter: 3, uncounter: 3, discard: 2, resolve: 2, target: 2, reveal: 2, land: 2, draw: 1,
+  gain: 3, drain: 3, counter: 3, uncounter: 3, discard: 2, resolve: 2, target: 2, reveal: 2, land: 2, draw: 1, damage: 5, summon: 5,
 }

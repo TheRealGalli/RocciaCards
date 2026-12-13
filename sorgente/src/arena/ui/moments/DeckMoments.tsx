@@ -9,9 +9,24 @@ import type { Game } from '../../engine/game'
 import type { PlayerId } from '../../engine/types'
 import { deckById } from '../../data/decks'
 import { faceSlug, themeOf, themeVars } from '../cards'
-import { DUR, ON_RESOLVE, STYLES, keyFor, styleOf } from './data'
+import { DUR, KEYS, ON_RESOLVE, STYLES, keyFor, styleOf } from './data'
 import { PAINTERS, type Ctx, type PalKey } from './draw'
+import { atlasFor, beginLo, compose, freeEcho, makeEcho, picker, sizeEcho, stamp } from '../bdascii'
+import { createTitleFX, type TitleFX } from './title'
 import './Moments.css'
+import { canvasDpr } from '../quality'
+
+const CELL = 13          // cella dell'eco ASCII a tutto schermo (px css)
+/* velo: l'eco si attenua dietro al titolo (sprite pre-renderizzato una volta) */
+let veil: HTMLCanvasElement | null = null
+const veilOf = () => {
+  if (veil) return veil
+  veil = document.createElement('canvas'); veil.width = veil.height = 128
+  const x = veil.getContext('2d')!, gr = x.createRadialGradient(64, 64, 0, 64, 64, 64)
+  gr.addColorStop(0, 'rgba(0,0,0,.92)'); gr.addColorStop(0.55, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)')
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128)
+  return veil
+}
 
 type Kind = 'hero' | 'spell' | 'end'
 type Moment = { id: number; kind: Kind; deck: string; style: string; art: string; full: string; title: string; sub: string; kick: string; word: string; dur: number; result?: 'win' | 'lose' | 'draw' }
@@ -88,26 +103,64 @@ export default function DeckMoments({ g, version }: { g: Game; version: number }
     if (!curRef.current) setCur(queue.current.shift() ?? null)
   }, [g, version, off])
 
+  /* i font dei titoli pronti prima del primo momento: la sagoma ASCII del titolo nasce dal font vero */
+  useEffect(() => {
+    if (off || !document.fonts) return
+    for (const f of new Set(Object.values(STYLES).map(s => s.font))) document.fonts.load(`400 100px '${f}'`).catch(() => null)
+  }, [off])
+
+  /* collaudo (solo sviluppo): window.__moPlay('thor', 'hero' | 'spell' | 'end') fa partire il momento di un mazzo */
+  useEffect(() => {
+    if (!import.meta.env.DEV || off) return
+    const w = window as unknown as { __moPlay?: (st: string, kind?: Kind) => void }
+    w.__moPlay = (st0, kind = 'hero') => {
+      const st = styleOf(st0), k = Object.values(KEYS[st] ?? {})[0], S0 = STYLES[st]
+      setCur({ id: nextId++, kind, deck: st, style: st, art: art(S0.hero), full: img(S0.hero), title: kind === 'end' ? 'Vittoria' : k?.title ?? st, sub: k?.sub ?? '', kick: `Tu · ${st} · prova`, word: S0.word, dur: kind === 'end' ? DUR.end : kind === 'hero' ? DUR.hero : DUR.spell, result: kind === 'end' ? 'win' : undefined })
+    }
+    return () => { delete w.__moPlay }
+  }, [off])
+
   /* riproduzione: canvas + timer, solo mentre c'è un momento */
   const root = useRef<HTMLDivElement>(null)
   const cv = useRef<HTMLCanvasElement>(null)
+  const asc = useRef<HTMLCanvasElement>(null)
+  const tcv = useRef<HTMLCanvasElement>(null)
+  const ttl = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (!cur) return
-    const c = cv.current, el = root.current
+    const c = cv.current, el = root.current, ac = asc.current
     const th = themeOf(cur.deck) as unknown as Record<string, string>
     const pal = (k: PalKey, a: number) => {
       const [r, gg, b] = k === 'white' ? [255, 255, 255] : rgb(th[k] ?? th.arc)
       return `rgba(${r},${gg},${b},${a < 0 ? 0 : a > 1 ? 1 : a})`
     }
+    // nella tela bassa dell'eco l'alpha sale: le linee sottili accendono comunque la loro cella
+    const loPal = (k: PalKey, a: number) => {
+      const [r, gg, b] = k === 'white' ? [255, 255, 255] : rgb(th[k] ?? th.arc), v = a * 1.5
+      return `rgba(${r},${gg},${b},${v < 0 ? 0 : v > 1 ? 1 : v})`
+    }
     const paint = PAINTERS[cur.style] ?? PAINTERS.stark
+    const sty = STYLES[cur.style]
+    const pick = picker(sty.glyphs, cur.style === 'hulk' || cur.style === 'thunderbolts')
+    const echo = makeEcho()
+    // titolo ASCII: le lettere si compongono con i glifi del mazzo, poi il testo vero (se non si può, resta l'animazione CSS)
+    let tfx: TitleFX | null = null
+    if (el && ttl.current && tcv.current) {
+      try { tfx = createTitleFX(ttl.current, el, tcv.current, { style: cur.style, glyphs: sty.glyphs, main: th.arc, alt: th.red2, hot: th.gold2 }) } catch { tfx = null }
+      if (!tfx) el.classList.remove('has-tfx')
+    }
+    // posto del titolo (relativo al livello), letto una volta: niente letture di layout nel ciclo
+    const rb = el?.getBoundingClientRect(), tb = ttl.current?.getBoundingClientRect()
+    const tr = rb && tb && tb.width ? { x: tb.left - rb.left, y: tb.top - rb.top, w: tb.width, h: tb.height } : null
     const t0 = performance.now(), dur = cur.dur / 1000
-    let raf = 0
+    let raf = 0, frame = 0
     const loop = (now: number) => {
       let t = (now - t0) / 1000, a = Math.min(1, t / dur)
       const fz = import.meta.env.DEV ? (window as unknown as { __moAt?: number }).__moAt : undefined   // collaudo: fotogramma fisso
       if (typeof fz === 'number') { a = fz; t = fz * dur }
+      const c0 = performance.now()
       if (c) {
-        const r = c.getBoundingClientRect(), dpr = Math.min(1.5, window.devicePixelRatio || 1)
+        const r = c.getBoundingClientRect(), dpr = canvasDpr(1.5, 1.25)
         const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr)
         if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
         const x = c.getContext('2d')!
@@ -118,20 +171,47 @@ export default function DeckMoments({ g, version }: { g: Game; version: number }
         let shake = 0
         try { shake = paint(ctx) } catch { /* un effetto rotto non deve fermare la partita */ }
         if (el) el.style.translate = shake ? `${((Math.random() - 0.5) * shake).toFixed(1)}px ${((Math.random() - 0.5) * shake).toFixed(1)}px` : ''
+        // eco ASCII dello stesso disegno nei glifi del mazzo, a fotogrammi alterni (i glifi scattano, non scorrono)
+        if (ac && (frame % 2 === 0 || typeof fz === 'number')) {
+          const ad = canvasDpr(1.5, 1), cw = Math.round(CELL * ad), cc = cw / ad
+          const cols = Math.ceil(r.width / cc), rows = Math.ceil(r.height / cc)
+          const aw = Math.round(r.width * ad), ah = Math.round(r.height * ad)
+          if (ac.width !== aw || ac.height !== ah) { ac.width = aw; ac.height = ah }
+          sizeEcho(echo, cols, rows)
+          const lx = beginLo(echo, cc)
+          try { lx.save(); paint({ ...ctx, x: lx, c: loPal, lo: true, cell: cc }); lx.restore() } catch { /* idem */ }
+          const ax = ac.getContext('2d')!
+          ax.setTransform(1, 0, 0, 1, 0, 0); ax.globalCompositeOperation = 'source-over'; ax.clearRect(0, 0, aw, ah)
+          stamp(echo, atlasFor(sty.glyphs, cw), cw, { gain: cur.kind === 'end' ? 2.4 : 2.2, soft: true, dither: 0.55, thr: 0.1, pick: pick(Math.floor(t * 12)), hot: 0.82, tick: Math.floor(t * 10) })
+          compose(echo, ax)
+          // il titolo resta leggibile
+          if (tr) {
+            ax.setTransform(ad, 0, 0, ad, 0, 0)
+            ax.globalCompositeOperation = 'destination-out'
+            ax.drawImage(veilOf(), tr.x - tr.w * 0.3, tr.y - tr.h * 0.9, tr.w * 1.6, tr.h * 2.8)
+            ax.globalCompositeOperation = 'source-over'; ax.setTransform(1, 0, 0, 1, 0, 0)
+          }
+        }
+        frame++
+      }
+      tfx?.draw(a)
+      if (import.meta.env.DEV) {   // sonda di sviluppo: ms di disegno per fotogramma (media, picco)
+        const P = ((window as unknown as { __mofx?: { avg: number; max: number; n: number } }).__mofx ??= { avg: 0, max: 0, n: 0 }), d = performance.now() - c0
+        P.avg += (d - P.avg) * 0.1; P.max = Math.max(P.max, d); P.n++
       }
       if (a < 1 || fz !== undefined) raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
     const fin = () => { if (import.meta.env.DEV && (window as unknown as { __moAt?: number }).__moAt !== undefined) { tm = window.setTimeout(fin, 500); return } setCur(queue.current.shift() ?? null) }
     let tm = window.setTimeout(fin, cur.dur)
-    return () => { cancelAnimationFrame(raf); clearTimeout(tm); if (el) el.style.translate = '' }
+    return () => { cancelAnimationFrame(raf); clearTimeout(tm); if (el) el.style.translate = ''; tfx?.dispose(); freeEcho(echo); if (ac) ac.width = ac.height = 0 }
   }, [cur])
 
   if (!cur) return null
   const st = STYLES[cur.style]
   const vars = { ...themeVars(cur.deck), '--mo-dur': cur.dur + 'ms', '--mo-font': `'${st.font}'`, '--mo-case': st.upper ? 'uppercase' : 'none' } as CSSProperties
   return (
-    <div key={cur.id} ref={root} className={`mo mo--${cur.style} mo--${cur.kind}${cur.result ? ' is-' + cur.result : ''}`} style={vars} aria-hidden="true">
+    <div key={cur.id} ref={root} className={`mo has-tfx mo--${cur.style} mo--${cur.kind}${cur.result ? ' is-' + cur.result : ''}`} style={vars} aria-hidden="true">
       <div className="mo-dim" />
       <b className="mo-word">{cur.word}</b>
       <div className="mo-band has-bd">
@@ -139,11 +219,13 @@ export default function DeckMoments({ g, version }: { g: Game; version: number }
         <img src={cur.art} alt="" onError={e => { const i = e.currentTarget; if (!i.src.endsWith(cur.full)) i.src = cur.full }} />
       </div>
       <canvas className="mo-cv" ref={cv} />
+      <canvas className="mo-as" ref={asc} />
       <div className="mo-txt">
         <p className="mo-kick">{cur.kick}</p>
-        <h2 className="mo-title">{cur.title}</h2>
+        <h2 className="mo-title" ref={ttl}>{cur.title}</h2>
         <p className="mo-sub">{cur.sub}</p>
       </div>
+      <canvas className="mo-tcv" ref={tcv} />
     </div>
   )
 }

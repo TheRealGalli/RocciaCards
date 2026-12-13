@@ -20,8 +20,8 @@ const bullseyeOptions = (g: Game, p: PlayerId) => [
   ...g.battlefield(p).filter(o => g.isType(o, 'Artifact')),
   ...g.zoneObjs(p, 'hand').filter(o => !g.isType(o, 'Land')),
 ]
-function* bullseyePay(g: Game, p: PlayerId, min: number, src: Obj): Generator<import('../types').Decision, boolean, import('../types').Answer> {
-  const opts = bullseyeOptions(g, p)
+function* bullseyePay(g: Game, p: PlayerId, min: number, src: Obj, allowed?: Obj[]): Generator<import('../types').Decision, boolean, import('../types').Answer> {
+  const opts = allowed ?? bullseyeOptions(g, p)
   if (opts.length < min || !opts.length) return false
   const pick = yield* g.chooseObjs(p, 'Sacrifica un artefatto o scarta una carta non terra', opts, min, 1, src)
   const o = pick[0]
@@ -434,7 +434,8 @@ const scripts: Record<string, CardScript> = {
         custom: {
           label: 'Sacrifica un artefatto o scarta una carta non terra',
           can: (g, self) => bullseyeOptions(g, self.controller).length > 0,
-          pay: function* (g, self) { return yield* bullseyePay(g, self.controller, 1, self) },
+          uses: (g, self) => bullseyeOptions(g, self.controller),
+          pay: function* (g, self, _item, allowed) { return yield* bullseyePay(g, self.controller, 1, self, allowed) },
         },
       },
       targets: [T.any('Bullseye infligge 2 danni a un bersaglio')],
@@ -488,8 +489,9 @@ const scripts: Record<string, CardScript> = {
           custom: {
             label: 'Sacrifica un artefatto',
             can: (g, self) => g.battlefield(self.controller).some(o => g.isType(o, 'Artifact')),
-            pay: function* (g, self) {
-              const arts = g.battlefield(self.controller).filter(o => g.isType(o, 'Artifact'))
+            uses: (g, self) => g.battlefield(self.controller).filter(o => g.isType(o, 'Artifact')),
+            pay: function* (g, self, _item, allowed) {
+              const arts = allowed ?? g.battlefield(self.controller).filter(o => g.isType(o, 'Artifact'))
               if (!arts.length) return false
               const [o] = yield* g.chooseObjs(self.controller, 'Sacrifica un artefatto', arts, 1, 1, self)
               if (!o) return false

@@ -16,6 +16,8 @@ export type Ctx = {
   bh: number           // altezza della fascia con l'arte (px)
   end: boolean         // momento di fine partita (più lungo, più pieno)
   glyphs: string
+  lo?: boolean         // passata in bassa risoluzione per l'eco ASCII (DeckMoments): i bagliori pieni restano un velo
+  cell?: number        // lato della cella dell'eco (px css), solo con lo
 }
 export type Painter = (g: Ctx) => number
 
@@ -35,6 +37,7 @@ export const hex = (h: string, a: number) => {
 }
 
 function glow(g: Ctx, x: number, y: number, r: number, k: PalKey | string, a: number) {
+  if (g.lo) a *= 0.3              // nell'eco un bagliore pieno sarebbe un muro di glifi: resta una trama rada
   if (a <= 0.004 || r <= 1) return
   const col = (al: number) => (k.startsWith('#') ? hex(k, al) : g.c(k as PalKey, al))
   const gr = g.x.createRadialGradient(x, y, 0, x, y, r)
@@ -85,6 +88,13 @@ function corners(g: Ctx, x0: number, y0: number, x1: number, y1: number, len: nu
   x.moveTo(x0 + len, y1); x.lineTo(x0, y1); x.lineTo(x0, y1 - len)
   x.stroke()
 }
+/* lampo a tutto schermo: nell'eco solo una trama rada (un muro di glifi coprirebbe tutto) */
+function flash(g: Ctx, k: PalKey, a: number) {
+  if (a <= 0.004) return
+  g.x.fillStyle = g.c(k, g.lo ? a * 0.22 : a); g.x.fillRect(0, 0, g.w, g.h)
+}
+/* lato di un granello: nell'eco almeno quasi una cella, così polvere e scintille diventano glifi */
+const grain = (g: Ctx, s: number) => (g.lo && g.cell ? Math.max(s, g.cell * 0.85) : s)
 const glyph = (g: Ctx, i: number) => { const s = Array.from(g.glyphs); return s[Math.floor(hs(i) * s.length) % s.length] }
 
 /* ---------------------------------------------------------------- STARK · aggancio HUD del reattore */
@@ -217,7 +227,7 @@ const thor: Painter = g => {
     }
   }
   const fl = win(a, 0.07, 0.24)
-  if (a > 0.07) { x.fillStyle = g.c('white', (1 - fl) * 0.5); x.fillRect(0, 0, w, h) }
+  if (a > 0.07) flash(g, 'white', (1 - fl) * 0.5)
   // impatto e archi che girano attorno
   const k = win(a, 0.08, 0.5)
   if (k > 0 && k < 1) { glow(g, cx, cy, R * 2.2 * eo(k), 'arc2', (1 - k) * 0.9); ring(g, cx, cy, R * 0.4 + w * 0.5 * eo(k), 12 * (1 - k), 'arc', 1 - k) }
@@ -279,7 +289,14 @@ const hydra: Painter = g => {
     x.fill(); x.restore()
   }
   x.globalCompositeOperation = 'lighter'
-  return 0
+  // il colpo: i tentacoli stringono, onda rossa e dorata dal marchio
+  const k = win(a, 0.42, 0.74)
+  if (k > 0 && k < 1) {
+    glow(g, cx, cy, R * 2.6 * eo(k), 'red2', (1 - k) * 0.9)
+    ring(g, cx, cy, R * 0.5 + w * 0.6 * eo(k), 14 * (1 - k), 'red2', 1 - k); ring(g, cx, cy, R * 0.3 + w * 0.42 * eo(k), 5 * (1 - k), 'gold', 1 - k)
+    for (let i = 0; i < 6; i++) { const an = (i / 6) * TAU + PI / 6; text(g, '§', cx + Math.cos(an) * R * (1.2 + 1.4 * eo(k)), cy + Math.sin(an) * R * (0.8 + 0.9 * eo(k)), 30, 'gold2', (1 - k) * 1.1) }
+  }
+  return a > 0.42 && a < 0.54 ? 10 * (1 - win(a, 0.42, 0.54)) : 0
 }
 
 /* ---------------------------------------------------------------- S.H.I.E.L.D. · radar tattico e accesso */
@@ -294,32 +311,40 @@ const shield: Painter = g => {
   x.stroke(); x.restore()
   ring(g, cx, cy, rv, 2, 'arc2', 0.5 * o * (1 - win(a, 0.3, 0.4)))
   // radar
-  const Rr = R * 1.25, on = win(a, 0.04, 0.2) * o
-  for (let i = 1; i <= 4; i++) ring(g, cx, cy, (Rr * i) / 4, i === 4 ? 2 : 1, 'arc', 0.45 * on)
+  const Rr = R * 1.6, on = win(a, 0.04, 0.2) * o
+  for (let i = 1; i <= 4; i++) ring(g, cx, cy, (Rr * i) / 4, i === 4 ? 3 : 1.5, 'arc', 0.7 * on)
   x.strokeStyle = g.c('arc', 0.3 * on); x.beginPath(); x.moveTo(0, cy); x.lineTo(w, cy); x.moveTo(cx, 0); x.lineTo(cx, h); x.stroke()
   const sw = t * TAU * 0.95
-  for (let i = 0; i < 22; i++) { const a0 = sw - i * 0.045; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, Rr, a0 - 0.045, a0); x.closePath(); x.fillStyle = g.c('arc', 0.32 * (1 - i / 22) * on); x.fill() }
-  x.strokeStyle = g.c('arc2', 0.9 * on); x.lineWidth = 2; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(sw) * Rr, cy + Math.sin(sw) * Rr); x.stroke()
+  for (let i = 0; i < 22; i++) { const a0 = sw - i * 0.045; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, Rr, a0 - 0.045, a0); x.closePath(); x.fillStyle = g.c('arc', 0.5 * (1 - i / 22) * on); x.fill() }
+  x.strokeStyle = g.c('arc2', on); x.lineWidth = 3; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(sw) * Rr, cy + Math.sin(sw) * Rr); x.stroke()
   for (let i = 0; i < 10; i++) {
     const an = hs(i * 2.2) * TAU, rr = Rr * (0.25 + hs(i * 5.5) * 0.7), d = fr((sw - an) / TAU)
-    glow(g, cx + Math.cos(an) * rr, cy + Math.sin(an) * rr, 14, i === 3 ? 'gold2' : 'arc2', (1 - d) ** 2 * on)
+    glow(g, cx + Math.cos(an) * rr, cy + Math.sin(an) * rr, 22, i === 3 ? 'gold2' : 'arc2', (1 - d) ** 2 * on)
+    if (d < 0.25) text(g, i === 3 ? '[!]' : '+', cx + Math.cos(an) * rr, cy + Math.sin(an) * rr - 20, 14, i === 3 ? 'gold2' : 'arc2', (1 - d / 0.25) * on)
   }
   // bersaglio che si chiude sul centro
   const lk = eo(win(a, 0.3, 0.55)), bs = lerp(R * 1.8, R * 0.55, lk)
-  corners(g, cx - bs, cy - bs * 0.62, cx + bs, cy + bs * 0.62, 22, 2.5, 'gold2', o * win(a, 0.28, 0.34))
+  corners(g, cx - bs, cy - bs * 0.62, cx + bs, cy + bs * 0.62, 30, 4, 'gold2', o * win(a, 0.28, 0.34))
+  // aggancio: impulso dorato e onda sul radar
+  const p = win(a, 0.55, 0.85)
+  if (p > 0 && p < 1) {
+    glow(g, cx, cy, R * 2 * eo(p), 'gold2', (1 - p) * 0.8)
+    ring(g, cx, cy, R * 0.4 + w * 0.55 * eo(p), 12 * (1 - p), 'arc2', 1 - p); ring(g, cx, cy, R * 0.2 + w * 0.35 * eo(p), 4 * (1 - p), 'gold2', 1 - p)
+    text(g, 'BERSAGLIO ACQUISITO', cx, cy - bs * 0.62 - 22, 14, 'gold2', (1 - p) * 1.2)
+  }
   // cornici dello schermo e testo battuto a macchina
   corners(g, 18, 18, w - 18, h - 18, 46, 2, 'arc2', 0.7 * o)
   const msg = 'S.H.I.E.L.D. · LIVELLO 10 · ACCESSO CONSENTITO', n = Math.floor(win(a, 0.08, 0.5) * msg.length)
   text(g, msg.slice(0, n) + (Math.floor(t * 6) % 2 ? '_' : ''), 34, 40, 13, 'arc2', o, 'left')
   text(g, `LAT ${(40.7 + hs(Math.floor(t * 10)) * 0.01).toFixed(4)}  LON ${(-74.0 - hs(Math.floor(t * 10) + 3) * 0.01).toFixed(4)}`, w - 34, h - 40, 11, 'arc', 0.6 * o, 'right')
-  return 0
+  return a > 0.55 && a < 0.66 ? 7 * (1 - win(a, 0.55, 0.66)) : 0
 }
 
 /* ---------------------------------------------------------------- THANOS · sei gemme, schiocco, polvere */
 const GEMS = ['#B44CFF', '#3D8BFF', '#FF3B3B', '#FF9A1F', '#3BEA6A', '#FFE23B']
 const thanos: Painter = g => {
   const { x, w, h, cx, cy, R, a, t, dur } = g, o = fadeOut(a)
-  for (let i = 0; i < 110; i++) { const tw = 0.5 + 0.5 * Math.sin(t * (2 + hs(i) * 4) + i); x.fillStyle = g.c('gold2', 0.5 * tw * o * hs(i * 7)); x.fillRect(hs(i * 3.3) * w, hs(i * 4.4) * h, 1.6, 1.6) }
+  for (let i = 0; i < 110; i++) { const tw = 0.5 + 0.5 * Math.sin(t * (2 + hs(i) * 4) + i), d = grain(g, 1.6); x.fillStyle = g.c('gold2', 0.5 * tw * o * hs(i * 7)); x.fillRect(hs(i * 3.3) * w, hs(i * 4.4) * h, d, d) }
   // arco dorato del guanto
   const ay = cy - g.bh / 2 - R * 0.15, Ra = Math.min(w * 0.38, R * 1.7)
   const sn = 0.5
@@ -332,17 +357,17 @@ const thanos: Painter = g => {
   }
   // schiocco
   const k = win(a, sn, sn + 0.25)
-  if (k > 0 && k < 1) { x.fillStyle = g.c('gold2', (1 - k) * 0.45); x.fillRect(0, 0, w, h); ring(g, cx, cy, R * 0.3 + w * 0.7 * eo(k), 16 * (1 - k), 'gold', 1 - k); glow(g, cx, ay, R * 2 * (1 - k * 0.5), 'gold2', (1 - k) * 0.9) }
+  if (k > 0 && k < 1) { flash(g, 'gold2', (1 - k) * 0.45); ring(g, cx, cy, R * 0.3 + w * 0.7 * eo(k), 16 * (1 - k), 'gold', 1 - k); glow(g, cx, ay, R * 2 * (1 - k * 0.5), 'gold2', (1 - k) * 0.9) }
   // polvere che vola via (dalla fascia)
   if (a > sn) {
     const tt = (a - sn) * dur
-    for (let i = 0; i < (g.end ? 320 : 240); i++) {
+    for (let i = 0; i < (g.end ? 440 : 360); i++) {
       const d0 = hs(i * 1.9) * 0.35 * dur, q = tt - d0
       if (q <= 0) continue
       const px = cx + (hs(i) - 0.5) * w * 0.8 + q * (60 + hs(i * 2.3) * 220), py = cy + (hs(i * 3.1) - 0.5) * g.bh - q * (30 + hs(i * 4.7) * 90) + Math.sin(q * 4 + i) * 8
       const al = c01(1 - q / 1.1) * o
       x.fillStyle = i % 3 === 0 ? g.c('red2', al) : i % 3 === 1 ? g.c('gold', al) : g.c('gold2', al * 0.7)
-      const s = 1.5 + hs(i * 8) * 3; x.fillRect(px, py, s, s)
+      const s = grain(g, 2 + hs(i * 8) * 3.5); x.fillRect(px, py, s, s)
     }
   }
   return a > sn && a < sn + 0.12 ? 9 * (1 - win(a, sn, sn + 0.12)) : 0
@@ -356,7 +381,7 @@ const thunderbolts: Painter = g => {
     const yy = hs(f * 7 + i) * h, hh = 2 + hs(f * 3 + i * 5) * 18, off = (hs(f + i * 11) - 0.5) * 80
     x.fillStyle = g.c(i % 2 ? 'arc' : 'red2', (i % 2 ? 0.22 : 0.16) * o); x.fillRect(off, yy, w, hh)
   }
-  for (let i = 0; i < 70; i++) { x.fillStyle = g.c('gold2', 0.35 * o * hs(f + i * 1.3)); x.fillRect(hs(f * 1.7 + i) * w, hs(f * 2.9 + i) * h, 2 + hs(i + f) * 10, 2) }
+  for (let i = 0; i < 70; i++) { x.fillStyle = g.c('gold2', 0.35 * o * hs(f + i * 1.3)); x.fillRect(hs(f * 1.7 + i) * w, hs(f * 2.9 + i) * h, 2 + hs(i + f) * 10, grain(g, 2)) }
   // saetta che si pianta
   const p = eo(win(a, 0.12, 0.26)), sc = lerp(2.6, 1, p) * R * 1.05, on = win(a, 0.12, 0.16)
   if (on > 0) {
@@ -369,7 +394,7 @@ const thunderbolts: Painter = g => {
     x.lineWidth = 3; x.strokeStyle = g.c('gold2', 0.9 * on * o); x.stroke()
   }
   const k = win(a, 0.24, 0.5)
-  if (k > 0 && k < 1) { glow(g, cx, cy, R * 2.2 * eo(k), 'arc', (1 - k) * 0.8); x.fillStyle = g.c('white', (1 - k) * 0.25); x.fillRect(0, 0, w, h) }
+  if (k > 0 && k < 1) { glow(g, cx, cy, R * 2.2 * eo(k), 'arc', (1 - k) * 0.8); flash(g, 'white', (1 - k) * 0.25) }
   // riga di tracking che sale
   const ty = h - fr(t * 0.7) * (h + 60)
   x.fillStyle = g.c('gold2', 0.12 * o); x.fillRect(0, ty, w, 26)
@@ -425,17 +450,17 @@ function capShield(g: Ctx, px: number, py: number, r: number, sx: number, al: nu
 const cap: Painter = g => {
   const { x, w, h, cx, cy, R, a, t } = g, o = fadeOut(a)
   // linee di velocità
-  x.strokeStyle = g.c('gold2', 0.25 * o * (1 - win(a, 0.4, 0.7))); x.lineWidth = 1.5; x.beginPath()
-  for (let i = 0; i < 34; i++) { const yy = hs(i) * h, xx = w - fr(hs(i * 2) + t * (1.5 + hs(i * 3))) * (w + 300), L = 80 + hs(i * 5) * 220; x.moveTo(xx, yy); x.lineTo(xx + L, yy) }
+  x.strokeStyle = g.c('gold2', 0.4 * o * (1 - win(a, 0.4, 0.7))); x.lineWidth = 2; x.beginPath()
+  for (let i = 0; i < 44; i++) { const yy = hs(i) * h, xx = w - fr(hs(i * 2) + t * (1.5 + hs(i * 3))) * (w + 300), L = 80 + hs(i * 5) * 220; x.moveTo(xx, yy); x.lineTo(xx + L, yy) }
   x.stroke()
-  const r = R * 0.5
+  const r = R * 0.68
   const P = (s: number): [number, number] => {
     if (s < 0.5) { const u = eio(s / 0.5); return [lerp(-r * 2, cx, u), lerp(cy + R * 0.9, cy, u) - Math.sin(u * PI) * R * 0.5] }
     const u = (s - 0.5) / 0.5; return [lerp(cx, w + r * 2, u * u), lerp(cy, -r * 2, u)]
   }
   const s = win(a, 0, 0.62), hit = 0.31
   if (s > 0 && s < 1) {
-    for (let k = 6; k >= 1; k--) { const [gx, gy] = P(Math.max(0, s - k * 0.025)); ring(g, gx, gy, r * 0.95, 3, 'red2', (0.35 - k * 0.05) * o) }
+    for (let k = 8; k >= 1; k--) { const [gx, gy] = P(Math.max(0, s - k * 0.022)); ring(g, gx, gy, r * 0.95, 4, k % 2 ? 'red2' : 'gold2', (0.5 - k * 0.055) * o) }
     const [px, py] = P(s)
     glow(g, px, py, r * 1.8, 'arc2', 0.35)
     capShield(g, px, py, r, Math.cos(t * 16), 1)
@@ -447,11 +472,15 @@ const cap: Painter = g => {
     x.strokeStyle = g.c('gold2', (1 - k) * 0.95); x.lineWidth = 2.5; x.beginPath()
     for (let i = 0; i < 26; i++) { const an = hs(i * 3.3) * TAU, r0 = R * 0.3 + eo(k) * R * (0.8 + hs(i) * 1.4); x.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0); x.lineTo(cx + Math.cos(an) * (r0 + 26 * (1 - k)), cy + Math.sin(an) * (r0 + 26 * (1 - k))) }
     x.stroke()
+    // stella a cinque punte che si apre dal punto d'impatto
+    x.save(); x.translate(cx, cy); x.rotate(k * 0.6); x.beginPath()
+    for (let i = 0; i <= 10; i++) { const an = -PI / 2 + (i * PI) / 5, rr = (i % 2 ? 0.38 : 1) * R * (0.4 + 1.6 * eo(k)); i ? x.lineTo(Math.cos(an) * rr, Math.sin(an) * rr) : x.moveTo(Math.cos(an) * rr, Math.sin(an) * rr) }
+    x.closePath(); x.lineWidth = 4 * (1 - k) + 1; x.strokeStyle = g.c('arc2', (1 - k) * 0.9); x.stroke(); x.restore()
   }
   // stella che brilla dopo il colpo
   const st = win(a, hit + 0.05, 0.9)
   if (st > 0) for (let i = 0; i < 5; i++) { const an = -PI / 2 + (i * TAU) / 5 + t * 0.3; glow(g, cx + Math.cos(an) * R * 1.3, cy + Math.sin(an) * R * 0.9, 18, 'gold2', 0.6 * o * Math.sin(PI * st)) }
-  return a > hit && a < hit + 0.1 ? 12 * (1 - win(a, hit, hit + 0.1)) : 0
+  return a > hit && a < hit + 0.12 ? 16 * (1 - win(a, hit, hit + 0.12)) : 0
 }
 
 /* ---------------------------------------------------------------- WAKANDA · artigli di vibranio ed energia cinetica */
@@ -529,9 +558,11 @@ const quantum: Painter = g => {
 /* ---------------------------------------------------------------- ULTRON · scansione rossa, occhi, pioggia binaria */
 const ultron: Painter = g => {
   const { x, w, h, cx, cy, R, a, t } = g, o = fadeOut(a)
-  x.fillStyle = g.c('redDeep', 0.22 * o); x.fillRect(0, 0, w, h)
-  x.fillStyle = g.c('red', 0.07 * o)
-  for (let yy = 0; yy < h; yy += 4) x.fillRect(0, yy, w, 1)
+  if (!g.lo) {   // velo rosso e righe di scansione: nell'eco sarebbero un muro uniforme
+    x.fillStyle = g.c('redDeep', 0.22 * o); x.fillRect(0, 0, w, h)
+    x.fillStyle = g.c('red', 0.07 * o)
+    for (let yy = 0; yy < h; yy += 4) x.fillRect(0, yy, w, 1)
+  }
   // pioggia binaria
   const cols = Math.min(26, Math.floor(w / 46))
   for (let c = 0; c < cols; c++) {
@@ -554,7 +585,14 @@ const ultron: Painter = g => {
   const hx = eo(win(a, 0.3, 0.6))
   if (hx > 0) { x.save(); x.translate(cx, cy); x.rotate(t * 0.6); x.lineWidth = 2; x.strokeStyle = g.c('red2', 0.8 * o); x.beginPath(); for (let i = 0; i <= 6; i++) { const an = (i * TAU) / 6, rr = R * 1.25 * hx; i ? x.lineTo(Math.cos(an) * rr, Math.sin(an) * rr) : x.moveTo(rr, 0) } x.stroke(); x.restore() }
   text(g, 'ULTRON · PROTOCOLLO DI EPURAZIONE · ' + Math.floor(win(a, 0.05, 0.6) * 100) + '%', 34, 40, 12, 'red2', o, 'left')
-  return hs(Math.floor(t * 30)) > 0.88 ? 4 : 0
+  // epurazione: la barra arriva al centro e l'onda rossa spazza tutto
+  const k = win(a, 0.6, 0.86)
+  if (k > 0 && k < 1) {
+    glow(g, cx, cy, R * 2.4 * eo(k), 'red2', (1 - k) * 0.9)
+    for (let j = 0; j < 2; j++) { const q = win(k, j * 0.12, 1); x.save(); x.translate(cx, cy); x.scale(1.6, 1); ring(g, 0, 0, R * 0.3 + w * 0.4 * eo(q), 12 * (1 - q), j ? 'red' : 'red2', (1 - q) * 0.9); x.restore() }
+    x.fillStyle = g.c('red2', (1 - k) * 0.85); x.fillRect(0, cy - 2 - 30 * (1 - k), w, 4 + 60 * (1 - k))
+  }
+  return (a > 0.6 && a < 0.72 ? 10 * (1 - win(a, 0.6, 0.72)) : 0) + (hs(Math.floor(t * 30)) > 0.88 ? 4 : 0)
 }
 
 /* ---------------------------------------------------------------- HELL'S KITCHEN · senso radar, battito, pioggia */
@@ -580,7 +618,22 @@ const kitchen: Painter = g => {
     const an = (i / 48) * TAU, rr = R * (1.3 + hs(i) * 0.9), age = fr(t * 1.2), hit = Math.abs(rr - (R * 0.15 + age * R * 3.2)) < 40 ? 1 : 0.15
     x.strokeStyle = g.c('red2', hit * 0.8 * o * win(a, 0.1, 0.2)); x.beginPath(); x.moveTo(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr * 0.7); x.lineTo(cx + Math.cos(an) * (rr + 14), cy + Math.sin(an) * (rr + 14) * 0.7); x.stroke()
   }
-  return a > 0.14 && a < 0.2 ? 4 : a > 0.26 && a < 0.32 ? 5 : 0
+  // CRACK: il bastone colpisce, due tagli incrociati e l'onda rossa
+  const k = win(a, 0.44, 0.74)
+  if (k > 0 && k < 1) {
+    const L = R * 2.2 * eo(win(k, 0, 0.25)), f = 1 - k
+    x.lineCap = 'round'
+    for (const [dx, dy] of [[1, -0.55], [1, 0.55]]) {
+      x.beginPath(); x.moveTo(cx - dx * L, cy - dy * L); x.lineTo(cx + dx * L, cy + dy * L)
+      x.lineWidth = 16 * f; x.strokeStyle = g.c('red', 0.5 * f); x.stroke()
+      x.lineWidth = 4 * f + 1; x.strokeStyle = g.c('red2', f); x.stroke()
+      x.lineWidth = 1.5; x.strokeStyle = g.c('white', f); x.stroke()
+    }
+    glow(g, cx, cy, R * 2.2 * eo(k), 'red2', f * 0.9)
+    ring(g, cx, cy, R * 0.4 + w * 0.55 * eo(k), 12 * f, 'red2', f)
+    for (let i = 0; i < 18; i++) { const an = hs(i * 4.4) * TAU, rr = R * 0.3 + eo(k) * R * (1 + hs(i) * 1.6); text(g, '/\\|'[i % 3], cx + Math.cos(an) * rr, cy + Math.sin(an) * rr * 0.7, 22, i % 2 ? 'gold' : 'red2', f) }
+  }
+  return a > 0.14 && a < 0.2 ? 4 : a > 0.26 && a < 0.32 ? 5 : a > 0.44 && a < 0.56 ? 11 * (1 - win(a, 0.44, 0.56)) : 0
 }
 
 export const PAINTERS: Record<string, Painter> = { stark, doom, hulk, thor, hydra, shield, thanos, thunderbolts, witch, cap, wakanda, quantum, ultron, kitchen }

@@ -14,16 +14,23 @@ import ArenaFX, { type FXApi } from './ArenaFX'
 import Narrator from './Narrator'
 import DeckBackdrop from './DeckBackdrop'
 import DeckMoments from './moments/DeckMoments'
-import { BACK, PHASES, counterLabel, faceSlug, hasArt, themeVars, zoomFaces } from './cards'
+import ArenaAudioButton from '../audio/AudioButton'
+import ArenaBackdrop from './bg/ArenaBackdrop'
+import { BACK, PHASES, counterLabel, faceSlug, hasArt, themeVars, zoomFaces, round } from './cards'
 
-type Props = { setup: Setup; onRematch: () => void; onChange: () => void; onExit: () => void }
+type Props = { setup: Setup; onRematch: () => void; onNewOpp?: () => void; onChange: () => void; onExit: () => void }   // onNewOpp: l'avversario era «Casuale», se ne estrae un altro
 type Float = { id: number; kind: 'num' | 'ghost' | 'tag'; x: number; y: number; w?: number; h?: number; text?: string; slug?: string; tone?: string }
 type Menu = { obj: number; x: number; y: number; items: { label: string; act?: Action; zoom?: boolean }[] }
 
 let FID = 1
+// tocco (dito/penna) o mouse: sul telefono una carta in mano si gioca anche toccandola (menu), non solo trascinandola
+let lastPointer = 'mouse'
+let draggedAt = 0      // ultimo movimento di un trascinamento: la pressione lunga (ingrandisci) non scatta mentre si trascina
+const isTouch = () => lastPointer !== 'mouse' || (typeof window !== 'undefined' && window.matchMedia('(hover: none) and (pointer: coarse)').matches)
 const center = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
 
-export default function GameScreen({ setup, onRematch, onChange, onExit }: Props) {
+
+export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExit }: Props) {
   const { ctl, g, version } = useArenaGame(setup)
   const zoom = useZoom()
   const fxRef = useRef<FXApi>(null)
@@ -89,7 +96,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
           const src = g.get(f.from)
           const A = src ? rectOf('c' + src.cardId) : undefined
           const B = targetRect(f.to)
-          if (A && B && dmgBatch < 6) { fx?.hit(deckOf(src!.controller), center(A), center(B), { x: B.left, y: B.top, w: B.width, h: B.height }, f.combat ? 0.7 : 1); dmgBatch++ }
+          if (A && B && dmgBatch < 6) { fx?.hit(deckOf(src!.controller), center(A), center(B), { x: B.left, y: B.top, w: B.width, h: B.height }, f.combat ? 0.7 : 1, f.n); dmgBatch++ }
           if (src) actor = src.controller
           if (f.to.kind === 'player') hurt.add('p' + f.to.p)
           else {
@@ -103,8 +110,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
           fl(rectOf('p' + f.player), (f.n > 0 ? '+' : '−') + Math.abs(f.n), f.n > 0 ? 'gain' : 'dmg')
           const r = rectOf('p' + f.player)
           if (!r) break
-          if (f.n > 0) fx?.move('gain', deckOf(f.player), { F: box(r) })
-          else if (!hurt.has('p' + f.player)) fx?.move('drain', deckOf((actor ?? (1 - f.player)) as PlayerId), { F: box(r) })
+          if (f.n > 0) fx?.move('gain', deckOf(f.player), { F: box(r), text: String(f.n) })
+          else if (!hurt.has('p' + f.player)) fx?.move('drain', deckOf((actor ?? (1 - f.player)) as PlayerId), { F: box(r), text: String(-f.n) })
           break
         }
         case 'counter': {
@@ -120,7 +127,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
         case 'buff': {
           const o = g.get(f.obj), key = 'c' + (o?.cardId ?? -1), r = rectOf(key)
           fl(r, f.text, 'buff', -30)
-          if (o && r) { const down = /^[−-]/.test(f.text); fx?.move(down ? 'uncounter' : 'counter', deckOf(down ? (actor ?? o.controller) : o.controller), { F: box(r) }); fx?.poke(elOf(key), down ? 'debuff' : 'buff', deckOf(o.controller)) }
+          if (o && r) { const down = /^[−-]/.test(f.text); fx?.move(down ? 'uncounter' : 'counter', deckOf(down ? (actor ?? o.controller) : o.controller), { F: box(r), text: f.text }); fx?.poke(elOf(key), down ? 'debuff' : 'buff', deckOf(o.controller)) }
           break
         }
         case 'cast': case 'ability': {
@@ -275,6 +282,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
       if (!active && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return
       if (!active) { active = true; el.classList.add('is-lifted') }
       ev.preventDefault()
+      draggedAt = Date.now()
       setDrag({ id: o.id, x: ev.clientX, y: ev.clientY, w: r.width, h: r.height, slug: faceSlug(g, o), zone: zoneFor(o), over: overAt(ev.clientX, ev.clientY) })
     }
     const up = (ev: PointerEvent) => {
@@ -299,7 +307,9 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
     const r = el.getBoundingClientRect()
     setFloats(fs => [...fs.slice(-24), { id: FID++, kind: 'num', x: r.left + r.width / 2, y: r.top - 8, text: why, tone: 'deny' }])
   }
-  const whyNot = (o: Obj): string | null => {
+  // il motivo esatto viene dal motore (stesse regole che decidono le mosse legali); il vecchio calcolo resta come ripiego
+  const whyNot = (o: Obj): string | null => g.whyNot(0, o) ?? whyNotUi(o)
+  const whyNotUi = (o: Obj): string | null => {
     const mine = (o.zone === 'hand' && o.owner === 0) || (o.zone === 'battlefield' && o.controller === 0)
     if (!mine) return null
     const myMain = g.active === 0 && g.isMain() && g.stack.length === 0
@@ -313,9 +323,15 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
     if (justDragged.current) return
     if (!d) { zoom(zoomFaces(o)); return }
     if (d.kind === 'priority') {
-      if (o.zone === 'hand') { zoom(zoomFaces(o)); return }   // in mano: tocco = ingrandisci, per giocarla si trascina sul campo
       const l = acts.get(o.id)
-      if (!l?.length) { const w = whyNot(o); if (w) deny(ev.currentTarget, w); else zoom(zoomFaces(o)); return }
+      if (o.zone === 'hand') {
+        // in mano: col mouse il clic ingrandisce (si gioca trascinando); col dito, se si può giocare, si apre il menu con le mosse
+        if (!isTouch() || !l?.length) { zoom(zoomFaces(o)); return }
+        const r = ev.currentTarget.getBoundingClientRect()
+        setMenu({ obj: o.id, x: r.right, y: r.top + r.height / 2, items: [...l.map(a => ({ label: actLabel(o, a), act: a })), { label: 'Ingrandisci', zoom: true }] })
+        return
+      }
+      if (!l?.length) { zoom(zoomFaces(o)); return }   // niente da fare con questa carta adesso: la mostra grande
       if (l.length === 1 && o.zone !== 'battlefield') { ctl.answer(l[0]); return }
       const r = ev.currentTarget.getBoundingClientRect()
       setMenu({ obj: o.id, x: r.right, y: r.top + r.height / 2, items: [...l.map(a => ({ label: actLabel(o, a), act: a })), { label: 'Ingrandisci', zoom: true }] })
@@ -437,7 +453,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
     }
     const creaRow = <div data-drop={p === 0 ? 'crea' : undefined} className="ar-row ar-row--crea" style={{ '--n': Math.max(4, crea.length) } as CSSProperties}>{crea.map(withAtt)}{!crea.length && <span className="ar-empty">{p ? 'Nessuna creatura' : 'Le tue creature'}</span>}</div>
     const landRow = (
-      <div className="ar-row ar-row--lands" style={{ '--n': Math.max(7, groups.size + other.length) } as CSSProperties}>
+      <div className="ar-row ar-row--lands" style={{ '--n': Math.max(7, groups.size + other.length), '--k': groups.size + other.length } as CSSProperties}>
         <div className="ar-lands" data-drop={p === 0 ? 'lands' : undefined}>
           {[...groups.values()].map(l => (
             <div key={l[0].id} className={'ar-slot ar-lgrp' + (l[0].tapped ? ' is-tapped' : '')} style={{ '--k': Math.min(3, l.length) } as CSSProperties}>
@@ -450,8 +466,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
       </div>
     )
     return (
-      <div className={`ar-side ar-side--${p ? 'opp' : 'me'} has-bd`} style={themeVars(g.players[p].deckId, ['red', 'red2', 'redDeep', 'gold', 'gold2', 'arc', 'arc2'])}>
-        <DeckBackdrop deck={g.players[p].deckId} focus={p ? 'right' : 'left'} scale={0.62} speed={0.6} className="ar-bd--field" />
+      <div className={`ar-side ar-side--${p ? 'opp' : 'me'}`} style={themeVars(g.players[p].deckId, ['red', 'red2', 'redDeep', 'gold', 'gold2', 'arc', 'arc2'])}>
         {p ? <>{landRow}{creaRow}</> : <>{creaRow}{landRow}</>}
       </div>
     )
@@ -481,7 +496,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
   if (!d) {
     prompt = g.winner !== null ? 'Partita finita' : <span className="ar-think">{g.priorityPlayer === 1 || g.active === 1 ? `${oppDeck.hero} sta giocando` : 'Un attimo'}<i /><i /><i /></span>
   } else if (d.kind === 'priority') {
-    prompt = top ? (top.controller === 0 ? <>In pila: <b>{top.sourceName}</b></> : <>{oppDeck.hero} gioca <b>{top.sourceName}</b>. Rispondi?</>) : <>{stepName(g.step)}{g.active === 0 && g.isMain() ? ' · trascina una carta sul campo o passa' : ''}</>
+    prompt = top ? (top.controller === 0 ? <>In pila: <b>{top.sourceName}</b></> : <>{oppDeck.hero} gioca <b>{top.sourceName}</b>. Rispondi?</>) : <>{stepName(g.step)}{g.active === 0 && g.isMain() ? (isTouch() ? ' · tocca o trascina una carta' : ' · trascina una carta sul campo o passa') : ''}</>
     buttons = <>
       <button type="button" className="ar-btn is-hot" onClick={() => ctl.pass()}>{top ? 'Lascia risolvere' : 'Passa'}</button>
       {!top && <button type="button" className="ar-btn" onClick={() => ctl.passTurn()} title="Passa finché non comincia il turno successivo (ti fermi se l'avversario lancia qualcosa o attacca)">{g.active === 0 ? 'Fine turno' : 'Passa il turno'}</button>}
@@ -623,16 +638,15 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
 
   return (
     <div className={'ar-game' + (mustAct ? ' is-turn' : '') + (drag ? ` is-drag drag-${drag.zone}${drag.over ? ' is-over' : ''}` : '')} ref={root} style={themeVars(setup.me)} onClick={() => menu && setMenu(null)}>
+      <ArenaBackdrop deck={setup.me} opp={setup.opp} fps={15} />
       <header className="ar-top">
         <button type="button" className="ar-btn ar-btn--ghost" onClick={onExit} aria-label="Esci dall'Arena">‹ Esci</button>
-        <div className="ar-phase" aria-label={`Turno ${g.turnNo}, ${stepName(g.step)}`}>
-          <span className={'ar-turn' + (g.active ? ' is-opp' : '')}><b>T{g.turnNo || 1}</b><span>{g.active === 0 ? 'Il tuo turno' : `Turno di ${oppDeck.hero}`}</span></span>
+        <div className="ar-phase" aria-label={`Turno ${round(g.turnNo)}, ${stepName(g.step)}`}>
+          <span className={'ar-turn' + (g.active ? ' is-opp' : '')}><b>T{round(g.turnNo)}</b><span>{g.active === 0 ? 'Il tuo turno' : `Turno di ${oppDeck.hero}`}</span></span>
           <ol>{PHASES.map(ph => <li key={ph.k} className={ph.steps.includes(g.step) ? 'is-on' : ''}>{ph.label}</li>)}</ol>
         </div>
         <button type="button" className={'ar-btn ar-btn--ghost ar-logbtn' + (logOpen ? ' is-on' : '')} onClick={e => { e.stopPropagation(); setLogOpen(v => !v) }} aria-expanded={logOpen}>Registro</button>
-        <label className="ar-stop" title="Fermati a ogni passaggio di priorità">
-          <input type="checkbox" checked={ctl.stopMode === 'all'} onChange={e => ctl.setStopMode(e.target.checked ? 'all' : 'smart')} /><span className="ar-stop-l">Fermati sempre</span><span className="ar-stop-s">Stop</span>
-        </label>
+        <ArenaAudioButton game={{ g, version, me: setup.me }} />
       </header>
 
       <div className="ar-oppbar">{hud(1)}</div>
@@ -725,12 +739,13 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
               <h2 className="ar-modal-t">La partita si è interrotta</h2>
               <pre className="ar-end-err">{ctl.error.msg}</pre>
             </> : <>
-              <p className="ar-modal-k">Turno {g.turnNo} · {meDeck.name} contro {oppDeck.name}</p>
+              <p className="ar-modal-k">Turno {round(g.turnNo)} · {meDeck.name} contro {oppDeck.name}</p>
               <h2 className="ar-modal-t">{draw ? 'Pareggio' : won ? 'Hai vinto' : `Vince ${oppDeck.hero}`}</h2>
               <p className="ar-modal-s">Vita: tu {g.players[0].life}, {oppDeck.hero} {g.players[1].life}</p>
             </>}
             <div className="ar-modal-b">
               <button type="button" className="ar-btn is-hot" onClick={onRematch}>Rivincita</button>
+              {onNewOpp && <button type="button" className="ar-btn" onClick={onNewOpp}>Altro avversario</button>}
               <button type="button" className="ar-btn" onClick={onChange}>Cambia mazzi</button>
               <button type="button" className="ar-btn ar-btn--ghost" onClick={onExit}>Torna al sito</button>
             </div>
@@ -744,7 +759,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
 
 /* ---------- una carta sul tavolo o in mano ---------- */
 function CardView({ g, o, cls, onClick, onZoom, badge, onDown }: { g: Game; o: Obj; cls: string; onClick: (o: Obj, e: { currentTarget: Element }) => void; onZoom: () => void; badge?: ReactNode; onDown?: (o: Obj, e: React.PointerEvent) => void }) {
-  const press = useRef<{ t: number; fired: boolean }>({ t: 0, fired: false })
+  const press = useRef<{ t: number; fired: boolean; x: number; y: number }>({ t: 0, fired: false, x: 0, y: 0 })
   const s = faceSlug(g, o)
   const [broken, setBroken] = useState(!hasArt(s))
   const bf = o.zone === 'battlefield'
@@ -766,8 +781,10 @@ function CardView({ g, o, cls, onClick, onZoom, badge, onDown }: { g: Game; o: O
       data-obj={o.id}
       onClick={e => { e.stopPropagation(); if (press.current.fired) { press.current.fired = false; return } onClick(o, e) }}
       onContextMenu={e => { e.preventDefault(); onZoom() }}
-      onPointerDown={e => { onDown?.(o, e); if (e.pointerType !== 'mouse') { press.current.fired = false; clearTimeout(press.current.t); press.current.t = window.setTimeout(() => { press.current.fired = true; onZoom() }, 480) } }}
+      onPointerDown={e => { lastPointer = e.pointerType; onDown?.(o, e); if (e.pointerType !== 'mouse') { press.current.fired = false; press.current.x = e.clientX; press.current.y = e.clientY; clearTimeout(press.current.t); press.current.t = window.setTimeout(() => { if (Date.now() - draggedAt < 700) return; press.current.fired = true; onZoom() }, 480) } }}
+      onPointerMove={e => { if (e.pointerType !== 'mouse' && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 8) clearTimeout(press.current.t) }}
       onPointerUp={() => clearTimeout(press.current.t)}
+      onPointerCancel={() => clearTimeout(press.current.t)}
       onPointerLeave={() => clearTimeout(press.current.t)}
       aria-label={def.name + (o.tapped && bf ? ', tappata' : '')}
     >

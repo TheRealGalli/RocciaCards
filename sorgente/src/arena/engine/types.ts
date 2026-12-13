@@ -172,11 +172,14 @@ export type Cost = {
   discardSelf?: boolean      // l'abilità si attiva dalla mano scartando la carta
   exileSelfFromGraveyard?: boolean
   life?: number
-  removeCounters?: { kind: string; any: true }   // "rimuovi un numero qualsiasi di segnalini" → x
+  removeCounters?: { kind: string; any: true }   // "rimuovi un numero qualsiasi di segnalini" → x (anche zero: 107.1c)
   custom?: {                 // costi aggiuntivi particolari (sacrificare un artefatto o scartare…)
     label: string
     can: (g: Game, self: Obj) => boolean
-    pay: (g: Game, self: Obj, item: StackItem) => Gen<boolean>
+    /* il costo usa UNO di questi oggetti (sacrificare un artefatto, scartare una carta): quelli in campo non possono anche
+       produrre mana per lo stesso costo (601.2h). Il motore lo paga prima del mana offrendo solo le scelte che lasciano il mana pagabile (`allowed`) */
+    uses?: (g: Game, self: Obj) => Obj[]
+    pay: (g: Game, self: Obj, item: StackItem, allowed?: Obj[]) => Gen<boolean>
   }
 }
 

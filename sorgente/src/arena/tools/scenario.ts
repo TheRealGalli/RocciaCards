@@ -29,6 +29,7 @@ export function scenario(s: Setup) {
     }
   }
   g.turnNo = 2; g.active = s.active ?? 0; g.step = 'main1'
+  g.turnStarted[g.active] = 2; g.turnStarted[g.opp(g.active)] = 1   // il turno 1 era dell'altro giocatore
   put(0, s.bf0, 'battlefield'); put(1, s.bf1, 'battlefield')
   put(0, s.hand0, 'hand'); put(1, s.hand1, 'hand')
   put(0, s.gy0, 'graveyard'); put(1, s.gy1, 'graveyard')

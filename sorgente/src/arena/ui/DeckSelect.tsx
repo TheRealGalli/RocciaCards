@@ -6,6 +6,8 @@ import type { Deck } from '../../decks/types'
 import { ARENA_DECKS, deckById } from '../data/decks'
 import { ArenaMark } from '../../sections/Nav'
 import { themeVars } from './cards'
+import ArenaBackdrop from './bg/ArenaBackdrop'
+import ArenaAudioButton from '../audio/AudioButton'
 
 const ProductBox = lazy(() => import('../../sections/ProductBox'))
 export type Pick = { me: string; opp: string }     // id del mazzo oppure 'random'
@@ -57,10 +59,18 @@ export default function DeckSelect({ pick, onPick, onStart, onExit }: { pick: Pi
   }
   return (
     <div className="ar-sel" style={focus ? themeVars(focus.id) : undefined}>
+      <ArenaBackdrop deck={focus ? focus.id : 'random'} veil focus={wide ? [0.22, 0.6] : [0.5, 0.4]} />
       <header className="ar-sel-top">
-        <button type="button" className="ar-btn ar-btn--ghost" onClick={onExit}>‹ Torna al sito</button>
-        <h1 className="ar-sel-h"><ArenaMark size={30} /><span>Arena</span></h1>
-        <p className="ar-sel-lead">Una partita vera di Magic contro il bot, con i mazzi del sito. Sessanta carte mescolate, niente sideboard.</p>
+        <button type="button" className="ar-btn ar-btn--ghost ar-sel-back" onClick={onExit}>‹ Torna al sito</button>
+        <ArenaAudioButton menu />
+        <div className="ar-sel-title">
+          <h1 className="ar-sel-h"><ArenaMark size={30} /><span>Arena</span></h1>
+          <p className="ar-sel-lead">Una partita vera di Magic contro il bot, con i mazzi del sito. Sessanta carte mescolate, niente sideboard.</p>
+        </div>
+        <div className="ar-sel-go">
+          <small className="ar-sel-go-k">{deckById(pick.me)?.hero ?? 'Casuale'} <i>vs</i> {deckById(pick.opp)?.hero ?? 'Casuale'}</small>
+          <button type="button" className="ar-btn is-hot ar-btn--big ar-sel-play" onClick={onStart}>Gioca<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg></button>
+        </div>
       </header>
 
       <div className="ar-sel-main">
@@ -99,9 +109,6 @@ export default function DeckSelect({ pick, onPick, onStart, onExit }: { pick: Pi
         </div>
       </div>
 
-      <footer className="ar-sel-go">
-        <button type="button" className="ar-btn is-hot ar-btn--big" onClick={onStart}>Gioca</button>
-      </footer>
     </div>
   )
 }

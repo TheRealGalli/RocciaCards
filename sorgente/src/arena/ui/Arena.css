@@ -19,12 +19,14 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
 .ar-btn.is-picked{border-color:var(--pick);background:color-mix(in srgb,var(--pick) 18%,var(--surface2))}
 
 /* ==================== scelta dei mazzi ==================== */
-.ar-sel{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
-.ar-sel-top{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 24px;padding:14px clamp(14px,3vw,40px) 0}
+.ar-sel{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;isolation:isolate}
+.ar-sel>.abg{z-index:-1}
+.ar-sel-top{position:relative;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 24px;padding:14px clamp(14px,3vw,40px) 0}
+.ar-sel-title{display:grid;gap:4px;min-width:0}
 .ar-sel-h{display:inline-flex;align-items:center;gap:12px;font:400 clamp(34px,4vw,54px)/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
 .ar-sel-h .nav-arena-ico{color:var(--arc)}
-.ar-sel-lead{grid-column:2;color:var(--ink2);font-size:15px;max-width:62ch;margin-top:-2px}
-.ar-sel-main{min-height:0;display:grid;grid-template-rows:auto 1fr;gap:14px;padding:14px clamp(14px,3vw,40px) 0}
+.ar-sel-lead{color:var(--ink2);font-size:15px;max-width:62ch;margin-top:-2px}
+.ar-sel-main{position:relative;z-index:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;padding:14px clamp(14px,3vw,40px) 0}
 .ar-sel-slots{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,28px)}
 .ar-vs{font:400 34px/1 var(--display);color:var(--mute);letter-spacing:.06em}
 .ar-slotpick{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:4px 14px;align-items:center;text-align:left;cursor:pointer;
@@ -45,18 +47,27 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
 .ar-sel-cap{display:grid;gap:6px;text-align:center;padding-bottom:6px}
 .ar-sel-cap b{font:400 30px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;color:var(--gold2)}
 .ar-sel-cap span{color:var(--ink2);font-size:14px}
-.ar-grid{min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;align-content:start;padding:4px 4px 20px}
+.ar-grid{min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;align-content:start;padding:4px 4px 20px;scrollbar-width:thin}
 .ar-grid-k{grid-column:1/-1;font:500 11.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--arc);padding:4px 0}
 .ar-tile{display:grid;justify-items:center;gap:8px;padding:12px 8px 10px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 80%,transparent);cursor:pointer;
   animation:arIn .5s var(--ease) both;animation-delay:calc(var(--i,0) * 30ms);transition:border-color .2s var(--ease),transform .25s var(--ease),background-color .2s}
 .ar-tile:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--arc) 60%,transparent)}
 .ar-tile.is-on{border-color:var(--arc);background:color-mix(in srgb,var(--arc) 10%,var(--surface));box-shadow:0 0 0 1px var(--arc)}
 .ar-tile.is-other::after{content:"In uso";position:absolute;margin-top:6px;font:500 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.ar-tile .ar-box{width:78%}
+.ar-tile .ar-box{width:min(78%,92px)}
 .ar-tile-n{display:grid;gap:3px;text-align:center}
 .ar-tile-n b{font:400 17px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
 .ar-tile-n i{font-style:normal;font:500 9.5px/1.3 var(--mono);letter-spacing:.06em;color:var(--mute)}
-.ar-sel-go{display:flex;justify-content:center;padding:12px 0 18px;background:linear-gradient(180deg,transparent,var(--bg) 40%)}
+/* tasto Gioca: in alto a destra, sempre a portata */
+.ar-sel-go{display:grid;justify-items:end;gap:6px}
+.ar-sel-go-k{font:500 10.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
+.ar-sel-go-k i{font-style:normal;color:var(--mute);padding:0 4px}
+.ar-sel .ar-sel-play{min-height:56px;padding:0 30px 0 38px;gap:12px;font-size:26px;letter-spacing:.12em;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--red2) 60%,transparent),0 10px 34px color-mix(in srgb,var(--red) 45%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 25%,transparent);
+  background:linear-gradient(180deg,var(--red2),var(--red) 55%,var(--red-deep))}
+.ar-sel .ar-sel-play:hover:not(:disabled){background:linear-gradient(180deg,var(--red2),var(--red2) 40%,var(--red));transform:translateY(-2px)}
+.ar-sel .ar-sel-play svg{width:18px;height:18px;fill:currentColor;stroke:none}
+.ar-sel-back{align-self:start;margin-top:8px}
 @keyframes arIn{from{opacity:0;transform:translateY(14px)}}
 
 /* scatola piccola in CSS (stessa grafica della confezione) */
@@ -279,19 +290,25 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
 /* ---- telefono e schermi stretti ---- */
 @media(max-width:1100px){.ar-game.has-log{--log:0px}.ar-log{width:min(320px,86vw);box-shadow:-20px 0 40px #000c}}
 @media(max-width:900px){
-  .ar-sel{overflow:auto;grid-template-rows:auto auto auto}
-  .ar-sel-top{grid-template-columns:1fr;justify-items:start}
-  .ar-sel-lead{grid-column:1;font-size:14px}
+  .ar-sel{overflow:auto;grid-template-rows:auto auto}
+  .ar-sel>.abg{position:fixed}
+  .ar-sel-top{position:sticky;top:0;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:10px 14px 12px;
+    background:color-mix(in srgb,var(--bg) 94%,transparent)}
+  .ar-sel-top::after{content:"";position:absolute;left:0;right:0;top:100%;height:22px;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 94%,transparent),transparent)}
+  .ar-sel-back{grid-column:1/-1;margin:0 0 0 -10px;min-height:32px;justify-self:start}
+  .ar-sel-h{font-size:30px}
+  .ar-sel-lead{font-size:13px}
+  .ar-sel .ar-sel-play{min-height:50px;padding:0 20px 0 24px;font-size:20px}
   .ar-sel-body{grid-template-columns:1fr}
   .ar-sel-slots{flex-direction:column;gap:6px}
   .ar-slotpick{width:100%;min-width:0}
   .ar-vs{font-size:22px}
   .ar-grid{overflow:visible;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
-  .ar-sel-go{position:sticky;bottom:0}
   .ar-phase ol,.ar-seed{display:none}
   .ar-stop{font-size:9.5px}
 }
 @media(max-width:700px){
+  .ar-sel-lead,.ar-sel-go-k{display:none}
   .ar-top{gap:4px;padding:4px 6px}
   .ar-turn{font-size:9.5px;letter-spacing:.06em;gap:5px}
   .ar-turn span{max-width:96px;overflow:hidden;text-overflow:ellipsis}
@@ -386,7 +403,13 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
 .ar-game.is-drag [data-drop]{transition:background .2s,box-shadow .2s;border-radius:16px}
 .ar-game.is-drag.drag-crea [data-drop="crea"],.ar-game.is-drag.drag-lands [data-drop="lands"],.ar-game.is-drag.drag-others [data-drop="others"],.ar-game.is-drag.drag-stack [data-drop="stack"]{
   background:color-mix(in srgb,var(--arc) 10%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--arc) 55%,transparent),0 0 30px color-mix(in srgb,var(--arc) 25%,transparent);animation:arDropPulse 1.1s ease-in-out infinite}
-.ar-game.is-drag [data-drop="lands"],.ar-game.is-drag [data-drop="others"]{min-width:90px;min-height:calc(var(--cw,60px) * 1.4)}
+/* le zone hanno sempre la stessa misura: trascinare o posare una carta non sposta niente */
+[data-drop="lands"],[data-drop="others"]{min-width:90px}
+.ar-row--lands{min-height:calc(var(--cwmax) * 1.4 + 4px)}
+.ar-plane{grid-template-rows:minmax(0,1fr) 16px minmax(0,1fr)}
+.ar-mid{height:16px;min-height:0;overflow:visible}
+.ar-mid>*{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
+@media(min-width:701px){.ar-oppbar{min-height:80px}.ar-mebar{min-height:100px}}
 .ar-game.is-drag.is-over.drag-crea [data-drop="crea"],.ar-game.is-drag.is-over.drag-lands [data-drop="lands"],.ar-game.is-drag.is-over.drag-others [data-drop="others"],.ar-game.is-drag.is-over.drag-stack [data-drop="stack"]{background:color-mix(in srgb,var(--arc) 20%,transparent);animation:none}
 @keyframes arDropPulse{50%{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--arc) 85%,transparent),0 0 44px color-mix(in srgb,var(--arc) 40%,transparent)}}
 
@@ -446,15 +469,203 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
 .ar-ctile.is-off:hover{opacity:.7}
 
 /* sfondo a tema del mazzo nei riquadri (DeckBackdrop): sta sopra lo sfondo del riquadro e sotto il contenuto */
-.has-bd{position:relative;isolation:isolate;overflow:hidden}
-.ar-bd{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit;opacity:var(--bd-op,1);filter:brightness(var(--bd-glow,1.3)) saturate(1.2);
+/* :where = specificità zero: un riquadro che ha già la sua posizione (menu fisso, banda dei momenti) la tiene */
+:where(.has-bd){position:relative}
+.has-bd{isolation:isolate;overflow:hidden}
+.ar-bd{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit;opacity:var(--bd-op,1);filter:brightness(var(--bd-glow,1.12)) saturate(1.15);
   -webkit-mask-image:radial-gradient(130% 120% at 50% 50%,#000 45%,transparent 100%);mask-image:radial-gradient(130% 120% at 50% 50%,#000 45%,transparent 100%)}
-.ar-life .ar-bd{--bd-glow:1.5}
-.ar-prompt .ar-bd,.ar-narr-b .ar-bd{--bd-op:.85}
+.ar-life .ar-bd{--bd-glow:1.3}
+/* riquadri con testo: i glifi si ritirano verso destra (lì sta il cuore del disegno) e restano più tenui */
+.ar-prompt .ar-bd,.ar-narr-b .ar-bd{--bd-op:.6;-webkit-mask-image:linear-gradient(90deg,transparent 8%,#000 70%);mask-image:linear-gradient(90deg,transparent 8%,#000 70%)}
 .ar-bd--field{--bd-op:.75;border-radius:0}
 .ar-side.has-bd{overflow:visible}
 .ar-side.has-bd>.ar-bd{inset:0 -2%}
 .ar-modal.has-bd>*:not(.ar-bd){position:relative}
+/* riquadri al centro (fine partita, mano iniziale, scelte): i glifi si diradano sotto il testo, al centro */
+.ar-modal.has-bd>.ar-bd{--bd-op:.8;-webkit-mask-image:radial-gradient(60% 75% at 50% 45%,rgba(0,0,0,.18) 30%,#000 95%);mask-image:radial-gradient(60% 75% at 50% 45%,rgba(0,0,0,.18) 30%,#000 95%)}
 .mo-band.has-bd>img{position:relative}
 .mo-band .ar-bd{--bd-op:.7;mix-blend-mode:screen}
 @media (prefers-reduced-motion: reduce){.ar-bd{--bd-op:.5}}
+
+/* niente testo selezionabile nell'Arena (come nel resto del sito): toccare e trascinare non evidenzia nulla */
+.ar,.ar *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ar input,.ar textarea,.ar-log2 li{-webkit-user-select:text;user-select:text}
+
+/* nuvolette dell'avversario: in basso a destra, sopra il pannello delle mosse (stessa famiglia visiva) */
+@media(min-width:701px){
+  /* sotto ai pulsanti Passa / Fine turno, nell'angolo libero accanto alla mano: non copre più il campo */
+  .ar-narr{top:auto;left:auto;right:14px;bottom:max(8px,env(safe-area-inset-bottom));width:clamp(240px,23vw,360px);gap:0}
+  .ar-narr-open{top:auto;left:auto;right:14px;bottom:max(8px,env(safe-area-inset-bottom))}
+  .ar-narr-nav{position:absolute;z-index:2;top:-12px;right:10px;gap:4px;padding:0}   /* frecce e × appoggiate sul bordo: niente riga in più */
+  .ar-narr-nav button{height:22px;min-width:24px;padding:0 7px;font-size:13px;background:var(--bg2)}
+  .ar-narr-nav span{min-width:34px;font-size:10px}
+  .ar-narr-nav button.is-x{margin-left:0}
+  .ar-narr-b{padding:14px 12px 9px;gap:10px}
+  .ar-narr-b::before{display:none}
+  .ar-narr-img{width:44px}
+  .ar-narr-t p{font-size:13px;line-height:1.3}
+  .ar-narr-t em{font-size:12px;line-height:1.3}
+}
+
+/* ==================== telefono in verticale: ogni pixel conta ==================== */
+@media(max-width:700px){
+  /* aree sicure (notch, barra home) */
+  .ar-game{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .ar-sel-top{padding-top:calc(10px + env(safe-area-inset-top))}
+  .ar-grid{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .ar-sel-back{min-height:40px}
+  /* barra in alto: tasti alti 40px */
+  .ar-top{min-height:44px;padding:2px 4px}
+  .ar-top .ar-btn{min-height:40px}
+  .ar-top .ar-snd-b{min-width:40px;min-height:40px}
+  /* avversario: una riga sola */
+  .ar-oppbar{padding:3px 8px}
+  .ar-hud-z{flex-wrap:nowrap;overflow:hidden}
+  .ar-zbtn{padding:4px 6px;min-height:28px;align-items:center}
+  .ar-zbtn small{font-size:8.5px;letter-spacing:.08em}
+  .ar-hud-info{gap:4px}
+  /* noi: vita e contatori su una riga, sotto il pannello delle mosse (testo a sinistra, tasti a destra) */
+  .ar-mebar{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:2px 8px 4px}
+  .ar-hud--me .ar-hud-name{display:none}
+  .ar-zbtn:not(.is-static){position:relative}
+  .ar-zbtn:not(.is-static)::after{content:"";position:absolute;inset:-7px -2px}   /* tocco più largo del disegno */
+  .ar-prompt{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 8px;padding:6px 6px 6px 10px;min-height:56px}
+  .ar-prompt p{font-size:12.5px;line-height:1.3}
+  .ar-prompt p small{display:block;margin:2px 0 0}
+  .ar-prompt-b{flex-wrap:nowrap;justify-content:flex-end;gap:6px}
+  .ar-prompt-b .ar-btn{padding:0 13px}
+  .ar-prompt:has(.ar-chooser) .ar-prompt-b,.ar-prompt:has(.ar-num) .ar-prompt-b{grid-column:1/-1;justify-content:flex-end}
+  .ar-chooser{grid-column:1/-1;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;scrollbar-width:none;padding:2px 2px 4px}
+  .ar-chooser .ar-ctile{width:64px}
+  .ar-opt{min-height:44px}
+  /* tavolo: carte più grandi, la pila nel mezzo non spinge nulla */
+  .ar-table{padding:0 4px}
+  .ar-side{padding:4px 2px;gap:4px}
+  .ar-side--me{padding-bottom:10px}
+  .ar-row--crea{--cwmax:clamp(52px,9.2vh,86px)}
+  .ar-row--lands{--cwmax:clamp(38px,5.8vh,56px);gap:6px;padding-inline:8px;--cw:min(var(--cwmax),calc((100cqw - 24px) / (var(--n) * 1.06)))}
+  .ar-lands,.ar-others{gap:5px}
+  [data-drop="lands"],[data-drop="others"]{min-width:56px}
+  .ar-sitem img{width:40px}
+  .ar-sitem-l{max-width:150px}
+  /* mano: tutte le carte visibili, si sovrappongono quando sono tante (niente scorrimento laterale) */
+  .ar-hand{--cw:clamp(62px,18.5vw,84px);justify-content:center;overflow:visible;height:auto;gap:0;padding:10px 8px 8px;
+    --ov:min(0px,calc((100vw - 16px - var(--n) * var(--cw)) / max(var(--n) - 1,1)))}
+  .ar-hand{min-height:calc(var(--cw) * 680 / 488 + 18px)}
+  .ar-hslot{margin:0 0 0 var(--ov)}
+  .ar-hslot:first-child{margin-left:0}
+  .ar-hslot .ar-card.is-play{transform:translateY(-8px)}
+  .ar-hslot:has(.is-lifted){z-index:1}
+  /* menu della carta: foglio in basso, a portata di pollice */
+  .ar-menu2,.ar-menu2.is-flip{left:8px!important;right:8px;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom));transform:none;flex-direction:row;animation-name:arSheetIn}
+  .ar-menu2-card{width:96px}
+  .ar-menu2-body{min-width:0;max-width:none;flex:1}
+  .ar-menu2 .ar-menu-i{min-height:46px;padding:10px 12px}
+  @keyframes arSheetIn{from{opacity:0;translate:0 20px}}
+  /* racconto: nuvoletta compatta in alto sul tavolo, si ritira da sola */
+  .ar-narr{top:calc(env(safe-area-inset-top) + 104px);bottom:auto;left:8px;right:8px;width:auto}
+  .ar-narr-b{padding:8px 10px;gap:10px;border-radius:14px}
+  .ar-narr-b::before{display:none}
+  .ar-narr-img{width:38px}
+  .ar-narr-t p{font-size:13px}
+  .ar-narr-t small{font-size:9px}
+  .ar-narr-t p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .ar-narr-t em{display:none}
+  .ar-narr-nav{display:none}
+  .ar-narr-open{bottom:auto;left:auto;right:6px;top:calc(42% - 20px);width:40px;height:40px;opacity:.85}
+  /* riquadri (mano iniziale, scelte, fine partita) */
+  .ar-veil{padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+  .ar-modal{width:100%;max-height:100%;padding:18px 12px;gap:10px;border-radius:16px}
+  .ar-modal-t{font-size:28px}
+  .ar-modal-s{font-size:13px}
+  .ar-mhand,.ar-mhand--wrap{display:flex;flex-wrap:wrap;justify-content:center;max-width:none;gap:8px}
+  .ar-mhand .ar-ctile,.ar-mhand--wrap .ar-ctile{width:calc((100% - 24px) / 4)}
+  .ar-mhand .ar-ctile:hover{transform:none}
+  .ar-modal-b .ar-btn--big{padding:0 20px;font-size:18px;min-height:50px}
+  .ar-split{min-width:0;width:100%}
+  .ar-split-row{gap:8px;padding:6px 8px}
+  .ar-banner b{font-size:30px}
+  .ar-banner small{font-size:10px;letter-spacing:.14em}
+  .ar-log2{top:calc(50px + env(safe-area-inset-top));right:8px;left:8px;width:auto;bottom:calc(120px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent)}
+  .ar-err{left:8px;right:8px;bottom:calc(120px + env(safe-area-inset-bottom))}
+}
+
+/* ==================== telefono in orizzontale: tavolo a sinistra, colonna dei giocatori e delle mosse a destra ==================== */
+@media(max-height:500px) and (max-width:960px) and (orientation:landscape){
+  .ar-game{grid-template-columns:minmax(0,1fr) clamp(220px,30vw,280px);grid-template-rows:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"top top" "table opp" "table me" "hand me";
+    padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .ar-top{grid-area:top;min-height:40px;padding:0 6px;gap:6px}
+  .ar-top .ar-btn{min-height:40px}
+  .ar-oppbar{grid-area:opp;padding:4px 8px;min-height:0}
+  .ar-table{grid-area:table;padding:0 6px}
+  .ar-mebar{grid-area:me;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:6px;padding:4px 8px 6px;min-height:0}
+  .ar-hand{grid-area:hand}
+  .ar-ohand,.ar-concede{display:none}
+  .ar-hud{gap:8px}
+  .ar-life{width:54px;height:46px;flex:none}
+  .ar-life b{font-size:26px}
+  .ar-hud-name{font-size:14px}
+  .ar-hud-name i{display:none}
+  .ar-zbtn{padding:4px 6px}
+  .ar-zbtn small{font-size:8.5px;letter-spacing:.08em}
+  .ar-zbtn:not(.is-static){position:relative}
+  .ar-zbtn:not(.is-static)::after{content:"";position:absolute;inset:-6px -2px}
+  .ar-prompt{max-width:none;justify-items:stretch;padding:8px;gap:6px;overflow:auto}
+  .ar-prompt p{text-align:left;font-size:12.5px}
+  .ar-prompt p small{display:block;margin:2px 0 0}
+  .ar-prompt-b{justify-content:stretch}
+  .ar-prompt-b .ar-btn{flex:1 1 auto;padding:0 10px}
+  .ar-chooser{justify-content:flex-start;max-height:none}
+  .ar-chooser .ar-ctile{width:56px}
+  /* ogni metà del campo su una riga sola: terre a sinistra, creature a destra */
+  .ar-plane{transform:rotateX(4deg)}
+  .ar-side,.ar-side--me,.ar-side--opp{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:8px;padding:4px 4px}
+  .ar-side .ar-row--lands{order:-1;justify-content:flex-start;flex-wrap:nowrap;gap:5px;min-height:0;
+    --cwmax:40px;--cw:min(var(--cwmax),calc((100cqw * .46 - 30px) / (max(var(--k),4) * 1.12)))}
+  .ar-side .ar-row--crea{--cwmax:clamp(44px,15vh,60px);--cw:min(var(--cwmax),calc((100cqw * .54 - 24px) / (var(--n) * 1.16)));min-height:calc(var(--cw) * 1.4 + 6px)}
+  .ar-lands,.ar-others{gap:5px}
+  [data-drop="lands"],[data-drop="others"]{min-width:40px}
+  .ar-empty{font-size:9px;letter-spacing:.14em}
+  .ar-sitem img{width:36px}
+  /* mano sotto il tavolo, tutta visibile */
+  .ar-hand{--cw:clamp(48px,7vw,62px);justify-content:center;overflow:visible;height:auto;gap:0;padding:6px 8px 6px;min-height:calc(var(--cw) * 680 / 488 + 12px);
+    --ov:min(0px,calc((100vw - clamp(220px,30vw,280px) - 16px - var(--n) * var(--cw)) / max(var(--n) - 1,1)))}
+  .ar-hslot{margin:0 0 0 var(--ov);transform:none}
+  .ar-hslot:first-child{margin-left:0}
+  .ar-hslot:hover,.ar-hslot:focus-within{transform:none}
+  .ar-hslot .ar-card.is-play{transform:translateY(-5px)}
+  /* racconto, menu, riquadri */
+  .ar-narr{top:46px;left:8px;bottom:auto;right:auto;width:min(340px,50vw)}
+  .ar-narr-b{padding:7px 10px;gap:8px}
+  .ar-narr-b::before,.ar-narr-nav,.ar-narr-t em{display:none}
+  .ar-narr-img{width:32px}
+  .ar-narr-t p{font-size:12.5px}
+  .ar-narr-open{top:46px;left:auto;right:calc(clamp(220px,30vw,280px) + 8px);bottom:auto;width:40px;height:40px}
+  .ar-menu2,.ar-menu2.is-flip{left:auto!important;right:calc(8px + env(safe-area-inset-right));top:auto!important;bottom:8px;transform:none;flex-direction:row;max-width:min(460px,70vw)}
+  .ar-menu2-card{width:80px}
+  .ar-menu2 .ar-menu-i{min-height:44px}
+  .ar-veil{padding:6px}
+  .ar-modal{max-height:100%;padding:12px 14px;gap:8px}
+  .ar-modal-t{font-size:24px}
+  .ar-modal-s{font-size:12.5px}
+  .ar-mhand{max-width:min(100%,calc(var(--n,7) * 92px))}
+  .ar-mhand--wrap .ar-ctile{width:76px}
+  .ar-btn--big{min-height:44px;font-size:17px;padding:0 20px}
+  .ar-banner{right:0;top:40%}
+  .ar-banner b{font-size:28px}
+  .ar-log2{top:46px;bottom:8px;right:8px;background:color-mix(in srgb,var(--bg) 94%,transparent)}
+  /* scelta dei mazzi: testata bassa, i due mazzi affiancati */
+  .ar-sel-top{padding:6px calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left))}
+  .ar-sel-lead,.ar-sel-go-k{display:none}
+  .ar-sel-h{font-size:26px}
+  .ar-sel-back{min-height:36px}
+  .ar-sel .ar-sel-play{min-height:46px;font-size:19px}
+  .ar-sel-main{gap:8px;padding:6px calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left))}
+  .ar-sel-slots{flex-direction:row;gap:8px}
+  .ar-slotpick{flex:1 1 0;min-width:0;padding:6px 10px;gap:2px 10px}
+  .ar-slotpick-n b{font-size:19px}
+  .ar-slotpick .ar-box{width:34px}
+  .ar-vs{font-size:18px}
+  .ar-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+}

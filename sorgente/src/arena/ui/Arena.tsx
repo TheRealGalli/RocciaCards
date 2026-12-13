@@ -4,6 +4,7 @@ import { ARENA_DECKS } from '../data/decks'
 import DeckSelect, { type Pick } from './DeckSelect'
 import GameScreen from './GameScreen'
 import type { Setup } from './useArenaGame'
+import { loadLastRandom, newSeed, pickRandomDeck, saveLastRandom } from './deckRandom'
 import './Arena.css'
 
 const KEY = 'rc-arena-pick'
@@ -11,12 +12,14 @@ const load = (): Pick => {
   try { const v = JSON.parse(localStorage.getItem(KEY) ?? ''); if (v && typeof v.me === 'string' && typeof v.opp === 'string') return v } catch { /* niente */ }
   return { me: ARENA_DECKS[0].id, opp: 'random' }
 }
-const newSeed = () => Math.floor(Math.random() * 2 ** 31)
+/* "Casuale": un mazzo uniforme tra quelli possibili, mai lo stesso dell'altro posto né quello uscito a caso la volta prima */
 const resolve = (p: Pick): { me: string; opp: string } => {
   const ids = ARENA_DECKS.map(d => d.id)
-  const any = (not?: string) => { const l = ids.filter(x => x !== not); return l[Math.floor(Math.random() * l.length)] }
-  const me = p.me === 'random' || !ids.includes(p.me) ? any() : p.me
-  const opp = p.opp === 'random' || !ids.includes(p.opp) ? any(me) : p.opp
+  const last = loadLastRandom()
+  const rMe = p.me === 'random' || !ids.includes(p.me), rOpp = p.opp === 'random' || !ids.includes(p.opp)
+  const me = rMe ? pickRandomDeck(ids, rOpp ? [] : [p.opp], last.me) : p.me
+  const opp = rOpp ? pickRandomDeck(ids, [me], last.opp) : p.opp
+  if (rMe || rOpp) saveLastRandom({ me: rMe ? me : last.me, opp: rOpp ? opp : last.opp })
   return { me, opp }
 }
 
@@ -38,7 +41,7 @@ export default function Arena({ onExit }: { onExit: (deckId?: string) => void })
   return (
     <div className="ar">
       {setup
-        ? <GameScreen key={setup.seed} setup={setup} onRematch={() => setSetup({ ...setup, seed: newSeed() })} onChange={() => setSetup(null)} onExit={exit} />
+        ? <GameScreen key={setup.seed} setup={setup} onRematch={() => setSetup({ ...setup, seed: newSeed() })} onNewOpp={pick.opp === 'random' ? () => setSetup({ ...resolve({ me: setup.me, opp: 'random' }), seed: newSeed() }) : undefined} onChange={() => setSetup(null)} onExit={exit} />
         : <DeckSelect pick={pick} onPick={setPick} onStart={start} onExit={exit} />}
     </div>
   )

@@ -1,0 +1,1374 @@
+{
+  "formato": "colonna-a-scene",
+  "versione": 2,
+  "stato": "definitivo per le scene rese (MUS10); le altre scene usano il ripiego",
+  "id": "arena-colonna",
+  "bpm": 120,
+  "metrica": 4,
+  "sr": 48000,
+  "tonica_midi": 45,
+  "rallenta_semitoni": 0,
+  "formati": [
+    "ogg",
+    "m4a"
+  ],
+  "cartella": "colonna/",
+  "m4a_senza_editlist": {
+    "priming_campioni": 1024,
+    "nota": "decoder che ignorano l'edit list: ciclo in [1024, 1024+campioni_ciclo]"
+  },
+  "lettore": {
+    "file": "src/arena/audio/ (RocciaCards)",
+    "nota": "tutte le sezioni A; strati sommati nel lettore con guadagni a rampa; ducking sotto gli effetti; i file si decodificano solo per la scena corrente (menu all'avvio, mazzo del giocatore all'inizio della partita)."
+  },
+  "scene": {
+    "menu": {
+      "funzione": "menu e scelta del mazzo: livello 0 al primo gesto (pad e arpeggio), poi 1 (basso) e 2 (cassa, hat e motivo).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "menu_aria",
+          "livello": 0,
+          "linea": "menu",
+          "mono": false,
+          "file": {
+            "A": "menu-menu_aria-A"
+          }
+        },
+        {
+          "id": "menu_polso",
+          "livello": 1,
+          "linea": "menu",
+          "mono": true,
+          "file": {
+            "A": "menu-menu_polso-A"
+          }
+        },
+        {
+          "id": "menu_basso",
+          "livello": 1,
+          "linea": "menu",
+          "mono": true,
+          "file": {
+            "A": "menu-menu_basso-A"
+          }
+        },
+        {
+          "id": "menu_gancio",
+          "livello": 2,
+          "linea": "menu",
+          "mono": false,
+          "file": {
+            "A": "menu-menu_gancio-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 2,
+      "lufs": -16,
+      "misure": {
+        "G_db": -9.01,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -4.45,
+            "riduzione_max_db": 0,
+            "G_db": -9.01
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "stark": {
+      "funzione": "partita col mazzo Stark Tech (Iron Man): calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "stark_aria",
+          "livello": 0,
+          "linea": "stark",
+          "mono": false,
+          "file": {
+            "A": "stark-stark_aria-A"
+          }
+        },
+        {
+          "id": "stark_polso",
+          "livello": 1,
+          "linea": "stark",
+          "mono": true,
+          "file": {
+            "A": "stark-stark_polso-A"
+          }
+        },
+        {
+          "id": "stark_basso",
+          "livello": 1,
+          "linea": "stark",
+          "mono": true,
+          "file": {
+            "A": "stark-stark_basso-A"
+          }
+        },
+        {
+          "id": "stark_lotta",
+          "livello": 2,
+          "linea": "stark",
+          "mono": false,
+          "file": {
+            "A": "stark-stark_lotta-A"
+          }
+        },
+        {
+          "id": "stark_pericolo",
+          "livello": 3,
+          "linea": "stark",
+          "mono": true,
+          "file": {
+            "A": "stark-stark_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -9.65,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -2.8,
+            "riduzione_max_db": 0,
+            "G_db": -9.65
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "doom": {
+      "funzione": "partita col mazzo Doom Reigns (Dottor Destino): calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "doom_aria",
+          "livello": 0,
+          "linea": "doom",
+          "mono": false,
+          "file": {
+            "A": "doom-doom_aria-A"
+          }
+        },
+        {
+          "id": "doom_polso",
+          "livello": 1,
+          "linea": "doom",
+          "mono": true,
+          "file": {
+            "A": "doom-doom_polso-A"
+          }
+        },
+        {
+          "id": "doom_basso",
+          "livello": 1,
+          "linea": "doom",
+          "mono": true,
+          "file": {
+            "A": "doom-doom_basso-A"
+          }
+        },
+        {
+          "id": "doom_lotta",
+          "livello": 2,
+          "linea": "doom",
+          "mono": false,
+          "file": {
+            "A": "doom-doom_lotta-A"
+          }
+        },
+        {
+          "id": "doom_pericolo",
+          "livello": 3,
+          "linea": "doom",
+          "mono": true,
+          "file": {
+            "A": "doom-doom_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -11.82,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -1.93,
+            "riduzione_max_db": -0.8,
+            "G_db": -11.82
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "hulk": {
+      "funzione": "partita col mazzo Gamma Rage (Hulk): calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "hulk_aria",
+          "livello": 0,
+          "linea": "hulk",
+          "mono": false,
+          "file": {
+            "A": "hulk-hulk_aria-A"
+          }
+        },
+        {
+          "id": "hulk_polso",
+          "livello": 1,
+          "linea": "hulk",
+          "mono": true,
+          "file": {
+            "A": "hulk-hulk_polso-A"
+          }
+        },
+        {
+          "id": "hulk_basso",
+          "livello": 1,
+          "linea": "hulk",
+          "mono": true,
+          "file": {
+            "A": "hulk-hulk_basso-A"
+          }
+        },
+        {
+          "id": "hulk_lotta",
+          "livello": 2,
+          "linea": "hulk",
+          "mono": false,
+          "file": {
+            "A": "hulk-hulk_lotta-A"
+          }
+        },
+        {
+          "id": "hulk_pericolo",
+          "livello": 3,
+          "linea": "hulk",
+          "mono": true,
+          "file": {
+            "A": "hulk-hulk_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -13.11,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -3.38,
+            "riduzione_max_db": 0,
+            "G_db": -13.11
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "thor": {
+      "funzione": "partita col mazzo Thor (Asgard): calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "thor_aria",
+          "livello": 0,
+          "linea": "thor",
+          "mono": false,
+          "file": {
+            "A": "thor-thor_aria-A"
+          }
+        },
+        {
+          "id": "thor_polso",
+          "livello": 1,
+          "linea": "thor",
+          "mono": true,
+          "file": {
+            "A": "thor-thor_polso-A"
+          }
+        },
+        {
+          "id": "thor_basso",
+          "livello": 1,
+          "linea": "thor",
+          "mono": true,
+          "file": {
+            "A": "thor-thor_basso-A"
+          }
+        },
+        {
+          "id": "thor_lotta",
+          "livello": 2,
+          "linea": "thor",
+          "mono": false,
+          "file": {
+            "A": "thor-thor_lotta-A"
+          }
+        },
+        {
+          "id": "thor_pericolo",
+          "livello": 3,
+          "linea": "thor",
+          "mono": true,
+          "file": {
+            "A": "thor-thor_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -12.84,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -3.92,
+            "riduzione_max_db": 0,
+            "G_db": -12.84
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "hydra": {
+      "funzione": "partita col mazzo HYDRA: calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "hydra_aria",
+          "livello": 0,
+          "linea": "hydra",
+          "mono": false,
+          "file": {
+            "A": "hydra-hydra_aria-A"
+          }
+        },
+        {
+          "id": "hydra_polso",
+          "livello": 1,
+          "linea": "hydra",
+          "mono": true,
+          "file": {
+            "A": "hydra-hydra_polso-A"
+          }
+        },
+        {
+          "id": "hydra_basso",
+          "livello": 1,
+          "linea": "hydra",
+          "mono": true,
+          "file": {
+            "A": "hydra-hydra_basso-A"
+          }
+        },
+        {
+          "id": "hydra_lotta",
+          "livello": 2,
+          "linea": "hydra",
+          "mono": false,
+          "file": {
+            "A": "hydra-hydra_lotta-A"
+          }
+        },
+        {
+          "id": "hydra_pericolo",
+          "livello": 3,
+          "linea": "hydra",
+          "mono": true,
+          "file": {
+            "A": "hydra-hydra_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -5.85,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -1.85,
+            "riduzione_max_db": -0.5,
+            "G_db": -5.85
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "shield": {
+      "funzione": "partita col mazzo S.H.I.E.L.D.: calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "shield_aria",
+          "livello": 0,
+          "linea": "shield",
+          "mono": false,
+          "file": {
+            "A": "shield-shield_aria-A"
+          }
+        },
+        {
+          "id": "shield_polso",
+          "livello": 1,
+          "linea": "shield",
+          "mono": true,
+          "file": {
+            "A": "shield-shield_polso-A"
+          }
+        },
+        {
+          "id": "shield_basso",
+          "livello": 1,
+          "linea": "shield",
+          "mono": true,
+          "file": {
+            "A": "shield-shield_basso-A"
+          }
+        },
+        {
+          "id": "shield_lotta",
+          "livello": 2,
+          "linea": "shield",
+          "mono": false,
+          "file": {
+            "A": "shield-shield_lotta-A"
+          }
+        },
+        {
+          "id": "shield_pericolo",
+          "livello": 3,
+          "linea": "shield",
+          "mono": true,
+          "file": {
+            "A": "shield-shield_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -8.55,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -1.95,
+            "riduzione_max_db": 0,
+            "G_db": -8.55
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "thanos": {
+      "funzione": "partita col mazzo Mad Titan (Thanos): calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "thanos_aria",
+          "livello": 0,
+          "linea": "thanos",
+          "mono": false,
+          "file": {
+            "A": "thanos-thanos_aria-A"
+          }
+        },
+        {
+          "id": "thanos_polso",
+          "livello": 1,
+          "linea": "thanos",
+          "mono": true,
+          "file": {
+            "A": "thanos-thanos_polso-A"
+          }
+        },
+        {
+          "id": "thanos_basso",
+          "livello": 1,
+          "linea": "thanos",
+          "mono": true,
+          "file": {
+            "A": "thanos-thanos_basso-A"
+          }
+        },
+        {
+          "id": "thanos_lotta",
+          "livello": 2,
+          "linea": "thanos",
+          "mono": false,
+          "file": {
+            "A": "thanos-thanos_lotta-A"
+          }
+        },
+        {
+          "id": "thanos_pericolo",
+          "livello": 3,
+          "linea": "thanos",
+          "mono": true,
+          "file": {
+            "A": "thanos-thanos_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -11.76,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -2.04,
+            "riduzione_max_db": 0,
+            "G_db": -11.76
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "thunderbolts": {
+      "funzione": "partita col mazzo Thunderbolts: calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "thunderbolts_aria",
+          "livello": 0,
+          "linea": "thunderbolts",
+          "mono": false,
+          "file": {
+            "A": "thunderbolts-thunderbolts_aria-A"
+          }
+        },
+        {
+          "id": "thunderbolts_polso",
+          "livello": 1,
+          "linea": "thunderbolts",
+          "mono": true,
+          "file": {
+            "A": "thunderbolts-thunderbolts_polso-A"
+          }
+        },
+        {
+          "id": "thunderbolts_basso",
+          "livello": 1,
+          "linea": "thunderbolts",
+          "mono": true,
+          "file": {
+            "A": "thunderbolts-thunderbolts_basso-A"
+          }
+        },
+        {
+          "id": "thunderbolts_lotta",
+          "livello": 2,
+          "linea": "thunderbolts",
+          "mono": false,
+          "file": {
+            "A": "thunderbolts-thunderbolts_lotta-A"
+          }
+        },
+        {
+          "id": "thunderbolts_pericolo",
+          "livello": 3,
+          "linea": "thunderbolts",
+          "mono": true,
+          "file": {
+            "A": "thunderbolts-thunderbolts_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -11.44,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -1.99,
+            "riduzione_max_db": -0.3,
+            "G_db": -11.44
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "witch": {
+      "funzione": "partita col mazzo Scarlet Witch & Vision: calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "witch_aria",
+          "livello": 0,
+          "linea": "witch",
+          "mono": false,
+          "file": {
+            "A": "witch-witch_aria-A"
+          }
+        },
+        {
+          "id": "witch_polso",
+          "livello": 1,
+          "linea": "witch",
+          "mono": true,
+          "file": {
+            "A": "witch-witch_polso-A"
+          }
+        },
+        {
+          "id": "witch_basso",
+          "livello": 1,
+          "linea": "witch",
+          "mono": true,
+          "file": {
+            "A": "witch-witch_basso-A"
+          }
+        },
+        {
+          "id": "witch_lotta",
+          "livello": 2,
+          "linea": "witch",
+          "mono": false,
+          "file": {
+            "A": "witch-witch_lotta-A"
+          }
+        },
+        {
+          "id": "witch_pericolo",
+          "livello": 3,
+          "linea": "witch",
+          "mono": true,
+          "file": {
+            "A": "witch-witch_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -8.49,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -2.12,
+            "riduzione_max_db": 0,
+            "G_db": -8.49
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "cap": {
+      "funzione": "partita col mazzo Wings & Shield (Captain America): calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "cap_aria",
+          "livello": 0,
+          "linea": "cap",
+          "mono": false,
+          "file": {
+            "A": "cap-cap_aria-A"
+          }
+        },
+        {
+          "id": "cap_polso",
+          "livello": 1,
+          "linea": "cap",
+          "mono": true,
+          "file": {
+            "A": "cap-cap_polso-A"
+          }
+        },
+        {
+          "id": "cap_basso",
+          "livello": 1,
+          "linea": "cap",
+          "mono": true,
+          "file": {
+            "A": "cap-cap_basso-A"
+          }
+        },
+        {
+          "id": "cap_lotta",
+          "livello": 2,
+          "linea": "cap",
+          "mono": false,
+          "file": {
+            "A": "cap-cap_lotta-A"
+          }
+        },
+        {
+          "id": "cap_pericolo",
+          "livello": 3,
+          "linea": "cap",
+          "mono": true,
+          "file": {
+            "A": "cap-cap_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -11.04,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -3.83,
+            "riduzione_max_db": 0,
+            "G_db": -11.04
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "wakanda": {
+      "funzione": "partita col mazzo Wakanda Throne (Black Panther): calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "wakanda_aria",
+          "livello": 0,
+          "linea": "wakanda",
+          "mono": false,
+          "file": {
+            "A": "wakanda-wakanda_aria-A"
+          }
+        },
+        {
+          "id": "wakanda_polso",
+          "livello": 1,
+          "linea": "wakanda",
+          "mono": true,
+          "file": {
+            "A": "wakanda-wakanda_polso-A"
+          }
+        },
+        {
+          "id": "wakanda_basso",
+          "livello": 1,
+          "linea": "wakanda",
+          "mono": true,
+          "file": {
+            "A": "wakanda-wakanda_basso-A"
+          }
+        },
+        {
+          "id": "wakanda_lotta",
+          "livello": 2,
+          "linea": "wakanda",
+          "mono": false,
+          "file": {
+            "A": "wakanda-wakanda_lotta-A"
+          }
+        },
+        {
+          "id": "wakanda_pericolo",
+          "livello": 3,
+          "linea": "wakanda",
+          "mono": true,
+          "file": {
+            "A": "wakanda-wakanda_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -10.01,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -2.87,
+            "riduzione_max_db": 0,
+            "G_db": -10.01
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "quantum": {
+      "funzione": "partita col mazzo Quantum Realm (Ant-Man): calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "quantum_aria",
+          "livello": 0,
+          "linea": "quantum",
+          "mono": false,
+          "file": {
+            "A": "quantum-quantum_aria-A"
+          }
+        },
+        {
+          "id": "quantum_polso",
+          "livello": 1,
+          "linea": "quantum",
+          "mono": true,
+          "file": {
+            "A": "quantum-quantum_polso-A"
+          }
+        },
+        {
+          "id": "quantum_basso",
+          "livello": 1,
+          "linea": "quantum",
+          "mono": true,
+          "file": {
+            "A": "quantum-quantum_basso-A"
+          }
+        },
+        {
+          "id": "quantum_lotta",
+          "livello": 2,
+          "linea": "quantum",
+          "mono": false,
+          "file": {
+            "A": "quantum-quantum_lotta-A"
+          }
+        },
+        {
+          "id": "quantum_pericolo",
+          "livello": 3,
+          "linea": "quantum",
+          "mono": true,
+          "file": {
+            "A": "quantum-quantum_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -6.75,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -3.01,
+            "riduzione_max_db": 0,
+            "G_db": -6.75
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "ultron": {
+      "funzione": "partita col mazzo Ultron Unbound: calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "ultron_aria",
+          "livello": 0,
+          "linea": "ultron",
+          "mono": false,
+          "file": {
+            "A": "ultron-ultron_aria-A"
+          }
+        },
+        {
+          "id": "ultron_polso",
+          "livello": 1,
+          "linea": "ultron",
+          "mono": true,
+          "file": {
+            "A": "ultron-ultron_polso-A"
+          }
+        },
+        {
+          "id": "ultron_basso",
+          "livello": 1,
+          "linea": "ultron",
+          "mono": true,
+          "file": {
+            "A": "ultron-ultron_basso-A"
+          }
+        },
+        {
+          "id": "ultron_lotta",
+          "livello": 2,
+          "linea": "ultron",
+          "mono": false,
+          "file": {
+            "A": "ultron-ultron_lotta-A"
+          }
+        },
+        {
+          "id": "ultron_pericolo",
+          "livello": 3,
+          "linea": "ultron",
+          "mono": true,
+          "file": {
+            "A": "ultron-ultron_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -10.71,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -2.73,
+            "riduzione_max_db": 0,
+            "G_db": -10.71
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    },
+    "kitchen": {
+      "funzione": "partita col mazzo Street Justice (Hell's Kitchen): calma = livelli 0–1 (aria, polso, basso); combattimento = 2 (lotta: batteria piena e motivo); pericolo = strato 3 da solo sopra il livello corrente (vita ≤ 5).",
+      "battute": 8,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 16,
+      "campioni_ciclo": 768000,
+      "campioni_ciclo_per_sr": {
+        "44100": 705600,
+        "48000": 768000
+      },
+      "strati": [
+        {
+          "id": "kitchen_aria",
+          "livello": 0,
+          "linea": "kitchen",
+          "mono": false,
+          "file": {
+            "A": "kitchen-kitchen_aria-A"
+          }
+        },
+        {
+          "id": "kitchen_polso",
+          "livello": 1,
+          "linea": "kitchen",
+          "mono": true,
+          "file": {
+            "A": "kitchen-kitchen_polso-A"
+          }
+        },
+        {
+          "id": "kitchen_basso",
+          "livello": 1,
+          "linea": "kitchen",
+          "mono": true,
+          "file": {
+            "A": "kitchen-kitchen_basso-A"
+          }
+        },
+        {
+          "id": "kitchen_lotta",
+          "livello": 2,
+          "linea": "kitchen",
+          "mono": false,
+          "file": {
+            "A": "kitchen-kitchen_lotta-A"
+          }
+        },
+        {
+          "id": "kitchen_pericolo",
+          "livello": 3,
+          "linea": "kitchen",
+          "mono": true,
+          "file": {
+            "A": "kitchen-kitchen_pericolo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": []
+      },
+      "livelli_max": 3,
+      "lufs": -16,
+      "misure": {
+        "G_db": -10.62,
+        "sezioni": {
+          "A": {
+            "lufs": -16,
+            "picco_vero_db": -2.11,
+            "riduzione_max_db": 0,
+            "G_db": -10.62
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    }
+  },
+  "regia": [
+    {
+      "stato": [
+        "menu",
+        "scelta_mazzo"
+      ],
+      "scena": "menu",
+      "livello": "0 al primo gesto, 2 dopo un ciclo (16 s)"
+    },
+    {
+      "stato": [
+        "partita"
+      ],
+      "scena": "<mazzo del giocatore>",
+      "livello": "calma 1 · combattimento 2 (dichiarati attaccanti, fino a 2 battute dopo i danni) · pericolo: strato <id>_pericolo acceso se la tua vita ≤ 5 (si somma al livello corrente)"
+    },
+    {
+      "stato": [
+        "vittoria"
+      ],
+      "stinger": "vittoria",
+      "poi": "scena del mazzo a livello 0, −6 dB"
+    },
+    {
+      "stato": [
+        "sconfitta"
+      ],
+      "stinger": "sconfitta",
+      "poi": "scena del mazzo a livello 0, −9 dB"
+    }
+  ],
+  "passaggi": {
+    "quantizzazione": "cambi di livello sulla battuta (2 s); cambio di scena con dissolvenza incrociata di 1,2 s, la nuova scena parte dalla sua battuta 1",
+    "ponti": []
+  },
+  "stinger": [
+    {
+      "id": "vittoria",
+      "file": "stinger-vittoria",
+      "tipo": "stinger",
+      "anticipo_battute": 0,
+      "punto_s": 0,
+      "linea": "esiti"
+    },
+    {
+      "id": "sconfitta",
+      "file": "stinger-sconfitta",
+      "tipo": "stinger",
+      "anticipo_battute": 0,
+      "punto_s": 0,
+      "linea": "esiti"
+    }
+  ],
+  "note": [],
+  "budget": {
+    "per_scena_kb_ogg": 450,
+    "totale_mb_ogg": 7,
+    "iniziale_kb": "menu ~350 kB dopo il primo gesto; niente prima",
+    "bitrate": "Opus 64 kbps stereo / 32 mono; AAC 72 / 40. Stereo solo aria e lotta; polso, basso e pericolo mono.",
+    "memoria_mb": "una scena decodificata ~ 25 MB (16 s × 5 strati), due durante la dissolvenza"
+  },
+  "peso_byte": {
+    "ogg": 6739473,
+    "m4a": 8449389
+  },
+  "verifica_lunghezze": {
+    "menu-menu_aria-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "menu-menu_polso-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "menu-menu_basso-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "menu-menu_gancio-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "stark-stark_aria-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "stark-stark_polso-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "stark-stark_basso-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "stark-stark_lotta-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "stark-stark_pericolo-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "hulk-hulk_aria-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "hulk-hulk_polso-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "hulk-hulk_basso-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "hulk-hulk_lotta-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "hulk-hulk_pericolo-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "thor-thor_aria-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "thor-thor_polso-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "thor-thor_basso-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "thor-thor_lotta-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "thor-thor_pericolo-A": {
+      "atteso": 768000,
+      "ogg": 768000,
+      "m4a": 768000
+    },
+    "stinger-vittoria": {
+      "atteso": 312160,
+      "ogg": 312160,
+      "m4a": 312160
+    },
+    "stinger-sconfitta": {
+      "atteso": 312160,
+      "ogg": 312160,
+      "m4a": 312160
+    }
+  }
+}

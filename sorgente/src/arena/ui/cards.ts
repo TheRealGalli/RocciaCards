@@ -47,3 +47,6 @@ export const PHASES: { k: string; label: string; steps: Step[] }[] = [
 
 const COUNTER_IT: Record<string, string> = { '+1/+1': '+1/+1', shield: 'Scudo', stun: 'Stordim.', finality: 'Finalità', lore: 'Sapere', plan: 'Piano', 'double strike': 'Doppio attacco', '-1/-1': '-1/-1' }
 export const counterLabel = (k: string) => COUNTER_IT[k] ?? k
+
+/* il turno contato come a Magic, in coppia: il tuo e quello dell'avversario fanno lo stesso turno */
+export const round = (turnNo: number) => Math.max(1, Math.ceil(turnNo / 2))

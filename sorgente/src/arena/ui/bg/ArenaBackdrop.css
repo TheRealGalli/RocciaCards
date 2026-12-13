@@ -1,0 +1,46 @@
+/* Arena · sfondo a tema del mazzo (ArenaBackdrop.tsx). Sta sotto a tutto, non riceve il puntatore. */
+.abg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--bg);contain:strict}
+.abg-zone{position:absolute;left:0;right:0;overflow:hidden}
+.abg-zone--full{inset:0}
+.abg-zone--top{top:0;height:50%}
+.abg-zone--bottom{bottom:0;height:50%}
+.abg-th{position:absolute;inset:0;background:var(--bg)}
+.abg-th.is-in{animation:abgIn .9s cubic-bezier(.4,0,.2,1) both}
+@keyframes abgIn{from{opacity:0}}
+/* gli stessi livelli dell'hero (.hero-bg, .hero-bg-arc, .hero-bg-grid) */
+.abg-glow{position:absolute;inset:0;background:
+  radial-gradient(55% 55% at 72% 40%,color-mix(in srgb,var(--red) 24%,transparent),transparent 70%),
+  radial-gradient(36% 42% at 30% 58%,color-mix(in srgb,var(--arc) 12%,transparent),transparent 72%),
+  radial-gradient(80% 60% at 10% 110%,color-mix(in srgb,var(--red-deep) 26%,transparent),transparent 70%),
+  radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 70%)}
+.abg-grid{position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb,var(--arc) 14%,transparent) 1px,transparent 1.2px);background-size:28px 28px;
+  -webkit-mask-image:radial-gradient(60% 60% at 50% 50%,#000 0%,transparent 80%);mask-image:radial-gradient(60% 60% at 50% 50%,#000 0%,transparent 80%);opacity:.6}
+.abg-veil{position:absolute!important;inset:0;opacity:.7}
+.abg-ascii{position:absolute;left:0;top:0;opacity:.8;
+  -webkit-mask-image:radial-gradient(75% 70% at 50% 50%,#000 30%,rgba(0,0,0,.45) 75%,transparent 100%);mask-image:radial-gradient(75% 70% at 50% 50%,#000 30%,rgba(0,0,0,.45) 75%,transparent 100%)}
+/* velo di leggibilità: bordi in ombra, alto e basso verso il fondo */
+.abg-fade{position:absolute;inset:0;background:
+  linear-gradient(180deg,color-mix(in srgb,var(--bg) 70%,transparent) 0%,transparent 22%,transparent 78%,color-mix(in srgb,var(--bg) 80%,transparent) 100%),
+  radial-gradient(120% 90% at 50% 50%,transparent 55%,color-mix(in srgb,var(--bg) 65%,transparent) 100%)}
+
+/* partita: due metà, l'avversario sopra e tu sotto; più tenue, le carte restano leggibili */
+.abg--split .abg-ascii{opacity:.6;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.5) 0,#000 14%,rgba(0,0,0,.55) 47%,rgba(0,0,0,.55) 53%,#000 86%,rgba(0,0,0,.5) 100%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.5) 0,#000 14%,rgba(0,0,0,.55) 47%,rgba(0,0,0,.55) 53%,#000 86%,rgba(0,0,0,.5) 100%)}
+.abg--split .abg-zone--top .abg-glow{background:
+  radial-gradient(60% 70% at 50% 30%,color-mix(in srgb,var(--red) 18%,transparent),transparent 70%),
+  radial-gradient(40% 50% at 85% 10%,color-mix(in srgb,var(--arc) 10%,transparent),transparent 72%),
+  linear-gradient(180deg,var(--bg2),var(--bg))}
+.abg--split .abg-zone--bottom .abg-glow{background:
+  radial-gradient(60% 70% at 50% 70%,color-mix(in srgb,var(--red) 18%,transparent),transparent 70%),
+  radial-gradient(40% 50% at 15% 90%,color-mix(in srgb,var(--arc) 10%,transparent),transparent 72%),
+  linear-gradient(0deg,var(--bg2),var(--bg))}
+.abg--split .abg-fade{background:
+  linear-gradient(180deg,transparent 40%,color-mix(in srgb,#000 35%,transparent) 50%,transparent 60%),
+  radial-gradient(130% 100% at 50% 50%,transparent 60%,color-mix(in srgb,#000 45%,transparent) 100%)}
+
+@media(prefers-reduced-motion:reduce){.abg-th.is-in{animation:none}}
+
+/* montaggio nella partita: sotto a tutto il tavolo (GameScreen) */
+.ar-game{isolation:isolate}
+.ar-game>.abg{z-index:-1}
+.ar-game>.abg~.ar-table .ar-felt{opacity:.7}

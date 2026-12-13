@@ -1,9 +1,9 @@
 /* Arena bot · attack and block planning. */
 import type { Game } from '../engine/game'
 import type { Obj, PlayerId } from '../engine/types'
-import { canBlockQ, couldBlock, creatureValue, damageThrough, dmgPerHit, flagsQ, hasK, simFight, touQ, type ValueCtx } from './eval'
+import { BOT_FEAT, canBlockQ, couldBlock, creatureValue, damageThrough, dmgPerHit, flagsQ, hasK, simFight, touQ, type ValueCtx } from './eval'
 
-export type AttackStyle = { aggression: number; stance: 'race' | 'control' | 'midrange'; oppOpenMana: number; oppHand: number }
+export type AttackStyle = { aggression: number; stance: 'race' | 'control' | 'midrange'; oppOpenMana: number; oppHand: number; reach?: number }
 
 const hasAttackTrigger = (g: Game, o: Obj) => /Whenever [^.]*attacks|Whenever you attack/.test(g.def(o).text)
 
@@ -17,14 +17,23 @@ export function planAttack(g: Game, me: PlayerId, options: number[], must: numbe
   // 1. lethal alpha strike
   const through = damageThrough(g, atk, oppBlockers, (b, a) => canBlockQ(g, b, a))
   if (through >= oppLife) return atk.map(a => a.id)
+  // lethal with the burn we can still cast this turn after combat
+  if (BOT_FEAT.reach && st.reach && through > 0 && through + st.reach >= oppLife) return atk.filter(a => dmgPerHit(g, a) > 0 || must.includes(a.id)).map(a => a.id)
 
   // 2. attacker by attacker
   const chosen = new Set<number>(must)
   const aggr = st.aggression + (st.stance === 'race' ? 0.2 : st.stance === 'control' ? -0.15 : 0)
   // racing: when we are clearly ahead on the clock, be more willing to trade
-  const myPower = atk.reduce((s, a) => s + dmgPerHit(g, a), 0)
-  const oppPower = g.creatures(opp).filter(c => !hasK(g, c, 'defender')).reduce((s, c) => s + dmgPerHit(g, c), 0)
-  const racing = myPower > 0 && Math.ceil(oppLife / myPower) < Math.ceil(myLife / Math.max(1, oppPower))
+  // race lookahead: turns each side needs to kill the other through the blockers it will face (we hit first on equal clocks)
+  let racing: boolean
+  if (BOT_FEAT.raceClock) {
+    const clk = race(g, me)
+    racing = clk.mine < clk.theirs || (clk.mine === clk.theirs && clk.mine <= 3)
+  } else {
+    const myPower = atk.reduce((s, a) => s + dmgPerHit(g, a), 0)
+    const oppPower = g.creatures(opp).filter(c => !hasK(g, c, 'defender')).reduce((s, c) => s + dmgPerHit(g, c), 0)
+    racing = myPower > 0 && Math.ceil(oppLife / myPower) < Math.ceil(myLife / Math.max(1, oppPower))
+  }
   const eaters = new Map<number, number>()  // blocker id → how many attackers it would eat
   const risky: { a: Obj; by: Obj[] }[] = []
   for (const a of atk) {
@@ -70,12 +79,12 @@ export function planAttack(g: Game, me: PlayerId, options: number[], must: numbe
     const blockers = g.creatures(me).filter(c => !c.tapped && (!set.has(c.id) || hasK(g, c, 'vigilance')))
     return damageThrough(g, oppAttackers, blockers, (b, a) => couldBlock(g, b, a))
   }
-  const margin = (aggr >= 0.7 ? 0 : aggr >= 0.45 ? 1 : 3) + (racing ? 0 : 2)
+  const margin = (aggr >= 0.7 ? 0 : aggr >= 0.45 ? 1 : 3) + (racing ? 0 : 2) + (st.oppOpenMana >= 2 && st.oppHand >= 2 ? 1 : 0)
   // our own damage this turn may put them in range: compare clocks
   const removable = () => [...chosen].map(id => g.get(id)!).filter(c => !must.includes(c.id) && !hasK(g, c, 'vigilance'))
   for (let guard = 0; guard < 10; guard++) {
     const inc = incomingWith(chosen)
-    if (inc < myLife - margin) break
+    if (inc <= 0 || inc < myLife - margin) break
     const rest = removable()
     if (!rest.length) break
     // keep home the best blocker (highest toughness, then lowest attack value)
@@ -83,6 +92,16 @@ export function planAttack(g: Game, me: PlayerId, options: number[], must: numbe
     chosen.delete(rest[0].id)
   }
   return [...chosen]
+}
+
+/* turns to lethal for each side: damage per turn through the other side's creatures (all untapped), lifelink ignored */
+export function race(g: Game, me: PlayerId): { mine: number; theirs: number; myDmg: number; theirDmg: number } {
+  const opp = g.opp(me)
+  const attackers = (p: PlayerId) => g.creatures(p).filter(c => !hasK(g, c, 'defender') && !flagsQ(g, c).cantAttack && dmgPerHit(g, c) > 0)
+  const myDmg = damageThrough(g, attackers(me), g.creatures(opp), (b, a) => couldBlock(g, b, a))
+  const theirDmg = damageThrough(g, attackers(opp), g.creatures(me), (b, a) => couldBlock(g, b, a))
+  const turns = (life: number, d: number) => d <= 0 ? 99 : Math.ceil(life / d)
+  return { mine: turns(g.players[opp].life, myDmg), theirs: turns(g.players[me].life, theirDmg), myDmg, theirDmg }
 }
 
 function pairs(xs: Obj[]): Obj[][] {
@@ -145,6 +164,53 @@ export function planBlocks(g: Game, me: PlayerId, attackerIds: number[], options
       if (hasK(g, a, 'trample')) n += simFight(g, a, bl.map(id => g.get(id)!)).toPlayer
     }
     return n
+  }
+  // 3a. next turn: if what gets through now leaves us dead to their next attack and our crack-back does not win first,
+  //     trade more willingly and chump the big hitters with our cheapest creatures
+  const deadAfter = () => {
+    const dying = new Set<number>()
+    for (const [aId, bl] of assigned) { const a = g.get(aId)!; for (const b of simFight(g, a, bl.map(id => g.get(id)!)).deadBlockers) dying.add(b.id) }
+    const mine = g.creatures(me).filter(c => !dying.has(c.id))
+    const oppId = g.opp(me)
+    const theirs = g.creatures(oppId).filter(c => !hasK(g, c, 'defender') && !flagsQ(g, c).cantAttack)
+    const deadAtk = new Set<number>()
+    for (const [aId, bl] of assigned) if (simFight(g, g.get(aId)!, bl.map(id => g.get(id)!)).attackerDies) deadAtk.add(aId)
+    const nextThem = damageThrough(g, theirs.filter(c => !deadAtk.has(c.id)), mine, (b, a) => couldBlock(g, b, a))
+    const untappedTheirs = g.creatures(oppId).filter(c => !deadAtk.has(c.id) && (!attackerIds.includes(c.id) || hasK(g, c, 'vigilance')))
+    const myBack = damageThrough(g, mine.filter(c => !hasK(g, c, 'defender') && dmgPerHit(g, c) > 0), untappedTheirs, (b, a) => couldBlock(g, b, a))
+    return { after: life - incoming(), nextThem, winFirst: myBack >= g.players[oppId].life }
+  }
+  {
+    let st = deadAfter()
+    if (BOT_FEAT.blockAhead && st.after > 0 && st.after <= st.nextThem && !st.winFirst) {
+      // trades first
+      for (const a of order) {
+        if (assigned.has(a.id) || hasK(g, a, 'menace')) continue
+        const cands = [...free].filter(b => can(b, a.id)).map(id => g.get(id)!)
+        let best: Obj | undefined, bs = -Infinity
+        for (const b of cands) {
+          const r = simFight(g, a, [b])
+          if (!r.attackerDies) continue
+          const s = val(a) - val(b) * 0.6
+          if (s > bs) { bs = s; best = b }
+        }
+        if (best && bs > -1) assign(a, [best])
+      }
+      // then chumps on the biggest hitters, while it keeps improving the next-turn margin
+      for (let guard = 0; guard < 6; guard++) {
+        st = deadAfter()
+        if (st.after > st.nextThem || st.winFirst) break
+        const un = attackers.filter(a => !assigned.has(a.id) && !hasK(g, a, 'menace') && dmgPerHit(g, a) >= 3).sort((x, y) => dmgPerHit(g, y) - dmgPerHit(g, x))
+        const a = un[0]
+        if (!a) break
+        const ch = [...free].filter(b => can(b, a.id)).map(id => g.get(id)!).sort((x, y) => val(x) - val(y))[0]
+        if (!ch || val(ch) > val(a) * 0.8) break
+        const before = st.after - st.nextThem
+        assign(a, [ch])
+        const now = deadAfter()
+        if (now.after - now.nextThem <= before) { assigned.delete(a.id); free.add(ch.id); break }
+      }
+    }
   }
   const lowLife = (n: number) => n >= life
   for (let guard = 0; guard < 12 && lowLife(incoming()); guard++) {

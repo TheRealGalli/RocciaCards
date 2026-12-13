@@ -1,0 +1,14 @@
+/* Arena · pulsante audio e pannellino Musica / Effetti */
+.ar-snd{position:relative;display:inline-flex;flex:none}
+.ar-sel-top>.ar-snd{position:absolute;top:66px;left:clamp(14px,3vw,40px)}
+.ar-sel-top>.ar-snd .ar-snd-pop{right:auto;left:0}
+@media(max-width:900px){.ar-sel-top>.ar-snd{top:10px;left:auto;right:14px}.ar-sel-top>.ar-snd .ar-snd-pop{left:auto;right:0}}
+.ar-snd-b svg{display:block}
+.ar-snd-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:40;display:grid;gap:10px;min-width:220px;padding:12px 14px;border-radius:14px;
+  background:color-mix(in srgb,var(--bg,#0b0d12) 92%,transparent);border:1px solid var(--line2,#ffffff2a);box-shadow:0 14px 40px #000a;backdrop-filter:blur(8px)}
+.ar-snd-row{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:10px}
+.ar-snd-tg{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line2,#ffffff2a);background:transparent;color:var(--mute,#8a8f9c);cursor:pointer;
+  font:500 11px/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;text-decoration:line-through}
+.ar-snd-tg.is-on{color:var(--arc,#6cf);border-color:color-mix(in srgb,var(--arc,#6cf) 45%,transparent);text-decoration:none}
+.ar-snd-row input[type=range]{width:100%;accent-color:var(--arc,#6cf)}
+.ar-snd-row input[type=range]:disabled{opacity:.35}

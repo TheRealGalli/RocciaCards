@@ -55,7 +55,9 @@ function pace(fx: FxEntry[], bot: boolean): number {
       case 'reveal': ms = Math.max(ms, 1500); break
     }
   }
-  return Math.min(1700, ms)
+  // l'avversario: ogni sua mossa vera resta in scena abbastanza da leggerla (nuvoletta) e da sentire il colpo
+  if (bot && fx.some(f => f.t === 'cast' || f.t === 'ability' || f.t === 'attack' || (f.t === 'zone' && f.to === 'battlefield'))) ms = Math.max(ms, 1600)
+  return Math.min(bot ? 2600 : 1700, ms)
 }
 
 export class ArenaController {
@@ -117,15 +119,18 @@ export class ArenaController {
     if (this.stopMode === 'all') return true
     const top = g.stack[g.stack.length - 1]
     const oppTop = !!top && top.controller !== me
-    if (oppTop) return true                                          // l'avversario ha lanciato o attivato qualcosa
+    // si può rispondere davvero? un istantaneo, una carta con lampo o un'abilità che non sia di mana
+    const canRespond = d.actions.some(a => a.a === 'cast' || (a.a === 'activate' && (() => { const o = g.objs.get(a.obj); return !!o && !g.abilitiesOf(o)[a.ability]?.mana })()))
+    if (oppTop) return canRespond                                    // l'avversario ha lanciato o attivato qualcosa: ci fermiamo se possiamo rispondere
     if (this.passUntilTurn >= 0) { if (g.turnNo <= this.passUntilTurn) return false; this.passUntilTurn = -1 }
     if (top) return false                                            // in pila c'è roba nostra: la lasciamo risolvere
     const mine = g.active === me
     if (mine) return g.step === 'main1' || g.step === 'main2'
     // turno avversario: dopo che ha attaccato, dopo i blocchi, e alla sua sottofase finale se abbiamo un istantaneo
     const key = `${g.turnNo}:${g.step}`
-    if ((g.step === 'attackers' || g.step === 'blockers') && g.combat?.attackers.length) { if (this.lastAuto === key) return false; this.lastAuto = key; return true }
-    if (g.step === 'end' && d.actions.some(a => a.a === 'cast')) { if (this.lastAuto === key) return false; this.lastAuto = key; return true }
+    if (!canRespond) return false
+    // con qualcosa da giocare a velocità istantanea: all'inizio del suo combattimento, dopo gli attacchi, dopo i blocchi e alla sua sottofase finale
+    if (g.step === 'begincombat' || g.step === 'end' || ((g.step === 'attackers' || g.step === 'blockers') && g.combat?.attackers.length)) { if (this.lastAuto === key) return false; this.lastAuto = key; return true }
     return false
   }
 

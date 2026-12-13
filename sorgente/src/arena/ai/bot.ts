@@ -8,7 +8,8 @@ import type { Game } from '../engine/game'
 import type { Decider } from '../tools/driver'
 import type { DeckProfile } from './profiles'
 import { abilityRoles, guessDeck, know, parseText, pkey, profile, promptPolarity, rolesPolarity, type CardKnow, type Polarity, type Role } from './knowledge'
-import { creatureValue, dmgPerHit, permValue, resetCache, simFight, type Mods, type ValueCtx } from './eval'
+import { BOT_FEAT, couldBlock, creatureValue, damageThrough, dmgPerHit, flagsQ, hasK, permValue, resetCache, simFight, type Mods, type ValueCtx } from './eval'
+import type { ParsedCost } from '../engine/mana'
 import { planAttack, planBlocks } from './combat'
 
 export type BotOptions = { deckId?: string; oppDeckId?: string; seed?: number }
@@ -237,7 +238,15 @@ class Brain {
     }
     if (!ok.length) return { a: 'pass' }
     ok.sort((x, y) => y.score - x.score)
-    const best = ok[0]
+    let best = ok[0]
+    if (BOT_FEAT.plan && myMain && best.a.a === 'cast') {
+      const planned = this.planMain(g, ok)
+      if (planned === 'pass') {
+        const other = ok.find(c => c.a.a !== 'cast')
+        if (!other) return { a: 'pass' }
+        best = other
+      } else if (planned) best = planned
+    }
     this.intent = best.intent
     this.lastKey = best.key
     this.lastSig = sig
@@ -307,7 +316,10 @@ class Brain {
       if (top.controller === me) return undefined
       if (k.counter && top.kind === 'spell') {
         const v = this.itemThreat(g, top)
-        const bar = this.prof?.archetype === 'control' ? 3 : 4
+        let bar = this.prof?.archetype === 'control' ? 3 : 4
+        // our last counter: keep it for a real threat while the opponent still has unseen big threats and we are not under pressure
+        const counters = g.zoneObjs(me, 'hand').filter(h => this.knowOf(g, h).counter).length
+        if (BOT_FEAT.holdAnswers && counters <= 1 && this.unseenThreats(g) > 0 && g.players[me].life > 8 && this.boardPressure(g) < 4) bar += 1.5
         if (v >= bar) return mk(10 + v, { forced: [top.id], pol: 'harm' })
         return undefined
       }
@@ -327,7 +339,8 @@ class Brain {
     if (k.counter && !isPerm) return undefined
 
     const main = g.isMain()
-    const lethalBurn = k.dmg > 0 && k.roles.has('burn') && k.dmg >= g.players[opp].life && specs.some(s => s.players) && !g.playerHexproof(opp)
+    const faceOk = k.dmg > 0 && k.roles.has('burn') && specs.some(s => s.players) && !g.playerHexproof(opp)
+    const lethalBurn = faceOk && (k.dmg >= g.players[opp].life || (BOT_FEAT.reach && this.burnReach(g) >= g.players[opp].life))
     if (lethalBurn) return mk(50, { forced: [], pol: 'harm' })
 
     // ----- combat tricks and combat removal -----
@@ -414,6 +427,108 @@ class Brain {
     const reserve = Math.min(...hk.map(h => g.def(h).cmc))
     return this.avail(g) - g.def(o).cmc < reserve
   }
+  /* ----- turn planning (two turns): which of the spells we would cast now fit together in this turn's mana,
+     what to keep open for the opponent's turn, and what is left for next turn. Returns the spell to cast first. ----- */
+  planMain(g: Game, ok: Cand[]): Cand | 'pass' | undefined {
+    const me = this.me
+    const t0 = performance.now()
+    const size = (c: ParsedCost) => c.generic + c.colored.length + c.hybrid.length
+    type It = { c?: Cand; o: Obj; cost: ParsedCost; n: number; v: number; hold?: boolean }
+    const items: It[] = []
+    for (const c of ok) {
+      if (c.a.a !== 'cast' || c.a.alt || c.score >= 20) continue
+      const o = g.get(c.a.obj)
+      if (!o) continue
+      const cost = g.spellCost(me, o)
+      if (cost.x) continue
+      // a creature cast now attacks and blocks a turn earlier
+      const tempo = g.isCreature(o) || this.knowOf(g, o).creature ? 1.5 : 0
+      items.push({ c, o, cost, n: size(cost), v: c.score + tempo })
+      if (items.length >= 7) break
+    }
+    if (items.length < 2 && !(items.length === 1 && this.prof?.holdUp.length)) return undefined
+    const avail = this.avail(g)
+    if (items.reduce((s, x) => s + x.n, 0) <= avail && !this.prof?.holdUp.length) return undefined   // everything fits: order by score
+    // instants worth keeping mana open for (counters, instant removal, flash threats from the profile)
+    const inItems = new Set(items.map(x => x.o.id))
+    const hand = g.zoneObjs(me, 'hand').filter(h => !g.isType(h, 'Land'))
+    for (const h of hand) {
+      if (inItems.has(h.id) || items.length >= 9) continue
+      const k = this.knowOf(g, h)
+      if (!k.instant) continue
+      const pk = pkey(g.def(h).name)
+      const held = this.prof?.holdUp.includes(pk)
+      const answer = k.counter || (k.harmful && (k.destroy || k.exile || k.dmg >= 3 || k.roles.has('removal')))
+      if (!answer && !(held && k.creature)) continue
+      const cost = g.spellCost(me, h)
+      const prio = this.prof?.priority[pk] ?? 4
+      const control = this.prof?.archetype === 'control' || this.prof?.archetype === 'tempo'
+      const threat = this.boardPressure(g)
+      const oppCreatures = g.creatures(g.opp(me)).length
+      const v = (k.counter ? 2.5 : 1.8) + prio * 0.15 + (control ? 2 : 0) + (held ? 0.5 : 0) + Math.min(2, threat * 0.4) + (k.harmful && !k.counter && oppCreatures ? 0.5 : 0)
+      items.push({ o: h, cost, n: size(cost) + cost.x, v, hold: true })
+    }
+    // next turn: mana we will have, and what is left in hand (non-castable-now cards with a proxy value)
+    const next = this.manaNextTurn(g)
+    const restHand = hand.filter(h => !items.some(x => x.o.id === h.id)).map(h => ({ n: g.def(h).cmc, v: 0.5 * (3 + g.def(h).cmc * 0.8 + (this.prof?.priority[pkey(g.def(h).name)] ?? 4) * 0.3) }))
+    const nextBest = (pool: { n: number; v: number }[]) => {
+      const dp = new Array(next + 1).fill(0)
+      for (const x of pool) { if (x.n > next) continue; for (let m = next; m >= x.n; m--) dp[m] = Math.max(dp[m], dp[m - x.n] + x.v + x.n * 0.3) }
+      return dp[next]
+    }
+    // one answer held per opposing turn (two for control decks)
+    const maxHolds = this.prof?.archetype === 'control' ? 2 : 1
+    const subsets: { mask: number; s: number }[] = []
+    const N = items.length
+    for (let mask = 1; mask < 1 << N; mask++) {
+      let n = 0, v = 0, holds = 0
+      const left: { n: number; v: number }[] = [...restHand]
+      for (let i = 0; i < N; i++) {
+        if (mask & (1 << i)) { n += items[i].n; v += items[i].v; if (items[i].hold) holds++ }
+        else if (!items[i].hold) left.push({ n: items[i].n, v: items[i].v * 0.5 })
+      }
+      if (n > avail || holds > maxHolds) continue
+      subsets.push({ mask, s: v + n * 0.35 + 0.6 * nextBest(left) })
+      if (performance.now() - t0 > 8) break
+    }
+    subsets.sort((a, b) => b.s - a.s)
+    for (const sub of subsets.slice(0, 12)) {
+      const chosen = items.filter((_, i) => sub.mask & (1 << i))
+      const merged: ParsedCost = { generic: 0, colored: [], hybrid: [], x: 0 }
+      for (const x of chosen) { merged.generic += x.cost.generic; merged.colored.push(...x.cost.colored); merged.hybrid.push(...x.cost.hybrid) }
+      if (chosen.length > 1 && !g.canPay(me, merged, 0, ALLCTX, false)) continue
+      const first = chosen.filter(x => !x.hold).sort((a, b) => b.v - a.v)[0]
+      if (BOT_TRACE.on) BOT_TRACE.lines.push(`  [P${me} t${g.turnNo} PLAN mana ${avail}/${next}] ${chosen.map(x => (x.hold ? 'hold ' : '') + g.def(x.o).name).join(' + ')}`)
+      return first?.c ?? 'pass'
+    }
+    return undefined
+  }
+  /* mana we expect to have next turn: mana permanents (no sacrifice) + a land drop if we hold a land */
+  manaNextTurn(g: Game): number {
+    const me = this.me
+    let n = 0
+    for (const o of g.battlefield(me)) {
+      const ab = g.abilitiesOf(o).find(a => a.mana && !a.cost.mana && !a.mana.sacSelf && (!a.zone || a.zone === 'battlefield'))
+      if (ab) n += 1
+    }
+    if (g.zoneObjs(me, 'hand').some(h => g.isType(h, 'Land'))) n += 1
+    return n
+  }
+  /* opposing threats (profile) that we have not seen yet in public zones */
+  unseenThreats(g: Game): number {
+    const names = new Set([...(this.oppProf?.threatsToOpp ?? []), ...this.matchup.holdRemovalFor, ...this.matchup.killFirst])
+    let n = 0
+    for (const x of names) if (!this.seenOpp.has(x)) n++
+    void g
+    return n
+  }
+  /* how much the opponent's board threatens us (damage per turn through our untapped-next-turn blockers / our life, ×10) */
+  boardPressure(g: Game): number {
+    const me = this.me, opp = g.opp(me)
+    const atk = g.creatures(opp).filter(c => !hasK(g, c, 'defender') && !flagsQ(g, c).cantAttack)
+    const dmg = damageThrough(g, atk, g.creatures(me), (b, a) => couldBlock(g, b, a))
+    return (dmg / Math.max(1, g.players[me].life)) * 10
+  }
   curveBonus(g: Game, pk: string): number {
     const turn = this.landsOnBf(g)
     const c = this.prof?.curve.find(x => x.turn === turn)
@@ -423,8 +538,12 @@ class Brain {
   holdingFor(g: Game, k: CardKnow) {
     const m = this.matchup
     return (bestScore: number) => {
-      if (!m.holdRemovalFor.length) return false
       if (!(k.destroy || k.exile)) return false
+      if (!m.holdRemovalFor.length) {
+        // no matchup note: keep the last premium removal off small targets while the opponent still has big threats to show
+        const removalInHand = g.zoneObjs(this.me, 'hand').filter(h => { const kk = this.knowOf(g, h); return kk.harmful && (kk.destroy || kk.exile) }).length
+        return BOT_FEAT.holdAnswers && removalInHand <= 1 && bestScore < 3.5 && this.unseenThreats(g) > 0 && g.players[this.me].life > 10 && this.boardPressure(g) < 3
+      }
       const opp = g.opp(this.me)
       const onBoard = g.battlefield(opp).some(o => m.holdRemovalFor.includes(pkey(g.def(o).name)))
       if (onBoard) return false
@@ -521,7 +640,7 @@ class Brain {
       return oppEnd || (myTurn && step === 'main2' && this.avail(g) >= 3) ? mk(1.8) : undefined
     }
     if (ab.cost.tap && g.isCreature(o)) return oppEnd ? mk(2) : undefined
-    if (ab.cost.removeCounters) return oppEnd || (myTurn && step === 'main2') ? mk(1.5) : undefined
+    if (ab.cost.removeCounters) return (o.counters[ab.cost.removeCounters.kind] ?? 0) > 0 && (oppEnd || (myTurn && step === 'main2')) ? mk(1.5) : undefined
     if (ab.x) return myTurn && step === 'main2' ? mk(2) : undefined
     if (ab.onlyYourTurn || ab.sorcery) return myTurn && g.isMain() ? mk(step === 'main2' ? 2 : 1.5) : undefined
     if (/\+\d+\/\+\d+/.test(label) && !g.combat) return undefined
@@ -594,6 +713,8 @@ class Brain {
         if (!isOpp) return -10
         const dmg = k?.dmg ?? 2
         if (dmg >= g.players[opp].life && k?.dmg) return 100
+        // this burn plus what is left in hand is lethal: all to the face
+        if (BOT_FEAT.reach && k?.dmg && k.roles.has('burn') && dmg + this.burnReach(g, this.intent?.src) >= g.players[opp].life) return 90
         return 0.3 + dmg * (0.25 + this.aggression * 0.5) + (g.players[opp].life <= 8 ? 1.5 : 0) + (this.matchup.stance === 'race' ? 0.8 : 0)
       }
       if (/leviatano|crea/.test(prompt.toLowerCase())) return isOpp ? -5 : 5
@@ -961,7 +1082,7 @@ class Brain {
     const opp = g.opp(this.me)
     const res = planAttack(g, this.me, options, must, {
       aggression: this.aggression, stance: this.matchup.stance,
-      oppOpenMana: this.avail(g, opp), oppHand: g.players[opp].hand.length,
+      oppOpenMana: this.avail(g, opp), oppHand: g.players[opp].hand.length, reach: this.burnReach(g),
     }, this.vc, o => this.cval(g, o))
     if (BOT_TRACE.on) {
       const d = (o: Obj) => `${g.def(o).name.split(',')[0]} ${g.power(o)}/${g.toughness(o)}${o.tapped ? 'T' : ''}`
@@ -970,6 +1091,23 @@ class Brain {
     return res
   }
 
+  /* direct damage to the opponent we can still cast with the mana we have now (burn that can hit players) */
+  burnReach(g: Game, exclude?: number): number {
+    const opp = g.opp(this.me)
+    if (g.playerHexproof(opp)) return 0
+    let mana = this.avail(g), dmg = 0
+    const ex = exclude !== undefined ? g.get(exclude) : undefined
+    if (ex && ex.zone === 'hand') { const c = g.spellCost(this.me, ex); mana -= c.generic + c.colored.length + c.hybrid.length }
+    const burns = g.zoneObjs(this.me, 'hand').filter(h => h.id !== exclude).map(h => ({ h, k: this.knowOf(g, h) }))
+      .filter(x => x.k.dmg > 0 && x.k.roles.has('burn') && /any target|target player|target opponent|each opponent/i.test(g.def(x.h).text))
+      .sort((a, b) => b.k.dmg / Math.max(1, g.def(b.h).cmc) - a.k.dmg / Math.max(1, g.def(a.h).cmc))
+    for (const { h, k } of burns) {
+      const c = g.spellCost(this.me, h)
+      const n = c.generic + c.colored.length + c.hybrid.length
+      if (n <= mana && g.canPay(this.me, c, 0, g.spendCtxSpell(h), g.improviseFor(this.me, h))) { mana -= n; dmg += k.dmg }
+    }
+    return dmg
+  }
   pickModes(g: Game, o: Obj): number[] | undefined {
     const sc = g.script(o)
     const m = sc.spell?.modes

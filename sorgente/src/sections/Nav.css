@@ -50,4 +50,5 @@
     border:1px solid color-mix(in srgb,var(--arc) 40%,transparent);background:color-mix(in srgb,var(--arc) 8%,transparent);
     font:400 15px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;margin-right:4px}
 }
-@media(max-width:380px){.nav-arena--m span{display:none}.nav-arena--m{padding:0 12px}}
+/* sul telefono solo il simbolo, tondo: non ruba spazio al menu */
+@media(max-width:700px){.nav-arena--m span{display:none}.nav-arena--m{width:44px;padding:0;justify-content:center}}

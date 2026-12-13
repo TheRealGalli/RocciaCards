@@ -39,7 +39,9 @@ const scripts: Record<string, CardScript> = {
   },
 
   'Doc Samson, Super Psychiatrist': {
-    modifyCounters: (_g, self, target, _kind, n) => (n > 0 && target.zone === 'battlefield' && target.controller === self.controller ? n + 1 : n),
+    // "If YOU would put one or more counters on a permanent you control": chi mette i segnalini è il controllore della magia/abilità che risolve
+    // (o, fuori dalla risoluzione — costi, segnalini d'ingresso — il controllore del permanente)
+    modifyCounters: (g, self, target, _kind, n) => (n > 0 && target.zone === 'battlefield' && target.controller === self.controller && (g.resolving?.controller ?? target.controller) === self.controller ? n + 1 : n),
     activated: [{ label: '{T}: aggiungi X mana di un colore (X = forza)', cost: { tap: true }, mana: { produce: ['any'], amount: (g, self) => Math.max(0, g.power(self)) }, effect: function* () {} }],
     ai: { value: 5, role: 'ramp', note: 'Ogni volta che metti segnalini su un tuo permanente, uno in più di ciascun tipo' },
   },

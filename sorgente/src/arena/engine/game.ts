@@ -245,7 +245,10 @@ export class Game {
   attachedTo(o: Obj): Obj[] { return this.battlefield().filter(a => a.attachedTo === o.id) }
   isAttacking(o: Obj) { return !!this.combat?.attackers.includes(o.id) }
   isBlocking(o: Obj) { return !!this.combat && [...this.combat.blocks.values()].some(b => b.includes(o.id)) }
-  summoningSick(o: Obj) { return this.isCreature(o) && o.enteredTurn === this.turnNo && !this.has(o, 'haste') }
+  /* 302.6: una creatura può attaccare o usare {T}/{Q} solo se il suo controllore la controlla ininterrottamente dall'inizio del suo turno più recente
+     (non basta "non è entrata in questo turno": una creatura lanciata nel tuo turno è ancora malata durante il turno dell'avversario) */
+  summoningSick(o: Obj) { return this.isCreature(o) && o.enteredTurn >= this.turnStarted[o.controller] && !this.has(o, 'haste') }
+  turnStarted: [number, number] = [0, 0]      // numero del turno in cui è iniziato il turno più recente di ciascun giocatore
   playerHexproof(p: PlayerId): boolean {
     return this.battlefield(p).some(o => { const sc = this.activeScript(o); return !!sc.playerHexproof?.(this, o) })
   }
@@ -1171,59 +1174,89 @@ export class Game {
     return out
   }
   mayPlayOf(p: PlayerId, o: Obj): MayPlay | undefined { return this.mayPlays.find(m => m.player === p && m.obj === o.id) }
-  canCast(p: PlayerId, o: Obj, alt?: string): boolean {
+  canCast(p: PlayerId, o: Obj, alt?: string): boolean { return this.castBlock(p, o, alt) === null }
+  /* perché la carta non si può lanciare ora (null = si può): stesse verifiche di canCast, in italiano per l'interfaccia */
+  castBlock(p: PlayerId, o: Obj, alt?: string): string | null {
     const d = this.def(o)
-    if (d.types.includes('Land')) return false
+    if (d.types.includes('Land')) return 'È una terra'
     const inHand = o.zone === 'hand' && o.owner === p
     const mp = this.mayPlayOf(p, o)
-    if (!inHand && !mp) return false
+    if (!inHand && !mp) return 'Non puoi lanciarla da qui'
     const sc = this.script(o)
     const instant = d.types.includes('Instant') || d.keywords.includes('flash')
     if (alt === 'sneak') {
-      if (!(this.active === p && this.step === 'blockers' && this.combat)) return false
+      if (!(this.active === p && this.step === 'blockers' && this.combat)) return 'Sneak: solo nel tuo passo di dichiarazione dei bloccanti'
       const unblocked = this.combat.attackers.filter(id => !this.combat!.blocked.has(id) && this.get(id)?.controller === p)
-      if (!unblocked.length) return false
-    } else if (!instant && !(this.active === p && this.isMain() && this.stack.length === 0)) return false
+      if (!unblocked.length) return 'Sneak: nessun tuo attaccante non bloccato'
+    } else if (!instant && !(this.active === p && this.isMain() && this.stack.length === 0)) return this.active !== p || !this.isMain() ? 'Solo nella tua fase principale' : 'Solo con la pila vuota'
     // bersagli
     const specs = sc.spell?.targets ?? (sc.aura ? [sc.aura] : [])
     if (sc.spell?.modes) {
       const m = sc.spell.modes
       const ok = m.options.map((_, i) => i).filter(i => this.hasTargetsFor(specs.filter(s => s.mode === i), p, o, [i]))
-      if (ok.length < Math.min(m.min, 1)) return false
-      if (!this.hasTargetsFor(specs.filter(s => s.mode === undefined), p, o, [])) return false
-    } else if (!this.hasTargetsFor(specs, p, o, [])) return false
-    if (mp?.free) return true
+      if (ok.length < Math.min(m.min, 1)) return 'Nessun bersaglio valido ora'
+      if (!this.hasTargetsFor(specs.filter(s => s.mode === undefined), p, o, [])) return 'Nessun bersaglio valido ora'
+    } else if (!this.hasTargetsFor(specs, p, o, [])) return 'Nessun bersaglio valido ora'
+    if (mp?.free) return null
     const cost = this.spellCost(p, o, alt)
     const ctx = this.spendCtxSpell(o)
     if (mp?.anyMana) { ctx.hero = ctx.villain = ctx.artifactSpell = true }
-    return this.canPay(p, cost, 0, ctx, this.improviseFor(p, o))
+    return this.canPay(p, cost, 0, ctx, this.improviseFor(p, o)) ? null : 'Mana insufficiente'
   }
-  canActivate(p: PlayerId, o: Obj, ab: Activated): boolean {
+  canActivate(p: PlayerId, o: Obj, ab: Activated): boolean { return this.activateBlock(p, o, ab) === null }
+  /* perché l'abilità non si può attivare ora (null = si può): stesse verifiche di canActivate */
+  activateBlock(p: PlayerId, o: Obj, ab: Activated): string | null {
     const zone = ab.zone ?? 'battlefield'
-    if (o.zone !== zone) return false
-    if (zone === 'battlefield' ? o.controller !== p : o.owner !== p) return false
-    if (ab.sorcery && !(this.active === p && this.isMain() && this.stack.length === 0)) return false
-    if (ab.onlyYourTurn && this.active !== p) return false
-    if (ab.powerUp && o.usedPowerUp) return false
-    if (ab.powerUp && this.turnFlags[`noPowerUp:${p}`]) return false
-    if (ab.oncePerTurn && (o.activatedThisTurn[ab.label] ?? 0) > 0) return false
-    if (ab.can && !ab.can(this, o)) return false
+    if (o.zone !== zone) return zone === 'hand' ? 'Si attiva solo dalla mano' : zone === 'graveyard' ? 'Si attiva solo dal cimitero' : 'Si attiva solo in campo'
+    if (zone === 'battlefield' ? o.controller !== p : o.owner !== p) return 'Non è tua'
+    if (ab.sorcery && !(this.active === p && this.isMain() && this.stack.length === 0)) return this.active !== p || !this.isMain() ? 'Solo nella tua fase principale (come una stregoneria)' : 'Solo con la pila vuota (come una stregoneria)'
+    if (ab.onlyYourTurn && this.active !== p) return 'Solo durante il tuo turno'
+    if (ab.powerUp && o.usedPowerUp) return 'Power-up già usato'
+    if (ab.powerUp && this.turnFlags.noPowerUp) return 'In questo turno non si possono attivare power-up'
+    if (ab.oncePerTurn && (o.activatedThisTurn[ab.label] ?? 0) > 0) return 'Già attivata in questo turno'
+    if (ab.can && !ab.can(this, o)) return 'Condizione non soddisfatta'
     const c = ab.cost
-    if (c.tap && (o.tapped || this.summoningSick(o))) return false
-    if (c.life && this.players[p].life < c.life) return false
-    if (c.removeCounters && !(o.counters[c.removeCounters.kind] ?? 0)) return false
-    if (c.custom && !c.custom.can(this, o)) return false
+    if (c.tap && o.tapped) return 'È già tappata'
+    if (c.tap && this.summoningSick(o)) return 'Appena arrivata: non può usare {T}'
+    if (c.life && this.players[p].life < c.life) return 'Punti vita insufficienti'
+    // "remove any number of counters": zero è un numero valido (107.1c), quindi non serve averne
+    if (c.custom && !c.custom.can(this, o)) return `Costo non pagabile: ${c.custom.label}`
     const specs = typeof ab.targets === 'function' ? ab.targets(this, o) : ab.targets ?? []
     if (ab.modes) {
       const ok = ab.modes.options.map((_, i) => i).filter(i => this.hasTargetsFor(specs.filter(s => s.mode === i), p, o, [i]))
-      if (!ok.length) return false
-    } else if (!this.hasTargetsFor(specs, p, o, [])) return false
+      if (!ok.length) return 'Nessun bersaglio valido ora'
+    } else if (!this.hasTargetsFor(specs, p, o, [])) return 'Nessun bersaglio valido ora'
     if (c.mana) {
       const cost = this.abilityCost(o, ab)
-      if (!this.canPay(p, cost, 0, this.spendCtxAbility(o), false, c.tap ? [o.id] : [])) return false
+      const ctx = this.spendCtxAbility(o)
+      const excl = this.costExclude(o, ab)
+      if (c.custom?.uses) {
+        // serve almeno una scelta per il costo aggiuntivo che lasci abbastanza mana (un Tesoro non può essere sacrificato due volte)
+        if (!c.custom.uses(this, o).some(u => this.canPay(p, cost, 0, ctx, false, u.zone === 'battlefield' ? [...excl, u.id] : excl))) return 'Mana insufficiente'
+      } else if (!this.canPay(p, cost, 0, ctx, false, excl)) return 'Mana insufficiente'
     }
-    return true
+    return null
   }
+  /* perché il giocatore non può fare nulla con questa carta ora (null = ha almeno un'azione legale). Per l'interfaccia:
+     usa esattamente le regole di legalActions. Le abilità di mana non contano: si usano da sole quando si paga. */
+  whyNot(p: PlayerId, o: Obj): string | null {
+    if (this.legalActions(p).some(a => a.a !== 'pass' && a.a !== 'concede' && a.obj === o.id)) return null
+    const reasons: string[] = []
+    const mine = o.zone === 'battlefield' ? o.controller === p : o.owner === p || !!this.mayPlayOf(p, o)
+    if (!mine) return 'Non è tua'
+    if ((o.zone === 'hand' || this.mayPlayOf(p, o)) && o.zone !== 'battlefield') {
+      if (this.isType(o, 'Land')) reasons.push(!(this.active === p && this.isMain()) ? 'Le terre solo nella tua fase principale' : this.stack.length ? 'Le terre solo con la pila vuota' : 'Hai già giocato una terra in questo turno')
+      else { const r = this.castBlock(p, o); if (r) reasons.push(r) }
+    }
+    for (const ab of this.abilitiesOf(o)) {
+      if (ab.mana || (ab.zone ?? 'battlefield') !== o.zone) continue
+      const r = this.activateBlock(p, o, ab)
+      if (r) reasons.push(reasons.length ? `${ab.label}: ${r}` : r)
+    }
+    return reasons[0] ?? (o.zone === 'battlefield' ? 'Nessuna abilità da attivare' : 'Non puoi giocarla ora')
+  }
+  /* fonti di mana che non possono pagare il costo di mana di questa abilità perché fanno già parte del costo ({T}, sacrifica questo) */
+  costExclude(o: Obj, ab: Activated): number[] { return ab.cost.tap || ab.cost.sacSelf ? [o.id] : [] }
 
   /* ================= lanciare e attivare ================= */
   *perform(p: PlayerId, a: Action): Gen<void> {
@@ -1339,17 +1372,30 @@ export class Game {
     const cost = this.abilityCost(o, ab)
     const ctx = this.spendCtxAbility(o)
     let x = 0
-    if (ab.x && cost.x) x = yield* this.chooseNumber(p, `${this.def(o).name}: scegli X`, 0, Math.max(0, maxX(cost, this.manaSources(p, ctx, false, ab.cost.tap ? [o.id] : []), ctx)), o)
-    if (ab.cost.removeCounters) x = yield* this.chooseNumber(p, `Quanti segnalini ${ab.cost.removeCounters.kind} rimuovi?`, 1, o.counters[ab.cost.removeCounters.kind] ?? 0, o)
+    const excl = this.costExclude(o, ab)
+    const uses = ab.cost.custom?.uses?.(this, o)
+    // X massimo: con un costo "sacrifica un artefatto" almeno una scelta deve restare fuori dal pagamento
+    const xMax = () => {
+      if (!uses) return maxX(cost, this.manaSources(p, ctx, false, excl), ctx)
+      return Math.max(-1, ...uses.map(u => maxX(cost, this.manaSources(p, ctx, false, u.zone === 'battlefield' ? [...excl, u.id] : excl), ctx)))
+    }
+    if (ab.x && cost.x) x = yield* this.chooseNumber(p, `${this.def(o).name}: scegli X`, 0, Math.max(0, xMax()), o)
+    if (ab.cost.removeCounters) x = yield* this.chooseNumber(p, `Quanti segnalini ${ab.cost.removeCounters.kind} rimuovi?`, 0, o.counters[ab.cost.removeCounters.kind] ?? 0, o)
     let targets: Target[][] = []
     if (specs.length) { const t = yield* this.pickTargets(p, specs, o, modes); if (!t) return false; targets = t }
-    // costi
-    if (ab.cost.mana && !this.pay(p, cost, x, ctx, false, ab.cost.tap ? [o.id] : [])) return false
     const item: StackItem = {
       id: this.nextId++, kind: 'ability', controller: p, sourceId: o.id, sourceCardId: o.cardId, sourceName: this.def(o).name, sourceDef: this.def(o),
       label: ab.label, targets, modes, x, teamwork: false, copy: false, effect: ab.effect, extra: { specs, artifactSource: this.isType(o, 'Artifact') }, manaValue: 0,
     }
-    if (ab.cost.custom) { const ok = yield* ab.cost.custom.pay(this, o, item); if (!ok) return false }
+    // costi (601.2h: in qualsiasi ordine). Se il costo aggiuntivo usa un permanente che potrebbe dare mana, si sceglie prima quello,
+    // offrendo solo le scelte che lasciano pagabile il mana; poi si paga il mana con le fonti rimaste
+    if (ab.cost.custom && uses) {
+      const allowed = ab.cost.mana ? uses.filter(u => this.canPay(p, cost, x, ctx, false, u.zone === 'battlefield' ? [...excl, u.id] : excl)) : uses
+      if (!allowed.length) return false
+      const ok = yield* ab.cost.custom.pay(this, o, item, allowed); if (!ok) return false
+    }
+    if (ab.cost.mana && !this.pay(p, cost, x, ctx, false, excl)) return false
+    if (ab.cost.custom && !uses) { const ok = yield* ab.cost.custom.pay(this, o, item); if (!ok) return false }
     if (ab.cost.tap) this.tap(o, 'tap')
     if (ab.cost.life) this.loseLife(p, ab.cost.life)
     if (ab.cost.removeCounters) this.removeCounters(o, ab.cost.removeCounters.kind, x)
@@ -1642,7 +1688,9 @@ export class Game {
     this.active = ap
     this.turnFlags = {}
     if (this.controlTurn && this.controlTurn.pending && this.controlTurn.of === ap) { this.controlTurn.turn = this.turnNo; this.controlTurn.pending = false }
-    if (extra && this.players[ap].mem.extraNoPowerUp) { this.turnFlags[`noPowerUp:${ap}`] = true; this.players[ap].mem.extraNoPowerUp = false }
+    this.turnStarted[ap] = this.turnNo
+    // Kang the Conqueror: "During that turn, power-up abilities can't be activated" — vale per tutti i giocatori
+    if (extra && this.players[ap].mem.extraNoPowerUp) { this.turnFlags.noPowerUp = true; this.players[ap].mem.extraNoPowerUp = false }
     for (const pl of this.players) { pl.landsPlayed = 0; pl.drawsThisTurn = 0; pl.discardsThisTurn = 0; pl.attackedThisTurn = false; pl.attackedWithHero = false; pl.heroEnteredThisTurn = false }
     for (const o of this.battlefield()) o.activatedThisTurn = {}
     this.say(`— Turno ${this.turnNo}: ${this.players[ap].name} —`)
