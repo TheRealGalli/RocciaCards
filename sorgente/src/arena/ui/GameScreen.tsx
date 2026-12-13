@@ -338,8 +338,10 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
       setDrag(null)
       if (!overAt(ev.clientX, ev.clientY)) return
       const cur = ctl.pending
-      const l = cur && cur.kind === 'priority' && who(cur) === 0 ? cur.actions.filter(a => a.a !== 'pass' && a.a !== 'concede' && a.obj === o.id) : []
-      if (!l.length) { deny(el, cur?.kind === 'priority' ? (whyNot(o) ?? 'Non puoi giocarla ora') : 'Aspetta il tuo momento'); return }
+      const all = cur && cur.kind === 'priority' && who(cur) === 0 ? cur.actions.filter(a => a.a !== 'pass' && a.a !== 'concede' && a.obj === o.id) : []
+      // trascinare in campo vuol dire giocarla: le abilità dalla mano (scartala per…, ciclo) si usano solo dalla nuvoletta col tocco
+      const l = all.filter(a => a.a === 'land' || a.a === 'cast')
+      if (!l.length) { deny(el, cur?.kind === 'priority' ? (all.length ? 'Non puoi lanciarla ora · toccala per le sue abilità' : whyNot(o) ?? 'Non puoi giocarla ora') : 'Aspetta il tuo momento'); return }
       if (l.length === 1) { ctl.answer(l[0]); return }
       setMenu({ obj: o.id, x: ev.clientX, y: ev.clientY, items: [...l.map(a => ({ label: actLabel(o, a), act: a })), { label: 'Ingrandisci', zoom: true }] })
     }
@@ -370,8 +372,10 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
     if (d.kind === 'priority') {
       const l = acts.get(o.id)
       if (o.zone === 'hand') {
-        // in mano: col mouse il clic ingrandisce (si gioca trascinando); col dito, se si può giocare, si apre il menu con le mosse
-        if (!isTouch() || !l?.length) { zoom(zoomFaces(o)); return }
+        // in mano: col mouse il clic ingrandisce (si gioca trascinando), a meno che la carta abbia un'abilità da usare dalla mano:
+        // allora si apre la nuvoletta. Col dito, se si può fare qualcosa, la nuvoletta con tutte le mosse
+        const handAbility = !!l?.some(a => a.a === 'activate')
+        if ((!isTouch() && !handAbility) || !l?.length) { zoom(zoomFaces(o)); return }
         const r = ev.currentTarget.getBoundingClientRect()
         setMenu({ obj: o.id, x: r.right, y: r.top + r.height / 2, items: [...l.map(a => ({ label: actLabel(o, a), act: a })), { label: 'Ingrandisci', zoom: true }] })
         return
