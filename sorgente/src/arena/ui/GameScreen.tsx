@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { useZoom } from '../../lib/zoom'
 import { mana } from '../../lib/mana'
 import { img, slug } from '../../data'
+import { isReady, preload } from './preload'
 import { stepName, type FxEntry, type Game } from '../engine/game'
 import type { Action, Obj, Option, PlayerId, StackItem, Target } from '../engine/types'
 import { deckById } from '../data/decks'
@@ -48,6 +49,18 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
   const [errOpen, setErrOpen] = useState(false)
   const [logOpen, setLogOpen] = useState(false)                      // registro: pannello sovrapposto, non restringe il tavolo
   const logEl = useRef<HTMLOListElement>(null)
+
+  /* tutte le carte dei due mazzi pronte in anticipo: prima quelle in mano e in campo, poi il resto del mazzo */
+  useEffect(() => {
+    const now: string[] = [], later: string[] = []
+    for (const o of g.objs.values()) {
+      if (o.zone === 'gone') continue
+      const faces = zoomFaces(o).filter(hasArt).map(img)
+      ;(o.zone === 'library' ? later : now).push(...faces)
+    }
+    preload(now, true); preload(later)
+  }, [g])
+  useEffect(() => { preload([...g.objs.values()].filter(o => o.zone === 'hand' || o.zone === 'battlefield').map(o => img(faceSlug(g, o))).filter(u => !isReady(u)), true) }, [g, version])
 
   const d = ctl.pending && who(ctl.pending) === 0 ? ctl.pending : null
   const meDeck = deckById(setup.me)!, oppDeck = deckById(setup.opp)!
@@ -498,8 +511,15 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
   } else if (d.kind === 'priority') {
     prompt = top ? (top.controller === 0 ? <>In pila: <b>{top.sourceName}</b></> : <>{oppDeck.hero} gioca <b>{top.sourceName}</b>. Rispondi?</>) : <>{stepName(g.step)}{g.active === 0 && g.isMain() ? (isTouch() ? ' · tocca o trascina una carta' : ' · trascina una carta sul campo o passa') : ''}</>
     buttons = <>
-      <button type="button" className="ar-btn is-hot" onClick={() => ctl.pass()}>{top ? 'Lascia risolvere' : 'Passa'}</button>
-      {!top && <button type="button" className="ar-btn" onClick={() => ctl.passTurn()} title="Passa finché non comincia il turno successivo (ti fermi se l'avversario lancia qualcosa o attacca)">{g.active === 0 ? 'Fine turno' : 'Passa il turno'}</button>}
+      {top
+        ? <button type="button" className="ar-btn is-hot" onClick={() => ctl.pass()}>Lascia risolvere</button>
+        : <>
+            {/* passo singolo: piccolo, con l'icona; il pulsante grande e rosso chiude tutto il turno */}
+            {!(g.active === 0 && g.step === 'main2') && <button type="button" className="ar-btn ar-btn--step" onClick={() => ctl.pass()} title="Passa: vai al passo successivo" aria-label="Passa al passo successivo">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 5l7 7-7 7M13 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>}
+            <button type="button" className="ar-btn is-hot" onClick={() => ctl.passTurn()} title="Passa finché non comincia il turno successivo (ti fermi se l'avversario lancia qualcosa o attacca)">{g.active === 0 ? 'Fine turno' : 'Passa il turno'}</button>
+          </>}
     </>
   } else if (d.kind === 'attackers') {
     prompt = <>Scegli gli attaccanti <small>tocca le creature</small></>
@@ -761,7 +781,10 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
 function CardView({ g, o, cls, onClick, onZoom, badge, onDown }: { g: Game; o: Obj; cls: string; onClick: (o: Obj, e: { currentTarget: Element }) => void; onZoom: () => void; badge?: ReactNode; onDown?: (o: Obj, e: React.PointerEvent) => void }) {
   const press = useRef<{ t: number; fired: boolean; x: number; y: number }>({ t: 0, fired: false, x: 0, y: 0 })
   const s = faceSlug(g, o)
-  const [broken, setBroken] = useState(!hasArt(s))
+  // rotta per QUESTA immagine (se la carta cambia faccia si riprova); al primo errore un secondo tentativo, poi il riquadro col nome
+  const [err, setErr] = useState<{ s: string; n: number } | null>(null)
+  const broken = !hasArt(s) || (err?.s === s && err.n >= 2)
+  const retry = err?.s === s && err.n === 1
   const bf = o.zone === 'battlefield'
   const crea = bf && g.isCreature(o)
   const def = g.def(o)
@@ -790,7 +813,7 @@ function CardView({ g, o, cls, onClick, onZoom, badge, onDown }: { g: Game; o: O
     >
       {broken
         ? <TokenFace g={g} o={o} />
-        : <img src={img(s)} alt="" draggable={false} decoding="async" onError={() => setBroken(true)} />}
+        : <img key={s + (retry ? '#r' : '')} src={img(s) + (retry ? '?r=1' : '')} alt="" draggable={false} decoding="async" onError={() => setErr(e => ({ s, n: e?.s === s ? e.n + 1 : 1 }))} />}
       {pt}
       {crea && o.damage > 0 && <b className="ar-dmg">−{o.damage}</b>}
       {counters.length > 0 && <span className="ar-ctr">{counters.map(([k, n]) => k === '+1/+1'

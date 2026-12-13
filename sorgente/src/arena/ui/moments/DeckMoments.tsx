@@ -15,6 +15,7 @@ import { atlasFor, beginLo, compose, freeEcho, makeEcho, picker, sizeEcho, stamp
 import { createTitleFX, type TitleFX } from './title'
 import './Moments.css'
 import { canvasDpr } from '../quality'
+import { preload, whenReady } from '../preload'
 
 const CELL = 13          // cella dell'eco ASCII a tutto schermo (px css)
 /* velo: l'eco si attenua dietro al titolo (sprite pre-renderizzato una volta) */
@@ -46,6 +47,25 @@ export default function DeckMoments({ g, version }: { g: Game; version: number }
   const curRef = useRef<Moment | null>(null)
   curRef.current = cur
   const [off] = useState(reduced)
+  /* il prossimo momento parte solo con l'illustrazione già decodificata (al massimo 700 ms di attesa): niente fascia vuota che scatta */
+  const waiting = useRef(false)
+  const next = () => {
+    const m = queue.current.shift()
+    if (!m) { setCur(null); return }
+    waiting.current = true
+    void whenReady(m.art, 700).then(() => { waiting.current = false; if (curRef.current?.kind !== 'end') setCur(m) })
+  }
+  /* le illustrazioni dei momenti dei due mazzi si preparano subito, nei momenti liberi */
+  useEffect(() => {
+    if (off) return
+    const urls: string[] = []
+    for (const p of g.players) {
+      const st = styleOf(p.deckId)
+      urls.push(art(STYLES[st].hero), img(STYLES[st].hero))
+      for (const name of Object.keys(KEYS[p.deckId] ?? {})) urls.push(art(slug(name)))
+    }
+    preload(urls)
+  }, [off])   // eslint-disable-line react-hooks/exhaustive-deps
 
   /* eventi nuovi → momenti in coda */
   useEffect(() => {
@@ -100,7 +120,7 @@ export default function DeckMoments({ g, version }: { g: Game; version: number }
     if (curRef.current?.kind === 'end') return
     queue.current.push(...add)
     if (queue.current.length > 2) queue.current = queue.current.slice(-2)
-    if (!curRef.current) setCur(queue.current.shift() ?? null)
+    if (!curRef.current && !waiting.current) next()
   }, [g, version, off])
 
   /* i font dei titoli pronti prima del primo momento: la sagoma ASCII del titolo nasce dal font vero */
@@ -202,7 +222,7 @@ export default function DeckMoments({ g, version }: { g: Game; version: number }
       if (a < 1 || fz !== undefined) raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
-    const fin = () => { if (import.meta.env.DEV && (window as unknown as { __moAt?: number }).__moAt !== undefined) { tm = window.setTimeout(fin, 500); return } setCur(queue.current.shift() ?? null) }
+    const fin = () => { if (import.meta.env.DEV && (window as unknown as { __moAt?: number }).__moAt !== undefined) { tm = window.setTimeout(fin, 500); return } setCur(null); next() }
     let tm = window.setTimeout(fin, cur.dur)
     return () => { cancelAnimationFrame(raf); clearTimeout(tm); if (el) el.style.translate = ''; tfx?.dispose(); freeEcho(echo); if (ac) ac.width = ac.height = 0 }
   }, [cur])

@@ -1,7 +1,7 @@
 /* Arena · audio: ricette degli effetti per tipo di mossa, colorate dal profilo del mazzo (stili/<stile>.ts).
    Una ricetta base per tipo (sotto), poi il profilo può aggiungere un tocco firmato (`extra`) o sostituirla (`replace`).
-   Tutto è sintesi al volo: nessun file da scaricare, pochi nodi per colpo, nessun lavoro sul thread principale
-   oltre alla creazione dei nodi.
+   Prima scelta: le one-shot registrate (sfxBank.ts, SFX.md): strati di campioni per tipo (SBASE qui sotto, `samples` nei
+   profili). La sintesi resta il ripiego finché i file non sono pronti o se mancano: stili/index.ts avvolge ogni ricetta.
 
    Regole di mix dei colpi (stanno sopra la musica, che si abbassa da sola: DUCK):
    - attacco netto (click/rumore di 3–10 ms) + corpo intonato + coda breve: il colpo si sente subito e poi lascia spazio;
@@ -9,6 +9,7 @@
    - la potenza (k, 0,3..2; da ArenaFX arriva 0,5..1,3) cambia la FORMA, non solo il volume: più corpo, più grave,
      coda più lunga e filtro più aperto; il guadagno cresce meno che in proporzione (pw()). */
 import { arp, bell, boom, noise, st, tone, type Voice } from './synth'
+import { playLayers, type SLayer } from './sfxBank'
 
 export const SFX_KINDS = ['cast', 'resolve', 'countered', 'etb', 'attack', 'block', 'damage', 'die', 'exile', 'counter', 'lifegain', 'lifeloss', 'reveal', 'land', 'token'] as const
 export type SfxKind = (typeof SFX_KINDS)[number]
@@ -42,7 +43,41 @@ export type Profile = {
   weight: number
   extra?: Partial<Record<SfxKind, Recipe>>
   replace?: Partial<Record<SfxKind, Recipe>>
+  /** id dello stile (lo mette stili/index.ts): dice quale pacco di campioni scaricare */
+  id?: string
+  /** strati di campioni per tipo (sostituiscono SBASE per quel tipo); id del pacco del mazzo o `c-*` del pacco comune */
+  samples?: Partial<Record<SfxKind, SLayer[]>>
 }
+
+/* ---------- campioni: gli strati di base (pacco `comune`) ---------- */
+
+/** danno: tre gradini per potenza (medio, pesante, letale con il kick Trillium) */
+export const DMG: SLayer[] = [{ id: 'c-impact', max: 0.6 }, { id: 'c-impact-heavy', min: 0.6, max: 0.9 }, { id: 'c-lethal', min: 0.9 }]
+export const SBASE: Record<SfxKind, SLayer[]> = {
+  cast: [{ id: 'c-cast' }],
+  resolve: [{ id: 'c-resolve', g: 0.9 }],
+  countered: [{ id: 'c-countered' }],
+  etb: [{ id: 'c-land', g: 0.85 }, { id: 'c-resolve', g: 0.45, at: 0.03 }],
+  attack: [{ id: 'c-whoosh', g: 0.8 }, { id: 'c-impact', at: 0.17, g: 0.75 }],
+  block: [{ id: 'c-block' }],
+  damage: DMG,
+  die: [{ id: 'c-die' }],
+  exile: [{ id: 'c-exile' }],
+  counter: [{ id: 'c-counter' }],
+  lifegain: [{ id: 'c-lifegain' }],
+  lifeloss: [{ id: 'c-lifeloss' }],
+  reveal: [{ id: 'c-reveal' }],
+  land: [{ id: 'c-land' }],
+  token: [{ id: 'c-token' }, { id: 'c-card', g: 0.6 }],
+}
+
+/** prova i campioni per un tipo di mossa: prima gli strati del mazzo, poi quelli comuni; false = usa la sintesi */
+export function playKind(v: Voice, p: Profile, kind: SfxKind, k: number): boolean {
+  const style = p.id ?? 'menu', x = pw(k), g = gk(k)
+  if (playLayers(v, style, p.root, p.samples?.[kind], x, g)) return true
+  return playLayers(v, style, p.root, SBASE[kind], x, g)
+}
+const ui1 = (v: Voice, p: Profile, id: string, g = 1, rate?: number) => playLayers(v, p.id ?? 'menu', p.root, [{ id, g, rate }], 0.5, 1)
 
 /** quanto abbassare la musica sotto ogni tipo di effetto (0..1) e per quanto (s) */
 export const DUCK: Record<SfxKind, [number, number]> = {
@@ -196,14 +231,15 @@ export const BASE: Record<SfxKind, Recipe> = {
 
 /** suoni dell'interfaccia: brevi e discreti, intonati sulla tonica del mazzo */
 export const UI: Record<UiKind, Recipe> = {
-  pick(v, p) { click(v, { g: 0.03, hp: 2500, lp: 7000, d: 0.006 }); tone(v, { f: f(p, 12), f2: f(p, 19), glide: 0.05, type: 'triangle', d: 0.07, g: 0.05 }) },
-  drop(v, p) { boom(v, { f: 140, f2: 70, d: 0.08, g: 0.15 }); click(v, { g: 0.05, hp: 2000, lp: 6000, d: 0.01 }); tone(v, { f: f(p, 7), type: 'triangle', d: 0.06, g: 0.025, delay: 0.01 }) },
-  cancel(v, p) { tone(v, { f: f(p, 19), f2: f(p, 12), glide: 0.06, type: 'triangle', d: 0.07, g: 0.04 }) },
-  deny(v) { tone(v, { f: 150, type: 'square', d: 0.06, g: 0.045, lp: 800 }); tone(v, { f: 140, type: 'square', d: 0.08, g: 0.045, lp: 800, delay: 0.09 }) },
-  button(v) { click(v, { g: 0.05, hp: 3000, lp: 8000, d: 0.01 }); tone(v, { f: 1700, type: 'sine', d: 0.025, g: 0.022 }) },
-  select(v, p) { tone(v, { f: f(p, 12), type: 'triangle', d: 0.12, g: 0.05 }); tone(v, { f: f(p, 19), type: 'triangle', d: 0.16, g: 0.04, delay: 0.05 }) },
-  // volo della carta giocata: soffio che cresce e scende di filtro fino all'arrivo (FLIGHT_LAND_S), dove parte l'etb
+  pick(v, p) { if (ui1(v, p, 'c-pick', 0.8)) return; click(v, { g: 0.03, hp: 2500, lp: 7000, d: 0.006 }); tone(v, { f: f(p, 12), f2: f(p, 19), glide: 0.05, type: 'triangle', d: 0.07, g: 0.05 }) },
+  drop(v, p) { if (ui1(v, p, 'c-drop')) return; boom(v, { f: 140, f2: 70, d: 0.08, g: 0.15 }); click(v, { g: 0.05, hp: 2000, lp: 6000, d: 0.01 }); tone(v, { f: f(p, 7), type: 'triangle', d: 0.06, g: 0.025, delay: 0.01 }) },
+  cancel(v, p) { if (ui1(v, p, 'c-pick', 0.6, 0.8)) return; tone(v, { f: f(p, 19), f2: f(p, 12), glide: 0.06, type: 'triangle', d: 0.07, g: 0.04 }) },
+  deny(v, p) { if (ui1(v, p, 'c-deny')) return; tone(v, { f: 150, type: 'square', d: 0.06, g: 0.045, lp: 800 }); tone(v, { f: 140, type: 'square', d: 0.08, g: 0.045, lp: 800, delay: 0.09 }) },
+  button(v, p) { if (ui1(v, p, 'c-tick')) return; click(v, { g: 0.05, hp: 3000, lp: 8000, d: 0.01 }); tone(v, { f: 1700, type: 'sine', d: 0.025, g: 0.022 }) },
+  select(v, p) { if (ui1(v, p, 'c-card')) return; tone(v, { f: f(p, 12), type: 'triangle', d: 0.12, g: 0.05 }); tone(v, { f: f(p, 19), type: 'triangle', d: 0.16, g: 0.04, delay: 0.05 }) },
+  // volo della carta giocata: soffio che cresce fino all'arrivo (FLIGHT_LAND_S), dove parte l'etb (campione c-flight: culmine a 0,6 s)
   flight(v, p) {
+    if (ui1(v, p, 'c-flight')) return
     whoosh(v, { d: FLIGHT_LAND_S + 0.04, g: 0.06, from: 600, to: 2200, swell: 0.9, q: 0.9, color: 'pink', rev: p.space * 0.5 })
     tone(v, { f: f(p, 12), f2: f(p, 24), glide: FLIGHT_LAND_S, type: 'sine', a: FLIGHT_LAND_S * 0.8, d: 0.08, g: 0.018, rev: p.space * 0.5 })
   },

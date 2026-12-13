@@ -8,18 +8,21 @@ import type { Theme } from '../../decks/types'
 import type { CSSProperties } from 'react'
 
 export const BACK = img('card-back')
-const NO_ART = new Set(['robot'])
+const NO_ART = new Set<string>()
+/* pedine il cui nome nel motore non coincide con l'immagine del set */
+const ALIAS: Record<string, string> = { robot: 'robot-villain' }
+const art = (s: string) => ALIAS[s] ?? s
 
 /* slug dell'immagine della faccia visibile */
 export function faceSlug(g: Game, o: Obj): string {
-  if (o.isCopy) return slug(o.isCopy.name)
+  if (o.isCopy) return art(slug(o.isCopy.name))
   if (o.transformed && o.def.back) return slug(o.def.name) + '-back'
-  return slug(g.def(o).name)
+  return art(slug(g.def(o).name))
 }
 export const hasArt = (s: string) => !NO_ART.has(s)
 /* facce da mostrare nello zoom (le bifronti con entrambe) */
 export function zoomFaces(o: Obj): string[] {
-  const s = slug(o.isCopy?.name ?? o.def.name)
+  const s = art(slug(o.isCopy?.name ?? o.def.name))
   return o.def.back && !o.isCopy ? [s, s + '-back'] : [s]
 }
 

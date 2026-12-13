@@ -30,4 +30,16 @@ const p: Profile = {
     lifegain(v, p, k) { bell(v, { f: p.root * 4 * Math.pow(2, 6 / 12), ratio: 3, index: 0.7, d: 0.6, g: 0.035 * k, delay: 0.26, rev: 0.5 }) },
   },
 }
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'quantum-shrink' }],
+  resolve: [{ id: 'quantum-bubble' }],
+  etb: [{ id: 'quantum-grow' }],
+  attack: [{ id: 'quantum-ants' }, { id: 'c-whoosh', g: 0.5 }, { id: 'c-impact', at: 0.17, g: 0.7 }],
+  die: [{ id: 'quantum-shrink' }, { id: 'c-die', g: 0.5 }],
+  exile: [{ id: 'quantum-realm' }, { id: 'c-exile', g: 0.5 }],
+  token: [{ id: 'quantum-bubble' }],
+  counter: [{ id: 'quantum-bubble', g: 0.7 }],
+  reveal: [{ id: 'quantum-realm' }],
+}
 export default p

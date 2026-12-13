@@ -9,6 +9,8 @@
    poke(): un piccolo movimento della carta vera nel DOM (Web Animations, proprietà translate/scale/filter/opacity: non tocca le classi).
    Suoni: ogni effetto che parte manda window 'arena-sfx' { kind, deck, power } (il motore audio è altrove).
    Il colore viene dal tema del mazzo. Il ciclo gira solo finché c'è qualcosa in corso; prefers-reduced-motion: niente canvas. */
+import { arenaAudio } from '../audio/engine'
+import { styleOf as audioStyle } from '../audio/useArenaAudio'
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from 'react'
 import { img } from '../../data'
 import { FXS, playStyle, rnd, type Box, type G, type PalKey, type Pt } from '../../fx/attacks'
@@ -300,7 +302,7 @@ const ArenaFX = forwardRef<FXApi>(function ArenaFX(_, ref) {
             lastSummon = now
             const stagger = summonIdx * 0.16, dur = DUR.summon * (kind === 'land' ? 0.8 : 1)
             const ok = push({ m: { kind: 'summon', F, O: { x: w / 2, y: h * 0.47 }, T: mid, text: o.text, dir: -1, sc: 1, alt: kind === 'land' }, style, deck: deckId, col, t0: now + (delay + stagger) * 1000, dur, seed: Math.random() * 1000, pri: PRIORITY.summon })
-            if (ok) wait = stagger + dur * 0.72
+            if (ok) { wait = stagger + dur * 0.72; if (kind !== 'land') setTimeout(() => arenaAudio.ui('flight', audioStyle(deckId)), (delay + stagger) * 1000) }   // soffio che atterra con la carta (picco a FLIGHT_LAND_S)
           }
           enterWait = kind === 'land' ? -1 : wait
         }

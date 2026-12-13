@@ -22,4 +22,14 @@ const p: Profile = {
     reveal(v, p, k) { tone(v, { f: p.root * 6, f2: p.root * 8, glide: 0.45, type: 'sine', a: 0.12, d: 0.55, hold: 0.1, g: 0.03 * k, vib: [3, 120], lp: 1800, pan: -0.4, rev: 0.5 }) },
   },
 }
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'kitchen-siren', g: 0.8 }, { id: 'c-cast', g: 0.4 }],
+  attack: [{ id: 'kitchen-club' }, { id: 'kitchen-punch', at: 0.12 }],
+  damage: [{ id: 'kitchen-punch', max: 0.5 }, { id: 'kitchen-punch2', min: 0.5 }, { id: 'kitchen-crack', min: 0.7 }, { id: 'c-impact-heavy', min: 0.85, g: 0.7 }],
+  block: [{ id: 'kitchen-club', g: 0.8 }, { id: 'kitchen-punch2', g: 0.6 }],
+  etb: [{ id: 'kitchen-snare' }, { id: 'c-land', g: 0.6 }],
+  die: [{ id: 'kitchen-crack' }, { id: 'c-die', g: 0.6 }],
+  resolve: [{ id: 'kitchen-snare', g: 0.7 }, { id: 'c-resolve', g: 0.5 }],
+}
 export default p

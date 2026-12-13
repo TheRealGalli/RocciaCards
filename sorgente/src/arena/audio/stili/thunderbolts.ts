@@ -20,4 +20,15 @@ const p: Profile = {
     die(v, p, k) { boom(v, { f: p.root, f2: p.root / 4, d: 0.6, g: 0.18 * k, delay: 0.05 }) },
   },
 }
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'thunderbolts-buzz' }],
+  attack: [{ id: 'c-whoosh', g: 0.6 }, { id: 'thunderbolts-punch', at: 0.15 }],
+  damage: [{ id: 'thunderbolts-zap' }, { id: 'thunderbolts-punch', max: 0.6 }, { id: 'c-impact-heavy', min: 0.6, max: 0.9 }, { id: 'c-lethal', min: 0.9 }],
+  etb: [{ id: 'thunderbolts-shock' }, { id: 'c-land', g: 0.6 }],
+  block: [{ id: 'thunderbolts-zap', g: 0.7 }, { id: 'c-block', g: 0.7 }],
+  die: [{ id: 'thunderbolts-glitch' }, { id: 'c-die', g: 0.6 }],
+  resolve: [{ id: 'thunderbolts-glitch', g: 0.7 }],
+  lifeloss: [{ id: 'thunderbolts-shock', g: 0.6 }, { id: 'c-lifeloss' }],
+}
 export default p

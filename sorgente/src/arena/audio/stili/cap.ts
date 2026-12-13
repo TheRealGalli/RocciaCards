@@ -1,7 +1,7 @@
 /* Wings & Shield (Captain America) · Si bemolle maggiore. Fanfara di ottoni, rullante da parata,
    lo scudo di vibranio che canta (FM inarmonico lungo), le ali di Falcon (soffi che passano). */
 import { arp, bell, noise, st, tone } from '../synth'
-import type { Profile } from '../sfx'
+import { DMG, type Profile } from '../sfx'
 
 /** squillo di ottone: sega con filtro che si apre e un filo di vibrato */
 const brass = (v: Parameters<typeof tone>[0], f: number, delay: number, d: number, g: number, pan = 0) =>
@@ -41,5 +41,16 @@ const p: Profile = {
     // rivelazione: ali che si aprono (soffio largo)
     reveal(v, _p, k) { noise(v, { d: 0.5, a: 0.2, g: 0.05 * k, color: 'pink', bp: 500, bp2: 2600, q: 0.7, rev: 0.35 }) },
   },
+}
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'cap-wings' }, { id: 'c-cast', g: 0.5 }],
+  attack: [{ id: 'cap-throw' }, { id: 'c-impact', at: 0.4, g: 0.6 }],
+  block: [{ id: 'cap-block' }],
+  etb: [{ id: 'cap-snare' }, { id: 'cap-shield', at: 0.05, g: 0.6 }],
+  resolve: [{ id: 'cap-shield', g: 0.7 }, { id: 'c-resolve', g: 0.5 }],
+  damage: [{ id: 'cap-shield', g: 0.5 }, ...DMG],
+  lifegain: [{ id: 'cap-shield', g: 0.6 }, { id: 'c-lifegain' }],
+  die: [{ id: 'cap-snare', g: 0.7 }, { id: 'c-die' }],
 }
 export default p

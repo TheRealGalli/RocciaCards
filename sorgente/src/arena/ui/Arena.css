@@ -669,3 +669,56 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
   .ar-vs{font-size:18px}
   .ar-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 }
+
+/* passo singolo: tasto tondo con l'icona, accanto al grande «Fine turno» */
+.ar-btn.ar-btn--step{width:40px;min-width:40px;height:40px;padding:0;display:inline-grid;place-items:center;border-radius:999px;color:var(--ink2)}
+.ar-btn.ar-btn--step:hover{color:var(--ink)}
+
+/* riquadri dei due mazzi: sfondo animato a tema come i riquadri della partita, scatola e nome centrati in altezza;
+   «Avversario (bot)» resta come etichetta in alto, fuori dal flusso */
+.ar-slotpick{grid-template-rows:1fr;padding-top:12px;padding-bottom:12px}
+.ar-slotpick .ar-box{grid-row:1}
+.ar-slotpick small{position:absolute;top:8px;right:14px;z-index:1;font-size:9.5px}
+
+/* ---------- intro VS: lo schermo si chiude in due, VS al centro, poi si riapre sulla partita ---------- */
+.ar-vs-intro{position:fixed;inset:0;z-index:80;pointer-events:auto;overflow:hidden}
+.ar-vs-half{position:absolute;inset:0;display:grid;align-items:center;background:radial-gradient(120% 90% at var(--fx,25%) 50%,color-mix(in srgb,var(--red) 30%,var(--bg)) 0%,var(--bg) 70%);
+  transition:transform .48s cubic-bezier(.7,0,.25,1)}
+.ar-vs-half--me{clip-path:polygon(0 0,56% 0,44% 100%,0 100%);transform:translateX(-62%);--fx:22%;justify-items:start;padding-left:clamp(24px,9vw,160px)}
+.ar-vs-half--opp{clip-path:polygon(56% 0,100% 0,100% 100%,44% 100%);transform:translateX(62%);--fx:78%;justify-items:end;padding-right:clamp(24px,9vw,160px)}
+.ar-vs-intro.is-hold .ar-vs-half{transform:none}
+.ar-vs-intro.is-in .ar-vs-half{animation:arVsIn .48s cubic-bezier(.7,0,.25,1) forwards}
+.ar-vs-intro.is-hold .ar-vs-half{transform:none}
+.ar-vs-intro.is-out .ar-vs-half--me{transform:translateX(-64%);transition-duration:.56s}
+.ar-vs-intro.is-out .ar-vs-half--opp{transform:translateX(64%);transition-duration:.56s}
+@keyframes arVsIn{to{transform:none}}
+/* la linea di taglio, accesa */
+.ar-vs-intro::after{content:"";position:absolute;left:50%;top:-10%;width:3px;height:120%;translate:-50% 0;rotate:6.8deg;z-index:3;
+  background:linear-gradient(180deg,transparent,var(--gold2,#ffd36b) 20%,#fff 50%,var(--gold2,#ffd36b) 80%,transparent);box-shadow:0 0 24px 6px color-mix(in srgb,var(--gold2,#ffd36b) 60%,transparent);opacity:0;transition:opacity .2s}
+.ar-vs-intro.is-hold::after{opacity:1}
+.ar-vs-intro.is-out::after{opacity:0}
+.ar-vs-deck{position:relative;z-index:2;display:grid;justify-items:center;gap:10px;text-align:center;animation:arVsDeck .5s .25s both cubic-bezier(.2,.8,.2,1)}
+.ar-vs-deck .ar-box{width:clamp(110px,15vw,200px)}
+.ar-vs-deck b{font:400 clamp(30px,4.6vw,64px)/.95 var(--display);text-transform:uppercase;letter-spacing:.03em;color:#fff;text-shadow:0 4px 30px #000c}
+.ar-vs-deck i{font:500 12px/1 var(--mono);font-style:normal;letter-spacing:.24em;text-transform:uppercase;color:var(--gold2)}
+.ar-vs-half--opp .ar-vs-deck{animation-name:arVsDeckR}
+@keyframes arVsDeck{from{opacity:0;transform:translateX(-40px) scale(.94)}}
+@keyframes arVsDeckR{from{opacity:0;transform:translateX(40px) scale(.94)}}
+.ar-vs-mid{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none}
+.ar-vs-mid span{font:400 clamp(70px,11vw,170px)/1 var(--display);color:#fff;letter-spacing:.02em;opacity:0;transform:scale(2.4);
+  text-shadow:0 0 30px color-mix(in srgb,var(--gold2,#ffd36b) 80%,transparent),0 8px 40px #000}
+.ar-vs-intro.is-slam .ar-vs-mid span{animation:arVsSlam .42s cubic-bezier(.2,1.6,.3,1) forwards}
+.ar-vs-intro.is-out .ar-vs-mid span{animation:none;opacity:0;transform:scale(.6);transition:opacity .25s,transform .3s}
+@keyframes arVsSlam{0%{opacity:0;transform:scale(2.4)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+/* scossa allo schianto */
+.ar-vs-intro.is-slam:not(.is-out){animation:arVsShake .32s linear}
+@keyframes arVsShake{20%{translate:-6px 3px}40%{translate:5px -4px}60%{translate:-3px 2px}80%{translate:2px -1px}}
+@media(max-width:700px){
+  .ar-vs-half--me{clip-path:polygon(0 0,100% 0,100% 44%,0 56%);transform:translateY(-62%);justify-items:center;align-items:start;padding:calc(env(safe-area-inset-top) + 9vh) 0 0}
+  .ar-vs-half--opp{clip-path:polygon(0 56%,100% 44%,100% 100%,0 100%);transform:translateY(62%);justify-items:center;align-items:end;padding:0 0 calc(env(safe-area-inset-bottom) + 9vh)}
+  .ar-vs-intro.is-out .ar-vs-half--me{transform:translateY(-64%)}
+  .ar-vs-intro.is-out .ar-vs-half--opp{transform:translateY(64%)}
+  .ar-vs-intro::after{left:0;top:50%;width:100%;height:3px;translate:0 -50%;rotate:-6deg}
+  .ar-vs-deck .ar-box{width:28vw}
+}
+@media(prefers-reduced-motion:reduce){.ar-vs-half,.ar-vs-deck,.ar-vs-mid span{animation:none!important;transition:none!important}.ar-vs-intro .ar-vs-half{transform:none}}

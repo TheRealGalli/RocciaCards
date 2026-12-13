@@ -1,7 +1,8 @@
 /* Arena · audio: l'aggancio React. Un solo punto di montaggio per schermata (il pulsante audio nell'intestazione).
-   - menu: la sigla dell'Arena, che cresce da sola (livello 0 → 1 → 2).
-   - partita: la scena del MIO mazzo; livello dallo stato (calma 1, combattimento 2, pericolo con vita ≤ 5),
-     stinger a fine partita; effetti per mossa dagli eventi `arena-sfx` (ArenaFX) e, se mancano, dal flusso g.fx.
+   - menu: la colonna techno che cresce da sola (livello 0 → 1 → drop e 2); ripiego: la sigla vecchia.
+   - partita: la stessa colonna, senza stacco dal menu; livello dallo stato (calma 1, combattimento 2, pericolo con
+     vita ≤ 5), strato del turno (mio / suo), il «drop» sui momenti grossi, firme dei mazzi se rese, stinger a fine
+     partita; effetti per mossa dagli eventi `arena-sfx` (ArenaFX) e, se mancano, dal flusso g.fx.
    - interfaccia: prendere e lasciare una carta (classe is-drag del tavolo), rifiuto (animazione arDeny), pulsanti. */
 import { useEffect, useRef, type RefObject } from 'react'
 import type { FxEntry, Game } from '../engine/game'
@@ -9,6 +10,7 @@ import type { PlayerId } from '../engine/types'
 import { deckById } from '../data/decks'
 import { arenaAudio } from './engine'
 import { SFX_KINDS, type SfxKind } from './sfx'
+import { preloadSfx } from './sfxBank'
 import { PROFILES } from './stili'
 
 export type ArenaAudioGame = { g: Game; version: number; me: string }
@@ -56,6 +58,11 @@ export function useArenaAudio(o: ArenaAudioOpts, host: RefObject<HTMLElement | n
   const seen = useRef(-1)
   const combatUntil = useRef(0)
   const ended = useRef(false)
+  const wasFighting = useRef(false)
+  const lastTurn = useRef<number | null>(null)
+  const lastDrop = useRef(-1e9)
+  const oppUntil = useRef(0)
+  const oppLife = useRef(20)
 
   // montaggio: primo gesto, scena, smontaggio con pausa (fra menu e partita la musica non si ferma)
   useEffect(() => {
@@ -64,10 +71,20 @@ export function useArenaAudio(o: ArenaAudioOpts, host: RefObject<HTMLElement | n
     curStyle = scene
     ended.current = false
     const timers: number[] = []
-    if (game) arenaAudio.setScene(scene, 1, false, 1)
-    else {
+    if (game) {
+      const g = game.g, opp = g.players[1].deckId
+      arenaAudio.setScene(scene, 1, false, 1)
+      arenaAudio.setTurn(g.active === 0 ? 0 : 1)
+      arenaAudio.setDecks(game.me, opp)
+      arenaAudio.setFirme(0, 0)
+      preloadSfx([styleOf(game.me), styleOf(opp)])     // pacchi di campioni degli effetti dei due mazzi
+    } else {
       arenaAudio.setScene('menu', 0, false, 1)
-      timers.push(window.setTimeout(() => arenaAudio.setLevel(1, false), 8000), window.setTimeout(() => arenaAudio.setLevel(2, false), 16000))
+      arenaAudio.setTurn(null)
+      arenaAudio.setFirme(0, 0)
+      // la colonna cresce: aria → polso e basso → il drop e la cassa
+      timers.push(window.setTimeout(() => arenaAudio.setLevel(1, false), 8000),
+        window.setTimeout(() => { arenaAudio.drop(); arenaAudio.setLevel(2, false) }, 16000))
     }
     return () => {
       timers.forEach(clearTimeout)
@@ -106,8 +123,36 @@ export function useArenaAudio(o: ArenaAudioOpts, host: RefObject<HTMLElement | n
     if (fighting) combatUntil.current = now + 4000
     const level = fighting || now < combatUntil.current ? 2 : 1
     const danger = g.winner === null && g.players[0].life <= 5
-    if (g.winner === null) arenaAudio.setLevel(level, danger)
-    else if (!ended.current) {
+    if (g.winner === null) {
+      // momenti grossi → il drop (al massimo uno ogni 12 s; l'inizio del combattimento al massimo ogni 20 s)
+      const drop = (gap: number, id = 'drop') => { if (now - lastDrop.current > gap && (arenaAudio.drop(id) || (id !== 'drop' && arenaAudio.drop()))) lastDrop.current = now }
+      if (fighting && !wasFighting.current) drop(20000)
+      for (const f of fresh) {
+        if (f.t === 'zone' && f.to === 'battlefield' && f.from !== 'gone') {
+          const o = g.get(f.obj)
+          if (o && g.isType(o, 'Creature') && g.manaValue(o) >= 5) drop(12000)
+        }
+        if (f.t === 'cast' && f.player === 1) {
+          const it = g.stack.find(s => s.id === f.item)
+          if ((it?.manaValue ?? 0) >= 4) oppUntil.current = now + 8000
+        }
+      }
+      const oL = g.players[1].life
+      if (oL <= 5 && oppLife.current > 5) drop(12000, 'drop_grande')   // l'avversario alle corde: il drop grande
+      oppLife.current = oL
+      arenaAudio.setLevel(level, danger)
+      if (lastTurn.current !== null && lastTurn.current !== g.active) arenaAudio.accent('cambio')   // campanine sul passaggio di turno
+      lastTurn.current = g.active
+      arenaAudio.setTurn(g.active === 0 ? 0 : 1)
+      // firme (se rese): la mia quando attacco; quella dell'avversario quando attacca lui (la mia risponde piano)
+      // e per ~8 s dopo una sua magia grossa
+      const oppBig = now < oppUntil.current
+      if (fighting) arenaAudio.setFirme(g.active === 0 ? 1 : 0.6, g.active === 1 || oppBig ? 1 : 0)
+      else arenaAudio.setFirme(0, oppBig ? 1 : 0)
+      if (oppBig) window.setTimeout(() => { if (performance.now() >= oppUntil.current && !(g.combat?.attackers.length)) arenaAudio.setFirme(0, 0) }, oppUntil.current - now + 50)
+    }
+    wasFighting.current = fighting
+    if (g.winner !== null && !ended.current) {
       ended.current = true
       const win = g.winner === 0
       arenaAudio.setLevel(0, false)

@@ -39,4 +39,15 @@ const p: Profile = {
     },
   },
 }
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'hydra-hiss' }, { id: 'c-cast', g: 0.5 }],
+  etb: [{ id: 'hydra-march' }, { id: 'hydra-cock', at: 0.1, g: 0.6 }],
+  attack: [{ id: 'hydra-cock', g: 0.7 }, { id: 'hydra-march', at: 0.14 }],
+  token: [{ id: 'hydra-heads' }],
+  damage: [{ id: 'hydra-march', max: 0.6 }, { id: 'hydra-tank', min: 0.6 }, { id: 'c-impact-heavy', min: 0.6, max: 0.9, g: 0.7 }, { id: 'c-lethal', min: 0.9 }],
+  block: [{ id: 'hydra-cock' }, { id: 'c-block', g: 0.7 }],
+  die: [{ id: 'hydra-hiss', g: 0.7 }, { id: 'c-die' }],
+  resolve: [{ id: 'hydra-heads', g: 0.6 }],
+}
 export default p

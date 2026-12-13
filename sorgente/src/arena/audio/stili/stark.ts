@@ -1,7 +1,7 @@
 /* Stark Tech (Iron Man) · Mi minore. Tecnologia: repulsori che si caricano e sparano, servomotori, HUD, scudo d'energia.
    Il fischio di carica sale ma resta sotto i 4 kHz e breve; il colpo di repulsore è un «tsiu» quadro filtrato su un tonfo. */
 import { bell, noise, tone } from '../synth'
-import { click, gk, pw, whoosh, type Profile } from '../sfx'
+import { DMG, click, gk, pw, whoosh, type Profile } from '../sfx'
 const p: Profile = {
   root: 164.81, wave: 'sawtooth', chord: [0, 7, 12, 19], noise: 'white', metal: 2.76, grit: 0.25, space: 0.25, bright: 12000, weight: 1,
   extra: {
@@ -31,5 +31,17 @@ const p: Profile = {
     // la carta viene smontata: servo che scende
     die(v, _p, k) { tone(v, { f: 520, f2: 140, glide: 0.25, type: 'square', d: 0.22, g: 0.022 * gk(k), lp: 1500 }); whoosh(v, { d: 0.2, g: 0.03 * gk(k), from: 3000, to: 600, swell: 0.2, q: 2 }) },
   },
+}
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'stark-charge' }, { id: 'c-cast', g: 0.45 }],
+  attack: [{ id: 'c-whoosh', g: 0.55 }, { id: 'stark-repulsor', at: 0.1 }],
+  etb: [{ id: 'stark-servo' }, { id: 'c-land', g: 0.6 }, { id: 'stark-hud', at: 0.3, g: 0.8 }],
+  block: [{ id: 'stark-shield' }, { id: 'c-block', g: 0.6 }],
+  damage: [{ id: 'stark-armor', g: 0.7 }, ...DMG],
+  resolve: [{ id: 'stark-hud' }, { id: 'c-resolve', g: 0.55 }],
+  die: [{ id: 'stark-servo', rate: 0.8, g: 0.7 }, { id: 'c-die' }],
+  counter: [{ id: 'stark-hud', g: 0.8 }],
+  lifegain: [{ id: 'stark-shield', g: 0.5 }, { id: 'c-lifegain' }],
 }
 export default p

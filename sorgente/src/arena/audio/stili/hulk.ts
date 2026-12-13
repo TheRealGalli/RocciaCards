@@ -28,4 +28,14 @@ const p: Profile = {
     die(v, _p, k) { thump(v, { f: 70, f2: 32, d: 0.4, g: 0.18 * gk(k), tick: 0.15, tickHp: 700, delay: 0.12 }) },
   },
 }
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'hulk-roar', g: 0.8 }, { id: 'c-cast', g: 0.4 }],
+  attack: [{ id: 'c-whoosh', g: 0.7 }, { id: 'hulk-grunt', g: 0.8 }, { id: 'c-impact', at: 0.17 }],
+  etb: [{ id: 'hulk-stomp' }, { id: 'hulk-grunt', at: 0.05, g: 0.6 }],
+  damage: [{ id: 'c-impact', max: 0.5 }, { id: 'hulk-stomp', max: 0.5, g: 0.6 }, { id: 'hulk-smash', min: 0.5, max: 0.9 }, { id: 'hulk-smash', min: 0.9 }, { id: 'c-lethal', min: 0.9, g: 0.7 }],
+  block: [{ id: 'hulk-stomp', g: 0.8 }, { id: 'c-block', g: 0.7 }],
+  die: [{ id: 'hulk-rubble' }, { id: 'c-die', g: 0.6 }],
+  land: [{ id: 'hulk-stomp', g: 0.5 }],
+}
 export default p

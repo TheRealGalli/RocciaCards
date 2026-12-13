@@ -1,0 +1,380 @@
+{
+  "formato": "colonna-a-scene",
+  "versione": 2,
+  "stato": "definitivo per le scene rese (MUS10); le altre scene usano il ripiego",
+  "id": "arena-techno",
+  "bpm": 128,
+  "metrica": 4,
+  "sr": 48000,
+  "tonica_midi": 55,
+  "rallenta_semitoni": 0,
+  "formati": [
+    "ogg",
+    "m4a"
+  ],
+  "cartella": "colonna/",
+  "m4a_senza_editlist": {
+    "priming_campioni": 1024,
+    "nota": "decoder che ignorano l'edit list: ciclo in [1024, 1024+campioni_ciclo]"
+  },
+  "lettore": {
+    "file": "src/arena/audio/engine.ts, useArenaAudio.ts (RocciaCards)",
+    "manifesto": "public/audio/arena/techno/colonna.json (file in techno/colonna/)",
+    "ripiego": "se il manifesto techno manca, il lettore usa la colonna vecchia (public/audio/arena/colonna.json: menu e scene per mazzo)"
+  },
+  "scene": {
+    "partita": {
+      "funzione": "l'unica scena: menu (0 → 1), partita a fasi. Livelli: 0 aria sempre; 1 polso + basso (calma); 2 cassa + gancio (combattimento); 3 pericolo (la mia vita ≤ 5, sopra il resto); 4 mio (solo nel mio turno); 5 suo (solo nel turno dell'avversario). I cambi cadono sulla battuta. I momenti grossi = stinger «drop» a tempo.",
+      "battute": 16,
+      "ciclico": true,
+      "sezioni": [
+        "A"
+      ],
+      "ordine_sezioni": "alterna",
+      "ciclo_s": 30,
+      "campioni_ciclo": 1440000,
+      "campioni_ciclo_per_sr": {
+        "44100": 1323000,
+        "48000": 1440000
+      },
+      "strati": [
+        {
+          "id": "aria",
+          "livello": 0,
+          "linea": "atmosfera",
+          "mono": false,
+          "file": {
+            "A": "partita-aria-A"
+          }
+        },
+        {
+          "id": "polso",
+          "livello": 1,
+          "linea": "batteria",
+          "mono": true,
+          "file": {
+            "A": "partita-polso-A"
+          }
+        },
+        {
+          "id": "basso",
+          "livello": 1,
+          "linea": "basso",
+          "mono": true,
+          "file": {
+            "A": "partita-basso-A"
+          }
+        },
+        {
+          "id": "cassa",
+          "livello": 2,
+          "linea": "batteria",
+          "mono": true,
+          "file": {
+            "A": "partita-cassa-A"
+          }
+        },
+        {
+          "id": "gancio",
+          "livello": 2,
+          "linea": "melodia",
+          "mono": false,
+          "file": {
+            "A": "partita-gancio-A"
+          }
+        },
+        {
+          "id": "pericolo",
+          "livello": 3,
+          "linea": "atmosfera",
+          "mono": true,
+          "file": {
+            "A": "partita-pericolo-A"
+          }
+        },
+        {
+          "id": "mio",
+          "livello": 4,
+          "linea": "melodia",
+          "mono": true,
+          "file": {
+            "A": "partita-mio-A"
+          }
+        },
+        {
+          "id": "suo",
+          "livello": 5,
+          "linea": "melodia",
+          "mono": true,
+          "file": {
+            "A": "partita-suo-A"
+          }
+        }
+      ],
+      "cassa_passi": {
+        "A": [
+          0,
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32,
+          36,
+          40,
+          44,
+          48,
+          52,
+          56,
+          60,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          92,
+          96,
+          100,
+          104,
+          108,
+          112,
+          116,
+          120,
+          128,
+          132,
+          136,
+          140,
+          144,
+          148,
+          152,
+          156,
+          160,
+          164,
+          168,
+          172,
+          176,
+          180,
+          184,
+          188,
+          192,
+          196,
+          200,
+          204,
+          208,
+          212,
+          216,
+          220,
+          224,
+          228,
+          232,
+          236,
+          240,
+          244,
+          248,
+          251,
+          252,
+          253,
+          254,
+          255
+        ]
+      },
+      "livelli_max": 5,
+      "lufs": -15,
+      "misure": {
+        "G_db": -9.2,
+        "sezioni": {
+          "A": {
+            "lufs": -15,
+            "picco_vero_db": -1.86,
+            "riduzione_max_db": -0.5,
+            "G_db": -9.2
+          }
+        },
+        "margine_codec_db": -1.5
+      }
+    }
+  },
+  "regia": [
+    {
+      "stato": [
+        "menu",
+        "scelta_mazzo"
+      ],
+      "scena": "partita",
+      "livello": "0 al primo gesto, 1 dopo 8 s; niente strati di turno"
+    },
+    {
+      "stato": [
+        "inizio partita"
+      ],
+      "scena": "partita (continua dal menu senza stacco)",
+      "livello": "1 + strato del turno"
+    },
+    {
+      "stato": [
+        "mio turno"
+      ],
+      "strato": "mio (4) acceso, suo (5) spento, sulla battuta"
+    },
+    {
+      "stato": [
+        "turno avversario"
+      ],
+      "strato": "suo (5) acceso, mio spento"
+    },
+    {
+      "stato": [
+        "combattimento"
+      ],
+      "livello": "2 (cassa + gancio), dagli attaccanti a ~4 s dopo i danni; all'inizio del combattimento il drop (al massimo uno ogni 20 s)"
+    },
+    {
+      "stato": [
+        "momento grosso"
+      ],
+      "stinger": "drop: creatura di valore di mana ≥ 5 che entra, colpo che porta una vita a ≤ 5, colpo letale"
+    },
+    {
+      "stato": [
+        "pericolo"
+      ],
+      "strato": "pericolo (3) acceso con la mia vita ≤ 5"
+    },
+    {
+      "stato": [
+        "vittoria",
+        "sconfitta"
+      ],
+      "stinger": "vittoria / sconfitta (di questa colonna), poi aria a −6 / −9 dB"
+    }
+  ],
+  "passaggi": {
+    "quantizzazione": "livelli e strati di turno sulla battuta (1,875 s), entrate rapide e uscite morbide",
+    "drop": "il lettore spegne tutto tranne l'aria mezza battuta prima della battuta B, fa partire lo stinger drop su B e riaccende gli strati su B + 1 battuta (il beat rientra dopo il tum tum tum)"
+  },
+  "stinger": [
+    {
+      "id": "drop",
+      "file": "stinger-drop",
+      "tipo": "stinger",
+      "anticipo_battute": 0,
+      "punto_s": 0,
+      "linea": "gesti"
+    },
+    {
+      "id": "drop_grande",
+      "file": "stinger-drop_grande",
+      "tipo": "stinger",
+      "anticipo_battute": 0,
+      "punto_s": 0,
+      "linea": "gesti"
+    },
+    {
+      "id": "vittoria",
+      "file": "stinger-vittoria",
+      "tipo": "stinger",
+      "anticipo_battute": 0,
+      "punto_s": 0,
+      "linea": "gesti"
+    },
+    {
+      "id": "sconfitta",
+      "file": "stinger-sconfitta",
+      "tipo": "stinger",
+      "anticipo_battute": 0,
+      "punto_s": 0,
+      "linea": "gesti"
+    },
+    {
+      "id": "cambio",
+      "file": "stinger-cambio",
+      "tipo": "stinger",
+      "anticipo_battute": 0,
+      "punto_s": 0,
+      "linea": "gesti"
+    }
+  ],
+  "note": [],
+  "budget": {
+    "scena_kb_ogg": 1250,
+    "stinger_kb_ogg": "≈ 40–60 l'uno",
+    "bitrate": "Opus 64 kbps stereo / 32 mono; AAC 72 / 40. Stereo solo aria e gancio; gli altri mono.",
+    "nota": "una sola scena per tutta l'Arena (prima: menu 370 kB + scena del mazzo 460 kB)",
+    "memoria_mb": "≈ 70 MB decodificata (8 strati × 30 s, mono a metà)"
+  },
+  "peso_byte": {
+    "ogg": 1429856,
+    "m4a": 1762654
+  },
+  "verifica_lunghezze": {
+    "partita-aria-A": {
+      "atteso": 1440000,
+      "ogg": 1440000,
+      "m4a": 1440000
+    },
+    "partita-polso-A": {
+      "atteso": 1440000,
+      "ogg": 1440000,
+      "m4a": 1440000
+    },
+    "partita-basso-A": {
+      "atteso": 1440000,
+      "ogg": 1440000,
+      "m4a": 1440000
+    },
+    "partita-cassa-A": {
+      "atteso": 1440000,
+      "ogg": 1440000,
+      "m4a": 1440000
+    },
+    "partita-gancio-A": {
+      "atteso": 1440000,
+      "ogg": 1440000,
+      "m4a": 1440000
+    },
+    "partita-pericolo-A": {
+      "atteso": 1440000,
+      "ogg": 1440000,
+      "m4a": 1440000
+    },
+    "partita-mio-A": {
+      "atteso": 1440000,
+      "ogg": 1440000,
+      "m4a": 1440000
+    },
+    "partita-suo-A": {
+      "atteso": 1440000,
+      "ogg": 1440000,
+      "m4a": 1440000
+    },
+    "stinger-drop": {
+      "atteso": 210160,
+      "ogg": 210160,
+      "m4a": 210160
+    },
+    "stinger-drop_grande": {
+      "atteso": 210160,
+      "ogg": 210160,
+      "m4a": 210160
+    },
+    "stinger-vittoria": {
+      "atteso": 324160,
+      "ogg": 324160,
+      "m4a": 324160
+    },
+    "stinger-sconfitta": {
+      "atteso": 348160,
+      "ogg": 348160,
+      "m4a": 348160
+    },
+    "stinger-cambio": {
+      "atteso": 162160,
+      "ogg": 162160,
+      "m4a": 162160
+    }
+  }
+}

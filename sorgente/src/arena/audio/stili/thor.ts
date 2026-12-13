@@ -29,4 +29,15 @@ const p: Profile = {
     resolve(v, _p, k) { crackle(v, 0.035 * gk(k), 2, 0.02) },
   },
 }
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'thor-crackle' }, { id: 'c-cast', g: 0.5 }],
+  attack: [{ id: 'thor-throw' }, { id: 'thor-lightning', at: 0.15, g: 0.8 }],
+  damage: [{ id: 'thor-lightning' }, { id: 'thor-hammer', min: 0.45 }, { id: 'thor-thunder', min: 0.75, at: 0.05, g: 0.8 }],
+  etb: [{ id: 'thor-hammer', g: 0.7 }, { id: 'thor-crackle', g: 0.5 }],
+  block: [{ id: 'thor-hammer', g: 0.8 }],
+  die: [{ id: 'thor-thunder', g: 0.7 }, { id: 'c-die', g: 0.5 }],
+  resolve: [{ id: 'thor-crackle', g: 0.6 }, { id: 'c-resolve', g: 0.7 }],
+  lifeloss: [{ id: 'thor-thunder', g: 0.5 }, { id: 'c-lifeloss' }],
+}
 export default p

@@ -1,87 +1,79 @@
 # Arena · colonna sonora ed effetti
 
 La musica e gli effetti dell'Arena (`?arena`). La musica si scrive come **dati** e si rende con l'officina di
-`~/Desktop/Beat Superpersona` (lo stesso metodo dei beat e delle colonne dei film CSD Station). Gli effetti sono
-**sintesi WebAudio al volo**, un profilo per stile di mazzo.
+`~/Desktop/Beat Superpersona` (`colonna.mjs`). Dal 13/12/2026 c'è **una colonna techno unica** (hard techno / hardtekk,
+`brani/arena-techno`) che cambia con le **fasi della partita**, non col mazzo. La colonna vecchia per mazzo (`brani/arena`,
+120 BPM, una scena per mazzo + menu) resta come **ripiego** finché la nuova non è pubblicata. Effetti: vedi §5 e `SFX.md`.
 
-## 1. Da dove viene (cosa c'era sul Desktop)
-
-- **Beat Superpersona** (`LEGGIMI.md`): `officina.mjs` rende un brano JSON in strati in ciclo perfetto, `colonna.mjs` rende
-  una colonna a **scene** scritta da più agenti (una **linea** ciascuno, la partitura è del direttore), con master per scena
-  (LUFS, picco vero, curva di limitazione condivisa fra gli strati), verifica della cucitura, rapporto per scena, codifica
-  Opus/AAC e manifesto `colonna.json` per il lettore. Motore in `lib/` (voci sintetiche e campionate, effetti), campioni CC0
-  in `campioni/` (più il pianoforte Salamander CC BY, **non usato qui**).
-- **video e slide / CSD Station**: le colonne dei film sono partiture Tone.js (`sistema/film/colonna-base.js`: `whoosh`, `riser`,
-  `boom`, `crash`, `metallo`, `scatto`, piano) rese offline e mixate in Python (`progetti/*/audio/*.py`); `sound.py` della
-  Station è sound design sintetizzato puro. Da lì viene il **vocabolario degli effetti** (soffi, tonfi, metalli, scatti,
-  campane) che qui è tradotto in WebAudio in tempo reale (`synth.ts`).
-
-## 2. Architettura
+## 1. Architettura
 
 ```
-Beat Superpersona/brani/arena/partitura.json      direttore: tempo, accordi, motivi m_*, scene, linee, regia, budget
-Beat Superpersona/brani/arena/linee/<linea>.json  una per agente: strumenti, pattern, strati (e stinger per «esiti»)
-        │  node colonna.mjs brani/arena --scena <id> --uscita <public/audio/arena>
+Beat Superpersona/brani/arena-techno/partitura.json      direttore: tempo, giro, gancio, kit, scena «partita», linee, regia
+Beat Superpersona/brani/arena-techno/linee/<linea>.json  una per agente: batteria, basso, melodia, atmosfera, gesti (+ firme, facoltativa)
+Beat Superpersona/brani/arena-techno/compiti/*.md        i compiti degli agenti di fase 2 (comune.md + uno per linea)
+        │  node colonna.mjs brani/arena-techno --scena partita,stinger --uscita <public/audio/arena/techno>
         ▼
-public/audio/arena/colonna.json                   manifesto (scene rese, strati, livelli, stinger)
-public/audio/arena/colonna/<scena>-<strato>-A.ogg|m4a, stinger-<id>.ogg|m4a
+public/audio/arena/techno/colonna.json                   manifesto (scena partita, strati, livelli, stinger)
+public/audio/arena/techno/colonna/partita-<strato>-A.ogg|m4a, stinger-<id>.ogg|m4a
+public/audio/arena/colonna.json + colonna/               colonna vecchia (ripiego)
         ▼
 src/arena/audio/
-  engine.ts          AudioContext unico, primo gesto, scene a strati, dissolvenze, ducking, stinger, voci SFX
-  useArenaAudio.ts   aggancio React: menu / partita, stato → livello, ripiego degli effetti da g.fx, suoni d'interfaccia
-  sfx.ts             ricette base per tipo di mossa + suoni d'interfaccia + tabella del ducking
-  synth.ts           attrezzi: tone, noise, bell (FM), boom, arp, riverbero, bitcrush
-  stili/<stile>.ts   profilo sonoro di un mazzo (tonica, timbro, tocchi firmati), stili/index.ts il registro
+  engine.ts          AudioContext unico, primo gesto, strati (livello / pericolo / turno / firme), drop a tempo, stinger, ducking, voci SFX
+  useArenaAudio.ts   aggancio React: menu / partita, stato → livello, turno, drop, firme; ripiego degli effetti da g.fx
+  sfx.ts, sfxBank.ts, synth.ts, stili/   effetti (vedi SFX.md)
   settings.ts        preferenze Musica / Effetti in localStorage (`rc-arena-audio`)
   AudioButton.tsx    pulsante altoparlante + pannellino; monta l'aggancio (unico punto toccato in GameScreen e DeckSelect)
 ```
 
-Montaggio: `<ArenaAudioButton menu />` nell'intestazione della scelta dei mazzi, `<ArenaAudioButton game={{ g, version, me: setup.me }} />`
-nell'intestazione della partita. Niente altro in quei file.
+## 2. La colonna techno
 
-## 3. Identità musicale per mazzo
+- **128 BPM** (720000/128 = 5625 campioni per sedicesimo), 4/4, **Sol minore** (tonica 55: il kit SP-hardtekk-v2 e il kick
+  Trillium sono intonati su Sol). Una scena, **`partita`**, **16 battute = ciclo di 30 s**, sezione `A`.
+- Giro, un accordo per battuta: `i i bVI bVI bIII bIII bVII bVII | i i bVI bVI iv iv v v` (Solm Mib Sib Fa | Solm Mib Dom Rem).
+  Niente V maggiore né bII: qualunque motivo in Sol minore pentatonica sta sopra ogni battuta.
+- Gancio del combattimento: il laserone suona `m_g1…m_g16` (dal gancio di «Le antenne», stesso giro i bVI bIII bVII).
+- Timbri: campioni veri (kit **SP-hardtekk-v2** di Carlo, kick **Trillium**, VCSL / VSCO-2 / body_percussion CC0) e patch
+  Surge XT campionate. Voci sintetiche del motore solo dentro una `pila`.
 
-Tutte le scene: **120 BPM** (720000/120 = 6000 campioni per sedicesimo), 4/4, **8 battute = ciclo di 16 s**, sezione `A`.
-Il tempo è unico (l'officina a scene ne vuole uno) ma il *feel* cambia: mezzo tempo (sente 60), galoppo in terzine (griglia
-`t12:`), swing. La **tonalità è del mazzo**: gli accordi in partitura sono numeri romani relativi, ogni traccia mette la tonica
-con `ottava_midi` (in `scene[].chiave`: `basso_midi`, `pad_midi`, `lead_midi`). Le melodie sono in semitoni dalla tonica.
+| strato | livello | linea | contenuto (bozza del direttore) | quando suona |
+|---|---|---|---|---|
+| `aria` | 0 | atmosfera | violoncelli e viole veri, pad caldo Surge, bordone SP (stereo) | sempre; resta da sola nel silenzio del drop |
+| `polso` | 1 | batteria | charleston, shaker, tok e click a 3-3-2 | calma e oltre |
+| `basso` | 1 | basso | rotolante in levare, 808 SP + E-Bass Surge, sidechain | calma e oltre |
+| `cassa` | 2 | batteria | Trillium corto + corpo SP, Trillium lungo sugli uno di frase, clap, aperti, rullata | combattimento |
+| `gancio` | 2 | melodia | laserone + supersaw Surge sul gancio (stereo) | combattimento |
+| `pericolo` | 3 | atmosfera | tremolo di violoncelli (Sol, Re), battito di grancassa | la mia vita ≤ 5, sopra il resto |
+| `mio` | 4 | melodia | campana sull'uno, «pium» tum tum tum sulle 2-3-4 | solo nel MIO turno |
+| `suo` | 5 | melodia | ostinato scuro di hoove Surge a 3-3-2 + tom | solo nel turno dell'AVVERSARIO |
 
-| scena | tonalità | feel | strumenti | motivo (`m_*`) | stato |
-|---|---|---|---|---|---|
-| menu | La minore | dritto, cresce 0→1→2 | pad di seghe larghe, arpeggio FM in eco, sub, shaker, cassa morbida, sigla | `m_arena` 0-7-12-10-7-3-5 | **resa** |
-| stark | Mi minore | sedicesimi synth-rock | pad tagliato a ottavi, arpeggio FM «repulsore», basso a sega pulsante, cassa 4/4; pericolo: allarme HUD | `m_stark` | **resa** |
-| doom | Do frigio | mezzo tempo regale | organo a quadre, campana da cattedrale, timpani, coro «o» | `m_doom` | da scrivere |
-| hulk | Re minore (quinte vuote) | mezzo tempo pesante | 808 saturo col glide, tom, ottoni che ringhiano; pericolo: battito | `m_hulk` | **resa** |
-| thor | La minore eolio | galoppo in terzine | corni, arpa FM in terzine, timpani, tuono; pericolo: tuono che rotola | `m_thor` | **resa** |
-| hydra | Sib minore col tritono | marcia militare | rullante militare, bordone, sibilo, ottoni bassi | `m_hydra` | da scrivere |
-| shield | Sol minore | ostinato spy | basso stoppato, sonar FM, hat, chitarra spy (quadra filtrata) | `m_shield` | da scrivere |
-| thanos | Do# minore | lentissimo (accordi da 2 battute) | bordone sub, coro «a», campane cosmiche, passi del Titano | `m_thanos` | da scrivere |
-| thunderbolts | Si minore | ottavi punk | basso a quadra distorta, lead saturato, rullante 2 e 4; pericolo: scariche | `m_thunderbolts` | da scrivere |
-| witch | Fa# minore armonico | valzer in terzine | campane FM stonate, arpeggio in terzine, pad che si deforma, carillon sitcom | `m_witch` | da scrivere |
-| cap | Sib maggiore | marcia | fanfara di ottoni, rullante da parata, piatti | `m_cap` | da scrivere |
-| wakanda | Fa minore pentatonico | poliritmo 3 contro 4 | marimba FM, tamburi parlanti, shaker, ronzio del vibranio | `m_wakanda` | da scrivere |
-| quantum | Re lidio | sedicesimi frizzanti | arpeggi a bolle, pizzichi che scivolano, basso elastico | `m_quantum` | da scrivere |
-| ultron | Mib minore | industriale | arpeggio a quadra con bitcrush, metalli, basso granuloso | `m_ultron` | da scrivere |
-| kitchen | Sol# minore | boom-bap, swing 0,14 | Rhodes FM scuro, cassa/rullante boom-bap, sirena lontana | `m_kitchen` | da scrivere |
+Stinger della colonna: **`drop`** (il gesto firma dell'hardtekk: BOOM + campana sull'uno, tum tum tum di laserone duro +
+«pium» Trillium sulle 2-3-4), **`vittoria`** (boom + campana, laserone che sale Sol Sib Re Sol, accordo pieno),
+**`sconfitta`** (laserone che scende, subdrop, archi).
 
-Una scena non ancora resa suona la **sigla del menu** come ripiego (il lettore lo fa da solo).
+Firme dei mazzi (**facoltative, fase successiva**): scene `firma_<mazzo>` della stessa colonna, uno strato mono di 16
+battute col motivo `mf_<mazzo>_a b` (Sol minore pentatonica). Il lettore le aggiunge se esistono (§3); oggi nessuna è resa.
 
-## 4. Strati e stati di gioco
+## 3. Fasi di gioco → musica (il lettore)
 
-Ogni scena di mazzo ha cinque strati, sempre con questi nomi (il lettore è generico):
+| fase | che cosa fa il lettore |
+|---|---|
+| menu / scelta del mazzo | `partita` a livello 0 (aria) al primo gesto, 1 dopo 8 s, a 16 s il **drop** e livello 2. Niente strati di turno |
+| inizio partita | la stessa riproduzione continua **senza stacco**: livello 1 + strato del turno |
+| mio turno / turno dell'avversario | `mio` (4) o `suo` (5) acceso, l'altro spento, sulla battuta |
+| combattimento | livello 2 (cassa + gancio) dagli attaccanti dichiarati a ~4 s dopo i danni; all'inizio il **drop** (al massimo uno ogni 20 s) |
+| momenti grossi | **drop**: una creatura di valore di mana ≥ 5 che entra, l'avversario che scende a ≤ 5 vita (al massimo uno ogni 12 s) |
+| pericolo | `pericolo` (3) acceso con la mia vita ≤ 5 |
+| fine | stinger `vittoria` / `sconfitta` della colonna techno (ripiego: quelli vecchi, poi un arpeggio sintetizzato); poi resta l'aria a −6 / −9 dB |
 
-| strato | livello | contenuto | quando suona |
-|---|---|---|---|
-| `<id>_aria` | 0 | pad, droni, atmosfera (stereo) | sempre (anche a fine partita, attenuato) |
-| `<id>_polso` | 1 | arpeggio, percussioni leggere (mono) | calma |
-| `<id>_basso` | 1 | basso (mono) | calma |
-| `<id>_lotta` | 2 | batteria piena + motivo del mazzo (stereo) | combattimento: dagli attaccanti dichiarati a ~4 s dopo i danni |
-| `<id>_pericolo` | 3 | tensione (allarme, battito, tuono) (mono) | **la tua vita ≤ 5**, sopra il livello corrente |
-
-Menu: `menu_aria` 0, `menu_polso` 1, `menu_basso` 1, `menu_gancio` 2; parte a 0 al primo gesto, 1 dopo 8 s, 2 dopo 16 s.
-Fine partita: stinger `vittoria` (La maggiore che sale, cita la sigla) o `sconfitta` (la sigla capovolta che si spegne);
-poi resta l'aria del mazzo a −6 / −9 dB. Cambi di livello sulla battuta (2 s), entrate rapide, uscite morbide; cambio di
-scena con dissolvenza incrociata di 1,2 s. La musica non si ferma fra scelta dei mazzi e partita; esce dall'Arena → stop.
+- **Niente stacchi**: tutti gli strati partono insieme e girano sempre; i cambi sono guadagni sulla **battuta** successiva
+  (entrata 60 ms, uscita 0,4 s). Fra menu e partita la riproduzione non riparte.
+- **Drop** (`arenaAudio.drop()`): sull'«uno» B a almeno 0,35 s: da B − ½ battuta tutto tace tranne l'aria; su B parte lo
+  stinger `drop`; su B + 1 battuta gli strati tornano al livello voluto (anche se nel frattempo è cambiato). Se lo stinger
+  non è ancora decodificato o c'è già un drop in corso, non fa niente.
+- **Firme** (se rese): la mia a 1 quando attacco io; quando attacca l'avversario la sua a 1 e la mia a 0,6; la sua anche per
+  ~8 s dopo una sua magia di valore di mana ≥ 4. La firma dell'avversario parte **2 battute avanti**: domanda e risposta.
+- **Ripiego**: se `techno/colonna.json` manca o non ha la scena `partita`, si usa la colonna vecchia (scena del mio mazzo,
+  sigla del menu), con i livelli 0–3 di prima.
 
 ## 5. Effetti (SFX)
 
@@ -125,76 +117,69 @@ scheda è nascosta. La musica è decodificata da `decodeAudioData` (fuori dal th
 
 ## 6. Volumi e loudness
 
-- Scene: −16 LUFS sulla somma piena (tutti gli strati), picco vero −1,5 dBTP, margine codec −1,5 dB → nei file ≈ −17,5 LUFS.
-  In calma (livelli 0–1) la scena suona ≈ 5–7 dB sotto il pieno: il combattimento si sente arrivare.
-- Stinger: vittoria −14, sconfitta −16 LUFS.
+- Master della scena: −15 LUFS sulla somma di **tutti** gli strati (compresi `mio` + `suo` + `pericolo`, che non suonano mai
+  tutti insieme), picco vero −1,5 dBTP, margine codec −1,5 dB. Combinazioni reali nei file (`brani/arena-techno/misura.mjs`):
+  menu (solo aria) −27,0 · calma −22,7 / −22,4 (mio / suo) · combattimento −17,0 · caso peggiore −16,8 LUFS; picco vero
+  ≤ −3,8 dBTP. Il combattimento si sente arrivare (+5,5 dB).
+- Stinger: drop −16,5, vittoria −15,5, sconfitta −17,5 LUFS (nei file).
 - Lettore: musica 50 % (curva al quadrato ≈ −12 dB × 0,9), effetti 75 %, compressore leggero sul master (−10 dB, 4:1).
-  Si parte **acceso ma basso**, solo dopo il primo gesto. Preferenze in `localStorage.rc-arena-audio`.
-- Regole di mix (dal rapporto dell'officina): sub ≤ 30 % della somma (i portatili non lo riproducono e il master lo paga),
-  cucitura ≤ 1e-5 (riverberi ≤ 2,8 s con preroll di 2 battute), nessun avviso nel `rapporto.md`.
+  Si parte acceso ma basso, solo dopo il primo gesto.
+- Regole di mix: sub ≤ 30 % della somma (oggi 26,5 %), cucitura ≤ 1e-5, nessun avviso nel `rapporto.md` (oggi nessuno).
 
 ## 7. Formati, pesi, caricamento
 
-- Opus in Ogg 64 kbps stereo / 32 mono, AAC in m4a 72 / 40 (Safari senza Opus). Il lettore sceglie con `canPlayType`.
-  Per l'AAC senza edit list salta i 1024 campioni di priming (`loopStart`).
-- Peso misurato: scena di mazzo ≈ 460 kB ogg (≈ 500 kB m4a), menu ≈ 370 kB, ogni stinger ≈ 53 kB. Quindici scene ≈ 7 MB
-  per formato su disco, ma un giocatore ne scarica **due**: menu (dopo il primo gesto) e il suo mazzo (all'avvio della
-  partita), più uno stinger. Prima del primo gesto: zero byte.
-- Memoria: una scena decodificata ≈ 25 MB (5 strati × 16 s, i mono a metà), due durante la dissolvenza; le altre si liberano.
+- Opus in Ogg 64 kbps stereo / 32 mono, AAC in m4a 72 / 40 (Safari). Il lettore sceglie con `canPlayType`; per l'AAC senza
+  edit list salta i 1024 campioni di priming.
+- Peso: la scena `partita` ≈ 1,2 MB ogg (aria e gancio stereo ≈ 245 kB l'uno, sei strati mono ≈ 105–125 kB), 1,5 MB m4a;
+  stinger 36–60 kB. È **l'unico download musicale** dell'Arena (prima: menu 370 kB + scena del mazzo 460 kB), dopo il primo
+  gesto. Memoria decodificata ≈ 60 MB (8 strati × 30 s, stereo a 48 kHz).
 
 ## 8. Licenze
 
-Le scene rese finora sono **solo sintesi** (voci `synth`, `fm`, `cassa`, `b808`, `hat`, `clap`, `rullante`, `impatto`,
-`piatto` dell'officina): nessun campione, nessun credito dovuto. Le linee possono usare i pacchetti **CC0** di
-`Beat Superpersona/campioni/` (VCSL, VSCO-2 CE, body_percussion), che non chiedono attribuzione. **Vietato** il pianoforte
-Salamander (CC BY 3.0): imporrebbe un credito nel sito. Nessun download di campioni dalla rete. Gli effetti sono codice.
+- Kit **SP-hardtekk-v2**: suoni di Carlo, fatti a codice (`drumkit/fabbrica_v2_*.py`).
+- Kick **«HARDTEKK - KICK» di TRILLIUM HARDTEKK** (`campioni/pium-trillium/`, versioni intonate su Sol1, corta e «pium»):
+  **licenza ignota**, origine prima sconosciuta (remake FL gratuiti). **Carlo ne autorizza esplicitamente l'uso nei suoi
+  brani e nel suo sito** (decisione del 13/12/2026, vedi `campioni/pium-trillium/PROVENIENZA.md`); non va nel drum kit da vendere.
+- VCSL, VSCO-2 CE, body_percussion: CC0. Surge XT: patch di fabbrica campionate (il suono reso non è coperto dalla GPL).
+- **Vietati**: pianoforte Salamander e ogni sorgente CC BY (imporrebbe un credito nel sito); kit scaricati da terzi.
 
-## 9. Come si rende (per gli agenti di linea)
+## 9. Come si rende
 
 ```sh
 cd ~/Desktop/Beat\ Superpersona
-node colonna.mjs brani/arena --scena doom                     # prova: WAV in resa/arena-colonna/doom/, rapporto.md
-node colonna.mjs brani/arena --scena doom --uscita "$HOME/Desktop/Roccia Industries/RocciaCards/sorgente/public/audio/arena"
+node colonna.mjs brani/arena-techno --scena partita              # prova: WAV in resa/arena-techno/partita/, rapporto.md (≈ 1 min)
+node colonna.mjs brani/arena-techno --scena stinger              # solo drop / vittoria / sconfitta
+node brani/arena-techno/misura.mjs                               # LUFS delle combinazioni come le sente il giocatore
+node colonna.mjs brani/arena-techno --scena partita,stinger --uscita "$HOME/Desktop/Roccia Industries/RocciaCards/sorgente/public/audio/arena/techno"
 ```
 
-- Scrivete **solo** `brani/arena/linee/<mazzo>.json` (linea = id del mazzo) e solo gli strati `<mazzo>_aria|polso|basso|lotta|pericolo`.
-  Nomi di strumenti e pattern col prefisso del mazzo (es. `dm_organo`), altrimenti la fusione si ferma. Modello: `linee/stark.json`.
-- Sequenze: `"sequenza": { "<mazzo>": { "A": [8 nomi di pattern] } }`; accordi e tonica già in partitura (`scene[].chiave`).
-- Una resa dura ≈ 2–3 min (5 min se ne girano tre insieme). Controllate `resa/arena-colonna/<mazzo>/rapporto.md`: avvisi
-  vuoti, sub < 30 %, cucitura < 1e-5, LUFS da solo dei livelli 0–1 non più di 8 dB sotto `lotta`.
-- Il manifesto si riscrive a ogni `--uscita` guardando i file presenti: a fine giro **una** resa finale veloce
-  (`--scena menu,stinger --uscita …`, ≈ 30 s dalla cache) rimette in `colonna.json` tutte le scene rese.
+`--uscita` scrive `<dir>/colonna/` e `<dir>/colonna.json`: per questo la colonna techno ha la sua cartella `techno/` e non
+tocca il manifesto vecchio. `colonna.mjs` accetta anche un **elenco** di casse di riferimento in `sidechain` (una per scena:
+si tengono solo quelle già scritte, e la cache di uno strato dipende solo dalla cassa della sua scena).
 
 ## 10. Pubblicazione: attenzione
 
-`pubblica.sh` copia nella radice solo `dist/assets` e `dist/index.html`. I file di `public/audio/arena/` finiscono in
-`dist/audio/arena/` ma **non** arrivano nella radice pubblicata (come `fonts/` e `img/`, che stanno già nella radice).
-Prima di pubblicare va copiata la cartella (una riga in `pubblica.sh`, da decidere dal direttore):
+`pubblica.sh` copia nella radice solo `dist/assets` e `dist/index.html`. I file di `public/audio/arena/` (colonna vecchia,
+`techno/`, `sfx/`) finiscono in `dist/audio/arena/` ma **non** arrivano nella radice pubblicata. Prima di pubblicare va
+copiata la cartella (una riga in `pubblica.sh`, da decidere dalla sessione principale):
 
 ```sh
 rm -rf audio && cp -R sorgente/dist/audio ./audio
 ```
 
-Senza, in produzione la musica tace (il lettore non trova `colonna.json` e resta muto) mentre gli effetti funzionano.
+## 11. Lavoro rimasto (fase 2)
 
-## 11. Lavoro rimasto (fan-out)
+Cinque agenti in parallelo, ognuno possiede **solo** il suo file di linea (compiti in `Beat Superpersona/brani/arena-techno/compiti/`,
+regole comuni in `comune.md`):
 
-Ogni agente possiede **esattamente** i file indicati; nessuno tocca partitura, motore o file altrui.
-
-| agente | lavoro | file posseduti |
+| agente | compito | file posseduto |
 |---|---|---|
-| 1 | scena **doom** + rifinitura SFX doom | `Beat Superpersona/brani/arena/linee/doom.json`, `src/arena/audio/stili/doom.ts` |
-| 2 | scena **hydra** + SFX | `linee/hydra.json`, `stili/hydra.ts` |
-| 3 | scena **shield** + SFX | `linee/shield.json`, `stili/shield.ts` |
-| 4 | scena **thanos** + SFX | `linee/thanos.json`, `stili/thanos.ts` |
-| 5 | scena **thunderbolts** + SFX | `linee/thunderbolts.json`, `stili/thunderbolts.ts` |
-| 6 | scena **witch** + SFX | `linee/witch.json`, `stili/witch.ts` |
-| 7 | scena **cap** + SFX | `linee/cap.json`, `stili/cap.ts` |
-| 8 | scena **wakanda** + SFX | `linee/wakanda.json`, `stili/wakanda.ts` |
-| 9 | scena **quantum** + SFX | `linee/quantum.json`, `stili/quantum.ts` |
-| 10 | scena **ultron** + SFX | `linee/ultron.json`, `stili/ultron.ts` |
-| 11 | scena **kitchen** + SFX | `linee/kitchen.json`, `stili/kitchen.ts` |
-| 12 | rifinitura delle scene già rese (stark, hulk, thor, menu: più presenza 2–5 kHz, seconda sezione B facoltativa) e dei loro SFX; ascolto comparato di tutti i profili | `linee/stark.json`, `linee/hulk.json`, `linee/thor.json`, `linee/menu.json`, `linee/esiti.json`, `stili/stark.ts`, `stili/hulk.ts`, `stili/thor.ts`, `stili/menu.ts`, `src/arena/audio/sfx.ts` (solo ricette base) |
+| batteria | cassa (più suoni, non solo Trillium) e polso, variazioni alle battute 8 e 16 | `linee/batteria.json` |
+| basso | basso rotolante «vivo ma non guasto» | `linee/basso.json` |
+| melodia | gancio del laserone, strati del turno `mio` e `suo` | `linee/melodia.json` |
+| atmosfera | aria (anche menu) e pericolo | `linee/atmosfera.json` |
+| gesti | stinger drop / vittoria / sconfitta (+ proposta `cambio`) | `linee/gesti.json` |
 
-Dopo il giro, la sessione principale: resa finale del manifesto (§9), `npx tsc -p tsconfig.app.json --noEmit | grep arena`,
-`npm run build`, prova nel browser, decisione su `pubblica.sh` (§10).
+Poi la sessione principale: una resa finale con `--uscita` (§9), `misura.mjs`, `npx tsc -p tsconfig.app.json --noEmit | grep arena`,
+`npx vite build`, prova nel browser, decisione su `pubblica.sh` (§10). Fase successiva facoltativa: la linea `firme`
+(14 firme di mazzo, motivi `mf_*` già in partitura; il lettore le suona già se esistono).

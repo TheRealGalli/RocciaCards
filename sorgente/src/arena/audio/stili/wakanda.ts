@@ -1,7 +1,7 @@
 /* Wakanda Throne (Black Panther) · Fa minore pentatonico. Marimba FM, tamburi parlanti (tonfi intonati che salgono
    e scendono), ronzio del vibranio (seno grave col vibrato) che assorbe l'energia e la restituisce. */
 import { bell, noise, st, tone, type Voice } from '../synth'
-import type { Profile } from '../sfx'
+import { DMG, type Profile } from '../sfx'
 
 /** marimba: FM a rapporto 4, indice che cade subito (legno) */
 const marimba = (v: Voice, f: number, g: number, delay = 0, pan = 0) => bell(v, { f, ratio: 4, index: 0.9, d: 0.32, g, delay, pan, rev: 0.25 })
@@ -36,5 +36,16 @@ const p: Profile = {
     // terra: un tamburo parlante grave e morbido
     land(v, p, k) { parla(v, p.root / 2, 3, 0.07 * k) },
   },
+}
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'wakanda-marimba' }, { id: 'c-cast', g: 0.5 }],
+  resolve: [{ id: 'wakanda-marimba' }],
+  etb: [{ id: 'wakanda-drum' }, { id: 'wakanda-vibranium', g: 0.5 }],
+  attack: [{ id: 'wakanda-claw' }, { id: 'wakanda-roar', g: 0.6 }],
+  block: [{ id: 'wakanda-vibranium' }],
+  damage: [{ id: 'wakanda-claw', g: 0.6 }, ...DMG],
+  lifegain: [{ id: 'wakanda-vibranium', g: 0.5 }, { id: 'c-lifegain' }],
+  land: [{ id: 'wakanda-drum', g: 0.6 }, { id: 'c-land', g: 0.6 }],
 }
 export default p

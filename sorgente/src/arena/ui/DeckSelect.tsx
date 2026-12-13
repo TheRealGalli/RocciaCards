@@ -7,6 +7,7 @@ import { ARENA_DECKS, deckById } from '../data/decks'
 import { ArenaMark } from '../../sections/Nav'
 import { themeVars } from './cards'
 import ArenaBackdrop from './bg/ArenaBackdrop'
+import DeckBackdrop from './DeckBackdrop'
 import ArenaAudioButton from '../audio/AudioButton'
 
 const ProductBox = lazy(() => import('../../sections/ProductBox'))
@@ -50,10 +51,11 @@ export default function DeckSelect({ pick, onPick, onStart, onExit }: { pick: Pi
   const slotBtn = (s: Slot) => {
     const d = deckById(pick[s])
     return (
-      <button type="button" className={'ar-slotpick' + (slot === s ? ' is-on' : '')} onClick={() => setSlot(s)} aria-pressed={slot === s} style={d ? themeVars(d.id) : undefined}>
-        <small>{s === 'me' ? 'Il tuo mazzo' : 'Avversario (bot)'}</small>
+      <button type="button" className={'ar-slotpick has-bd' + (slot === s ? ' is-on' : '')} onClick={() => setSlot(s)} aria-pressed={slot === s} aria-label={s === 'me' ? 'Il tuo mazzo' : 'Avversario (bot)'} style={d ? themeVars(d.id) : undefined}>
+        {d && <DeckBackdrop deck={d.id} focus="right" scale={0.5} boost={3} />}
+        {s === 'opp' && <small>Avversario (bot)</small>}
         <MiniBox d={d} small />
-        <span className="ar-slotpick-n"><b>{d ? d.name : 'Casuale'}</b><i>{d ? `${d.hero} · ${d.colors}` : 'Un mazzo a sorpresa'}</i></span>
+        <span className="ar-slotpick-n"><b>{d ? d.name : 'Casuale'}</b>{s === 'me' && d && <i>{d.hero} · {d.colors}</i>}</span>
       </button>
     )
   }
@@ -98,12 +100,12 @@ export default function DeckSelect({ pick, onPick, onStart, onExit }: { pick: Pi
             {ARENA_DECKS.map((d, i) => (
               <button key={d.id} type="button" role="option" aria-selected={cur === d.id} className={'ar-tile' + (cur === d.id ? ' is-on' : '') + (pick[slot === 'me' ? 'opp' : 'me'] === d.id ? ' is-other' : '')} style={{ ...themeVars(d.id), '--i': i } as CSSProperties} onClick={() => choose(d.id)}>
                 <MiniBox d={d} />
-                <span className="ar-tile-n"><b>{d.name}</b><i>{d.hero} · {d.colors}</i></span>
+                <span className="ar-tile-n"><b>{d.name}</b></span>
               </button>
             ))}
             <button type="button" role="option" aria-selected={cur === 'random'} className={'ar-tile' + (cur === 'random' ? ' is-on' : '')} onClick={() => choose('random')}>
               <MiniBox />
-              <span className="ar-tile-n"><b>Casuale</b><i>a sorpresa</i></span>
+              <span className="ar-tile-n"><b>Casuale</b></span>
             </button>
           </div>
         </div>

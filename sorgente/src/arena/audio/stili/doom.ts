@@ -1,6 +1,6 @@
 /* Doom Reigns (Dottor Destino) · Do frigio. Regale e cupo: organo, gong, rune verdi di stregoneria latveriana e armatura di ferro. */
 import { arp, bell, boom, noise, tone } from '../synth'
-import type { Profile } from '../sfx'
+import { DMG, type Profile } from '../sfx'
 const p: Profile = {
   root: 130.81, wave: 'square', chord: [0, 1, 7, 12], noise: 'pink', metal: 1.41, grit: 0.2, space: 0.45, bright: 7000, weight: 1.1,
   extra: {
@@ -29,5 +29,18 @@ const p: Profile = {
     // l'ingresso del sovrano: colpo di timpano grave
     etb(v, p, k) { boom(v, { f: p.root, f2: p.root / 2, d: 0.5, g: 0.18 * k, rev: 0.35 }) },
   },
+}
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'doom-hex' }],
+  resolve: [{ id: 'doom-gong', g: 0.8 }],
+  etb: [{ id: 'doom-armor' }, { id: 'doom-organ', at: 0.05, g: 0.6 }],
+  attack: [{ id: 'c-whoosh', g: 0.6 }, { id: 'doom-blast', at: 0.1 }],
+  block: [{ id: 'doom-armor' }],
+  damage: [{ id: 'doom-blast', g: 0.7 }, ...DMG],
+  die: [{ id: 'doom-gong', g: 0.7 }, { id: 'c-die' }],
+  reveal: [{ id: 'doom-organ' }],
+  countered: [{ id: 'doom-hex', g: 0.6 }, { id: 'c-countered' }],
+  exile: [{ id: 'doom-hex', g: 0.7 }, { id: 'c-exile', g: 0.7 }],
 }
 export default p

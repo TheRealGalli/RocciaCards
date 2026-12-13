@@ -1,7 +1,7 @@
 /* S.H.I.E.L.D. · Sol minore. Spionaggio tattico: radio che gracchia, sonar in eco, otturatori, colpi silenziati,
    spazzata del radar, raffica di dati cifrati. Timbro asciutto e preciso (quadra filtrata, poco riverbero). */
 import { bell, noise, tone } from '../synth'
-import type { Profile } from '../sfx'
+import { DMG, type Profile } from '../sfx'
 
 /** ping del sonar: campana FM quasi pura con tre ritorni d'eco che calano (dal centro verso i lati) */
 const sonar = (v: Parameters<typeof bell>[0], f: number, g: number, delay = 0) => {
@@ -49,5 +49,17 @@ const p: Profile = {
       tone(v, { f: 880, type: 'square', d: 0.1, g: 0.02 * k, lp: 2500, delay: 0.17 })
     },
   },
+}
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'shield-radio' }, { id: 'c-cast', g: 0.5 }],
+  resolve: [{ id: 'shield-sonar' }],
+  etb: [{ id: 'shield-jet', g: 0.7 }, { id: 'c-land', at: 0.1, g: 0.6 }],
+  attack: [{ id: 'c-whoosh', g: 0.4 }, { id: 'shield-silenced' }],
+  block: [{ id: 'shield-shutter' }, { id: 'c-block', g: 0.7 }],
+  reveal: [{ id: 'shield-sonar' }, { id: 'c-reveal', g: 0.5 }],
+  counter: [{ id: 'shield-radio', g: 0.8 }],
+  token: [{ id: 'shield-shutter' }],
+  damage: [{ id: 'shield-silenced' }, ...DMG],
 }
 export default p

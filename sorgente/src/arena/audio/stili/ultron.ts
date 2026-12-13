@@ -24,4 +24,16 @@ const p: Profile = {
     token(v, p, k) { tone(v, { f: p.root * 2, f2: p.root * 6, glide: 0.08, type: 'square', d: 0.1, g: 0.05 * k, lp: 3500 }) },
   },
 }
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'ultron-drone' }],
+  resolve: [{ id: 'ultron-data' }],
+  etb: [{ id: 'ultron-metal' }, { id: 'ultron-data', at: 0.1, g: 0.6 }],
+  attack: [{ id: 'c-whoosh', g: 0.6 }, { id: 'ultron-glitch', at: 0.05, g: 0.5 }, { id: 'ultron-hit', at: 0.17 }],
+  block: [{ id: 'ultron-metal' }],
+  damage: [{ id: 'ultron-hit' }, { id: 'c-impact-heavy', min: 0.6, max: 0.9 }, { id: 'c-lethal', min: 0.9 }],
+  die: [{ id: 'ultron-glitch' }, { id: 'c-die', g: 0.7 }],
+  counter: [{ id: 'ultron-data', g: 0.7 }],
+  token: [{ id: 'ultron-glitch', g: 0.6 }],
+}
 export default p

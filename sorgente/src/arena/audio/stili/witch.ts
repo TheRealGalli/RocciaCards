@@ -1,7 +1,7 @@
 /* Scarlet Witch & Vision · Fa diesis minore armonico (come la scena `witch`). Magia del caos: vortici di campane stonate
    (rapporto FM 3,17), glide col vibrato, carillon da sitcom che si scarica, e sotto il ronzio sintetico di Vision. */
 import { bell, noise, tone } from '../synth'
-import type { Profile } from '../sfx'
+import { DMG, type Profile } from '../sfx'
 
 const FA = 185 // Fa#3, la tonica della musica
 const s = (semi: number) => FA * Math.pow(2, semi / 12)
@@ -28,5 +28,16 @@ const p: Profile = {
     // neutralizzata: nebbia rossa che si ritira
     countered(v, _p, k) { noise(v, { d: 0.35, a: 0.05, g: 0.06 * k, color: 'pink', bp: 2400, bp2: 400, q: 2.5, rev: 0.5 }) },
   },
+}
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'witch-hex' }],
+  resolve: [{ id: 'witch-chaos', g: 0.7 }],
+  etb: [{ id: 'witch-vision' }, { id: 'c-land', g: 0.6 }],
+  attack: [{ id: 'c-whoosh', g: 0.5 }, { id: 'witch-burst', at: 0.05 }],
+  damage: [{ id: 'witch-burst', g: 0.6 }, ...DMG],
+  exile: [{ id: 'witch-chaos' }, { id: 'c-exile', g: 0.5 }],
+  countered: [{ id: 'witch-hex', g: 0.6 }, { id: 'c-countered' }],
+  reveal: [{ id: 'witch-vision' }],
 }
 export default p

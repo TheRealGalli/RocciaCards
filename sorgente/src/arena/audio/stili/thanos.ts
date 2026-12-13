@@ -31,4 +31,16 @@ const p: Profile = {
     lifeloss(v, p, k) { bell(v, { f: st(p.root, -12), ratio: 1.414, index: 1.2, d: 0.8, g: 0.05 * k, rev: 0.4 }) },
   },
 }
+// campioni registrati (SFX.md): strati per tipo; i tipi assenti usano gli strati comuni, la sintesi qui sopra è il ripiego
+p.samples = {
+  cast: [{ id: 'thanos-gem' }, { id: 'c-cast', g: 0.4 }],
+  resolve: [{ id: 'thanos-gem', g: 0.8 }],
+  etb: [{ id: 'thanos-sub' }, { id: 'thanos-gem', at: 0.05, g: 0.5 }],
+  attack: [{ id: 'c-whoosh', g: 0.6 }, { id: 'thanos-punch', at: 0.17 }],
+  damage: [{ id: 'c-impact', max: 0.6 }, { id: 'thanos-punch', min: 0.6 }, { id: 'thanos-sub', min: 0.6, g: 0.7 }, { id: 'c-lethal', min: 0.9, g: 0.8 }],
+  die: [{ id: 'thanos-dust' }, { id: 'c-die', g: 0.6 }],
+  exile: [{ id: 'thanos-snap' }],
+  block: [{ id: 'thanos-punch', g: 0.8 }, { id: 'c-block', g: 0.6 }],
+  lifeloss: [{ id: 'thanos-sub', g: 0.6 }, { id: 'c-lifeloss' }],
+}
 export default p
