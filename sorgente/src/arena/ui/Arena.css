@@ -865,3 +865,11 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
 /* unico pulsante «avanti»: rotondo e acceso, un filo più grande per non mancarlo */
 .ar-btn.ar-btn--step.is-hot{width:46px;min-width:46px;height:46px;color:#fff}
 @media(max-width:700px){.ar-btn.ar-btn--step.is-hot{width:44px;min-width:44px;height:44px}}
+
+/* computer: frecce e × del racconto tutte fuori, sopra il riquadro (non più a cavallo del bordo);
+   il pannello dei comandi scende fino a 8 px sopra le frecce. Distanza dal fondo dello schermo:
+   riquadro 8 + 96, frecce 22 a 4 px sopra (fino a 130), comandi da 138: niente si tocca, su ogni altezza */
+@media (min-width:701px) and (min-height:501px), (min-width:961px){
+  .ar-narr-nav{top:-26px;right:4px}
+  .ar-prompt{bottom:calc(138px - clamp(130px,15vh,150px))}
+}
