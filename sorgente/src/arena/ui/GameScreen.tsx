@@ -35,7 +35,9 @@ const center = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height /
 
 export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExit }: Props) {
   const { ctl, g, version } = useArenaGame(setup)
-  const zoom = useZoom()
+  const zoomRaw = useZoom()
+  // aprendo l'ingrandimento la carta della mano torna giù: alla chiusura non resta alzata se il mouse non è più lì
+  const zoom = (...a: Parameters<typeof zoomRaw>) => { setHov(null); return zoomRaw(...a) }
   const fxRef = useRef<FXApi>(null)
   const root = useRef<HTMLDivElement>(null)
   const arrows = useRef<SVGSVGElement>(null)
