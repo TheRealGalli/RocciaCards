@@ -1,0 +1,24 @@
+WebSocket server error: Port 24678 is already in use
+{
+ "mazzo": "Wings & Shield (sito)",
+ "totale": "69% (288/420), intervallo 64–73%",
+ "turniMedi": 7.9,
+ "erroriMotore": 0,
+ "erroriBot": [],
+ "contro": [
+  "HYDRA: 43%",
+  "Wings & Shield: 50%",
+  "Ultron Unbound: 57%",
+  "Doom Reigns: 63%",
+  "Scarlet Witch & Vision: 63%",
+  "Stark Tech: 67%",
+  "S.H.I.E.L.D.: 67%",
+  "Mad Titan: 70%",
+  "Gamma Rage: 73%",
+  "Thunderbolts: 77%",
+  "Quantum Realm: 77%",
+  "Street Justice: 80%",
+  "Wakanda Throne: 80%",
+  "Thor: 93%"
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "mazzo": "Meta 5 · Avengers Assemble",
+ "totale": "71% (300/420), intervallo 67–76%",
+ "turniMedi": 7.7,
+ "erroriMotore": 0,
+ "erroriBot": [],
+ "contro": [
+  "HYDRA: 60%",
+  "Mad Titan: 60%",
+  "Stark Tech: 63%",
+  "Wings & Shield: 63%",
+  "Gamma Rage: 63%",
+  "Ultron Unbound: 63%",
+  "Wakanda Throne: 70%",
+  "Scarlet Witch & Vision: 73%",
+  "Doom Reigns: 77%",
+  "Street Justice: 77%",
+  "S.H.I.E.L.D.: 80%",
+  "Thunderbolts: 83%",
+  "Quantum Realm: 83%",
+  "Thor: 83%"
+ ]
+}

@@ -837,6 +837,7 @@ function CardView({ g, o, cls, onClick, onZoom, badge, onDown }: { g: Game; o: O
   }
   const counters = Object.entries(o.counters).filter(([, n]) => n > 0)
   const sick = crea && g.summoningSick(o) && o.controller === g.active
+  const fly = crea && g.has(o, 'flying')
   return (
     <button
       type="button"
@@ -850,12 +851,13 @@ function CardView({ g, o, cls, onClick, onZoom, badge, onDown }: { g: Game; o: O
       onPointerUp={() => clearTimeout(press.current.t)}
       onPointerCancel={() => clearTimeout(press.current.t)}
       onPointerLeave={() => clearTimeout(press.current.t)}
-      aria-label={def.name + (o.tapped && bf ? ', tappata' : '')}
+      aria-label={def.name + (fly ? ', vola' : '') + (o.tapped && bf ? ', tappata' : '')}
     >
       {broken
         ? <TokenFace g={g} o={o} />
         : <img key={s + (retry ? '#r' : '')} src={img(s) + (retry ? '?r=1' : '')} alt="" draggable={false} onError={() => setErr(e => ({ s, n: e?.s === s ? e.n + 1 : 1 }))} />}
       {pt}
+      {fly && <span className="ar-fly" aria-hidden="true" title="Vola: la bloccano solo creature che volano o con raggiungere" />}
       {crea && o.damage > 0 && <b className="ar-dmg">−{o.damage}</b>}
       {counters.length > 0 && <span className="ar-ctr">{counters.map(([k, n]) => k === '+1/+1'
         ? <i key={k} className="is-die" title={`${n} segnalini +1/+1`}><b>+{n}</b></i>

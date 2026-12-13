@@ -59,7 +59,8 @@ function pace(fx: FxEntry[], bot: boolean): number {
   }
   // l'avversario: ogni sua mossa vera resta in scena abbastanza da leggerla (nuvoletta) e da sentire il colpo
   if (bot && fx.some(f => f.t === 'cast' || f.t === 'ability' || f.t === 'attack' || (f.t === 'zone' && f.to === 'battlefield'))) ms = Math.max(ms, 1600)
-  return Math.max(big, Math.min(bot ? 2600 : 1700, ms))
+  // le mosse dell'avversario restano in scena il 50% in più: si fa in tempo a leggerle e a capirle
+  return Math.max(big, Math.min(bot ? 2600 : 1700, ms) * (bot ? 1.5 : 1))
 }
 
 export class ArenaController {

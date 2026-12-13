@@ -1,0 +1,24 @@
+WebSocket server error: Port 24678 is already in use
+{
+ "mazzo": "Meta 3",
+ "totale": "71% (297/420), intervallo 66–75%",
+ "turniMedi": 7.6,
+ "erroriMotore": 0,
+ "erroriBot": [],
+ "contro": [
+  "HYDRA: 57%",
+  "Ultron Unbound: 60%",
+  "Mad Titan: 63%",
+  "Stark Tech: 67%",
+  "Wings & Shield: 67%",
+  "Scarlet Witch & Vision: 67%",
+  "Doom Reigns: 70%",
+  "S.H.I.E.L.D.: 70%",
+  "Quantum Realm: 73%",
+  "Wakanda Throne: 73%",
+  "Gamma Rage: 77%",
+  "Street Justice: 77%",
+  "Thunderbolts: 83%",
+  "Thor: 87%"
+ ]
+}

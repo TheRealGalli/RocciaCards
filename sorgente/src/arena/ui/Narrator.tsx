@@ -23,7 +23,7 @@ const VERB_HINT: [RegExp, string][] = [
   [/ non ha più bersagli validi/, 'la magia non fa nulla: il bersaglio non c\'è più'],
 ]
 
-const READ_MS = 1600   // tempo per leggere una mossa
+const READ_MS = 2400   // tempo per leggere una mossa (+50%: prima era troppo svelto)
 const SMALL = '(max-width: 700px), (max-height: 500px) and (max-width: 960px)'
 
 export default function Narrator({ g, version }: { g: Game; version: number }) {
@@ -71,7 +71,7 @@ export default function Narrator({ g, version }: { g: Game; version: number }) {
   const [shown, setShown] = useState(0)
   useEffect(() => {
     if (shown >= beats.length - 1) return
-    const t = window.setTimeout(() => setShown(v => Math.min(beats.length - 1, v + 1)), shown < beats.length - 6 ? 250 : READ_MS)
+    const t = window.setTimeout(() => setShown(v => Math.min(beats.length - 1, v + 1)), shown < beats.length - 6 ? 375 : READ_MS)
     return () => clearTimeout(t)
   }, [shown, beats.length])
   // quando l'avversario fa qualcosa, la nuvoletta ricompare
