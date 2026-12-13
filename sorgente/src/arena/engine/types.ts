@@ -106,7 +106,7 @@ export type Action =
   | { a: 'activate'; obj: number; ability: number }          // indice in abilitiesOf(obj)
   | { a: 'concede' }
 
-export type Option = { id: number; label: string; obj?: number; target?: Target; detail?: string }
+export type Option = { id: number; label: string; obj?: number; target?: Target; detail?: string; disabled?: boolean }   // disabled: si vede ma non si può scegliere (carte guardate non prendibili)
 
 export type Decision =
   | { kind: 'priority'; player: PlayerId; actions: Action[]; prompt: string }
@@ -118,6 +118,10 @@ export type Decision =
   | { kind: 'number'; player: PlayerId; prompt: string; min: number; max: number; source?: number }
   | { kind: 'attackers'; player: PlayerId; options: number[]; mustAttack: number[] }
   | { kind: 'blockers'; player: PlayerId; attackers: number[]; options: { blocker: number; canBlock: number[] }[] }
+  /* metti in ordine: risposta = id nell'ordine scelto (il primo va in cima) */
+  | { kind: 'order'; player: PlayerId; prompt: string; options: Option[]; source?: number }
+  /* ripartizione del danno di un attaccante bloccato da più creature (o con travolgere): risposta = danno per ciascun bloccante, nell'ordine dato, più l'eventuale danno al giocatore in fondo */
+  | { kind: 'assignDamage'; player: PlayerId; attacker: number; amount: number; blockers: { id: number; lethal: number }[]; trample: boolean; defender: PlayerId }
 
 export type Answer =
   | Action
@@ -157,6 +161,7 @@ export type TargetSpec = {
   zones?: Zone[]             // dove cercare gli oggetti: default ['battlefield']; 'graveyard', 'stack'
   players?: boolean          // anche i giocatori sono candidati
   mode?: number              // questo gruppo vale solo se è stato scelto il modo `mode`
+  distinct?: boolean         // deve essere diverso dai bersagli dei gruppi precedenti ("another target", "a second target"). Senza: regola 115.3, la stessa cosa può essere bersaglio di parole "target" diverse
   independent?: boolean      // parola "target" distinta: può scegliere anche oggetti già bersaglio di altri gruppi (Epic Fight, Go Nuts!)
 }
 
@@ -215,7 +220,7 @@ export type Trigger = {
   optional?: boolean         // "puoi": il controllore sceglie al momento della risoluzione (prima di pagare)
   oncePerTurn?: boolean
   targets?: TargetSpec[] | ((g: Game, self: Obj, ev: GameEvent) => TargetSpec[])
-  modes?: ModeSpec
+  modes?: ModeSpec | ((g: Game, self: Obj, ev: GameEvent) => ModeSpec)   // funzione: modi scelti quando l'innescata va in pila (The Vision)
   intervening?: boolean      // condizione "if" ricontrollata alla risoluzione
   effect: Effect
 }
@@ -228,6 +233,7 @@ export type Continuous = {
   addKeywords?: string[]
   addTypes?: string[]        // tipi o sottotipi in più ('Creature', 'Artifact', 'Hero', 'Soldier', 'Legendary')
   loseAll?: boolean          // perde tutte le abilità (Wasp)
+  allCreatureTypes?: boolean // ha tutti i tipi di creatura (Undercover Skrull)
   flags?: Partial<Flags>
 }
 
@@ -284,6 +290,7 @@ export type CardScript = {
   /* altre regole */
   attacksEachCombat?: boolean
   noMaxHand?: boolean
+  seeTop?: boolean           // il controllore può guardare la prima carta del suo grimorio in qualsiasi momento (Daredevil, Iron Lad)
   playerHexproof?: (g: Game, self: Obj) => boolean        // "tu hai anti-malocchio" (Captain America, Super-Soldier)
   blockRestriction?: (g: Game, self: Obj, attacker: Obj, blocker: Obj) => boolean   // false = quel blocco non è permesso (Storm)
   attackRestriction?: (g: Game, self: Obj, attacker: Obj, defender: PlayerId) => boolean  // false = non può attaccare quel giocatore (Storm)

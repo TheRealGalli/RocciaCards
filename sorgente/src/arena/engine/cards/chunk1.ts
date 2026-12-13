@@ -134,12 +134,13 @@ const scripts: Record<string, CardScript> = {
       {
         label: 'Attacca: puoi pagare {1} per +1/+1', on: 'self-attacks',
         effect: function* (c) {
+          if (!c.g.hasTargetsFor([T.creature('')], c.me, c.self, [])) return
           if (!(yield* c.g.payOrNot(c.me, 1, 'Ant-Man: metti un segnalino +1/+1 su una creatura bersaglio'))) return
-          // riflessiva "When you do": il bersaglio si sceglie ora
-          const t = yield* c.g.pickTargets(c.me, [T.creature('Segnalino +1/+1 su una creatura bersaglio')], c.self, [])
-          const o = t?.[0]?.[0]
-          const x = o && o.kind === 'obj' ? c.g.get(o.id) : undefined
-          if (isOn(x)) c.g.addCounters(x!, '+1/+1', 1)
+          // riflessiva "When you do" (603.12): va in pila, con il suo bersaglio
+          c.g.reflexive(c.self, c.me, 'Segnalino +1/+1 su una creatura bersaglio', function* (r) {
+            const x = r.tObj(0)
+            if (isOn(x)) r.g.addCounters(x!, '+1/+1', 1)
+          }, { targets: [T.creature('Ant-Man: segnalino +1/+1 su una creatura bersaglio')] })
         },
       },
       {
@@ -280,12 +281,9 @@ const scripts: Record<string, CardScript> = {
           if (!cands.length) break
           const [o] = yield* g.chooseObjs(c.me, `Boast: lancia una copia senza pagare (${cast}/3), o nessuna`, cands, 0, 1, c.self)
           if (!o) break
-          // APPROX: si lancia la carta esiliata stessa marcata come copia (pedina se permanente, torna in esilio se non permanente),
-          // così la carta vera resta di fatto esiliata come da regole.
-          const ok = yield* g.castSpell(c.me, o, undefined, { free: true })
-          if (!ok) { ids.splice(ids.indexOf(o.id), 1); continue }
-          const it = g.stack[g.stack.length - 1]
-          if (it) { it.extra.exileAfter = true; const so = g.get(it.sourceId); if (so) so.token = true }
+          // si lancia una copia della carta (707.12): la carta vera resta in esilio; la copia di un permanente entra come pedina
+          ids.splice(ids.indexOf(o.id), 1)
+          if (!(yield* g.castCopyOfCard(c.me, o, { free: true }))) continue
           cast++
         }
       },
@@ -372,7 +370,7 @@ const scripts: Record<string, CardScript> = {
         const top = c.g.players[c.me].library[0]
         if (top === undefined) return
         const e = c.g.exile(c.g.get(top)!)
-        if (e) c.g.allowPlay(e, c.me, c.g.endOfNextTurn(c.me))
+        if (e) { c.g.pushFx({ t: 'reveal', player: c.me, cards: [e.cardId], text: 'esiliata' }); c.g.allowPlay(e, c.me, c.g.endOfNextTurn(c.me)) }
       },
       ai: { role: 'pump', hold: true, when: 'combat' },
     },
@@ -425,9 +423,9 @@ const scripts: Record<string, CardScript> = {
         if (!bullseyeOptions(g, c.me).length) return
         if (!(yield* g.yesNo(c.me, 'Bullseye: sacrifichi un artefatto o scarti una carta non terra per infliggere 2 danni?', c.self))) return
         if (!(yield* bullseyePay(g, c.me, 1, c.self))) return
-        const t = yield* g.pickTargets(c.me, [T.any('Bullseye infligge 2 danni a un bersaglio')], c.self, [])
-        const x = t?.[0]?.[0]
-        if (x) g.dealDamage(c.self, x, 2)
+        // riflessiva "When you do": va in pila, l'avversario può rispondere
+        g.reflexive(c.self, c.me, '2 danni a qualsiasi bersaglio', function* (r) { const t = r.t(); if (t) r.g.dealDamage(r.self, t, 2) },
+          { targets: [T.any('Bullseye infligge 2 danni a un bersaglio')] })
       },
     },
     activated: [{
@@ -472,8 +470,8 @@ const scripts: Record<string, CardScript> = {
       label: 'Attacca: gli altri tuoi Eroi prendono +X/+X (X = sua costituzione)', on: 'self-attacks',
       effect: function* (c) {
         const me = live(c.g, c.self)
-        // se ha lasciato il campo si usa l'ultima costituzione nota (APPROX: valore stampato)
-        const x = me ? c.g.toughness(me) : (c.g.def(c.self).toughness ?? 0)
+        // se ha lasciato il campo si usa la costituzione all'ultimo momento noto (608.2h)
+        const x = me ? c.g.toughness(me) : c.g.lki(c.self).toughness
         for (const o of c.g.creatures(c.me)) if (o.id !== c.self.id && c.g.hasSub(o, 'Hero')) c.g.grant(o, { pt: [x, x] })
       },
     }],
@@ -550,14 +548,13 @@ const scripts: Record<string, CardScript> = {
           const me = live(c.g, c.self)
           if (!me) return
           c.g.sacrifice(me)
-          // "When you do": bersaglio un avversario
-          const t = yield* c.g.pickTargets(c.me, [T.opponent('Avversario di cui controlli il prossimo turno')], c.self, [])
-          const x = t?.[0]?.[0]
-          if (!x || x.kind !== 'player') return
-          // APPROX: il "prossimo turno" è calcolato senza contare eventuali turni extra
-          const turn = c.g.active === x.p ? c.g.turnNo + 2 : c.g.turnNo + 1
-          c.g.controlTurn = { of: x.p, by: c.me, turn }
-          c.g.say(`${c.g.players[c.me].name} controllerà il prossimo turno di ${c.g.players[x.p].name}`)
+          // "When you do": riflessiva in pila con un avversario bersaglio; vale il suo prossimo turno vero, anche dopo turni extra
+          c.g.reflexive(c.self, c.me, 'Controlli il prossimo turno dell\'avversario bersaglio', function* (r) {
+            const x = r.t()
+            if (!x || x.kind !== 'player') return
+            r.g.controlNextTurn(x.p, r.me)
+            r.g.say(`${r.g.players[r.me].name} controllerà il prossimo turno di ${r.g.players[x.p].name}`)
+          }, { targets: [T.opponent('Avversario di cui controlli il prossimo turno')] })
         },
       },
     ],
@@ -574,10 +571,11 @@ const scripts: Record<string, CardScript> = {
         const attackers = (g.combat?.attackers ?? []).map(id => g.get(id)).filter((o): o is Obj => isOn(o) && o!.controller === c.me && g.isCreature(o!))
         const maxP = attackers.reduce((m, o) => Math.max(m, g.power(o)), 0)
         const cands = top.filter(o => !g.def(o).types.includes('Land') && g.def(o).cmc <= maxP)
-        if (cands.length) {
-          const [o] = yield* g.chooseObjs(c.me, `Cosmic Cube: puoi lanciare una magia con valore di mana ${maxP} o meno senza pagarla`, cands, 0, 1, c.self)
-          if (o) yield* g.castSpell(c.me, o, undefined, { free: true })
-        }
+        // si vedono tutte e sei; quelle non lanciabili sono spente
+        const ids = yield* g.choose(c.me, `Cosmic Cube: puoi lanciare una magia con valore di mana ${maxP} o meno senza pagarla${cands.length ? '' : ' · nessuna adatta'}`,
+          top.map(o => ({ id: o.id, label: g.def(o).name, obj: o.id, disabled: !cands.includes(o) })), 0, Math.min(1, cands.length), c.self)
+        const o = ids.length ? g.get(ids[0]) : undefined
+        if (o && cands.includes(o)) yield* g.castSpell(c.me, o, undefined, { free: true })
         const rest = top.filter(o => o.zone === 'library')
         for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(g.rng() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]] }
         for (const o of rest) g.moveTo(o, 'library', { bottom: true })
@@ -626,7 +624,7 @@ const scripts: Record<string, CardScript> = {
   },
 
   'Daredevil, Man Without Fear': {
-    // APPROX: "Radar Sense — puoi guardare la prima carta del grimorio in qualsiasi momento" è solo informazione: la mostra l'interfaccia.
+    seeTop: true,   // Radar Sense: puoi guardare la prima carta del grimorio in qualsiasi momento (la mostra l'interfaccia)
     triggers: [{
       label: 'Attacchi: puoi esiliare la prima carta del grimorio', on: 'attacks', optional: true,
       if: (_g, self, ev) => ev.t === 'attacks' && ev.player === self.controller,

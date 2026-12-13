@@ -1,0 +1,24 @@
+/* Arena · strato effetti (le regole di base di .ar-fx stanno in Arena.css). Le carte animate via Web Animations
+   usano translate/scale/filter: qui solo un suggerimento al browser per i composti, niente che cambi l'aspetto. */
+.ar-fx{contain:strict}
+@media(prefers-reduced-motion:reduce){.ar-fx{display:none}}
+
+/* Carte rivelate: ventaglio grande al centro del tavolo nei colori del mazzo, poi volo verso la zona di arrivo */
+.ar-rv{position:absolute;inset:0;z-index:12;pointer-events:none}
+.ar-rv-card{position:absolute;aspect-ratio:488/680;border-radius:4.75%/3.5%;transform:rotate(var(--rot));
+  box-shadow:0 0 0 2px var(--rv-a),0 0 34px color-mix(in srgb,var(--rv-a) 60%,transparent),0 18px 40px #000c;
+  animation:arRvIn .38s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 60ms) backwards,arRvOut var(--rv-out) cubic-bezier(.6,0,.8,.4) var(--rv-hold) forwards}
+.ar-rv-card img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.ar-rv-tok{display:grid;place-items:center;width:100%;height:100%;padding:8px;border-radius:inherit;background:#0b0e14;color:var(--rv-g);font:600 13px/1.2 var(--body);text-align:center}
+.ar-rv-cap{position:absolute;left:50%;width:min(720px,90%);translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  animation:arRvCap calc(var(--rv-hold) + var(--rv-out)) ease forwards}
+.ar-rv-cap b{font:400 clamp(20px,2.3vw,30px)/1.1 var(--display);text-wrap:balance;letter-spacing:.05em;text-transform:uppercase;color:var(--rv-g);text-shadow:0 0 18px var(--rv-a),0 2px 0 #000}
+.ar-rv-cap small{font:500 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--rv-a2)}
+@keyframes arRvIn{from{opacity:0;transform:translateY(40px) scale(.55) rotate(0deg)}}
+@keyframes arRvOut{to{opacity:.15;transform:translate(var(--tx),var(--ty)) scale(var(--ts)) rotate(0deg)}}
+@keyframes arRvCap{0%{opacity:0;transform:translateY(8px)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .ar-rv-card{animation:arRvFade calc(var(--rv-hold) + var(--rv-out)) linear forwards}
+  .ar-rv-cap{animation:arRvFade calc(var(--rv-hold) + var(--rv-out)) linear forwards}
+  @keyframes arRvFade{0%,85%{opacity:1}100%{opacity:0}}
+}

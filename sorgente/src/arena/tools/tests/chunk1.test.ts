@@ -178,7 +178,7 @@ export default function () {
 
   tryIt('Avengers Tower', () => {
     const s = scenario({ bf0: ['Avengers Tower', 'Island', 'Island', 'Island', 'Island'], lib0: ['Mountain', 'Agent 13, Sharon Carter', 'Forest'] })
-    s.auto = d => (d.kind === 'choose' && d.options.length ? [d.options[0].id] : undefined)
+    s.auto = d => (d.kind === 'choose' && d.options.some(o => !o.disabled) ? [d.options.find(o => !o.disabled)!.id] : undefined)
     s.activate('Avengers Tower', 2)
     ok(names(s, 0, 'hand').join() === 'Agent 13, Sharon Carter' && on(s, 'Avengers Tower').tapped, 'Avengers Tower: prende un Eroe tra le prime tre')
     ok(s.g.zoneObjs(0, 'library').slice(-2).every(o => ['Mountain', 'Forest'].includes(o.def.name)), 'Avengers Tower: il resto in fondo')
@@ -381,14 +381,14 @@ export default function () {
     ok(cc.counters.plan === 6 && bfn(s, 'Construct a Cosmic Cube').length === 1, 'Construct: 6 segnalini, resta')
     s.g.players[0].drawsThisTurn = 1
     s.g.drawNow(0, 1); s.resolveAll()
-    ok(!bfn(s, 'Construct a Cosmic Cube').length && s.g.controlTurn?.of === 1 && s.g.controlTurn.by === 0 && s.g.controlTurn.turn === s.g.turnNo + 1, 'Construct: settimo segnalino → sacrificata, controlli il prossimo turno avversario')
+    ok(!bfn(s, 'Construct a Cosmic Cube').length && s.g.controlTurn?.of === 1 && s.g.controlTurn.by === 0 && s.g.controlTurn.pending === true, 'Construct: settimo segnalino → sacrificata, controlli il prossimo turno avversario')
   })
 
   tryIt('Cosmic Cube', () => {
     const s = scenario({ bf0: ['Cosmic Cube', 'Agent 13, Sharon Carter'], bf1: ['Agents of HYDRA'], lib0: ['Atlantis Attacks', 'Dark Deed', 'Forest', 'Plains', 'Swamp', 'Agent Phil Coulson', 'Mountain'] })
     ok(s.g.def(on(s, 'Cosmic Cube')).ward === 2, 'Cosmic Cube: ward {2}')
     s.auto = d => {
-      if (d.kind === 'choose' && d.prompt.startsWith('Cosmic Cube')) return d.options.some(o => o.label === 'Atlantis Attacks') ? [] : pickLabel(d, 'Dark Deed')
+      if (d.kind === 'choose' && d.prompt.startsWith('Cosmic Cube')) return d.options.some(o => o.label === 'Atlantis Attacks' && !o.disabled) ? [] : pickLabel(d, 'Dark Deed')   // Atlantis Attacks si vede ma è spenta
       if (d.kind === 'targets' && d.prompt.includes('-4/-4')) return pickLabel(d, 'Agents of HYDRA')
       return undefined
     }

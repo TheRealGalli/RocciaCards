@@ -1,4 +1,5 @@
 /* Esegue una partita fino in fondo con due "decisori" (bot o casuale). Usato dai collaudi e dall'interfaccia. */
+import { defaultAssign, defaultOrder } from '../engine/defaults'
 import { Game } from '../engine/game'
 import type { Answer, Decision, PlayerId } from '../engine/types'
 
@@ -41,6 +42,8 @@ export const randomDecider = (rnd: () => number): Decider => (g, d) => {
     case 'yesno': return rnd() < 0.5
     case 'number': return d.min + Math.floor(rnd() * (d.max - d.min + 1))
     case 'attackers': return d.options.filter(() => rnd() < 0.6)
+    case 'order': return defaultOrder(d).sort(() => rnd() - 0.5)
+    case 'assignDamage': return defaultAssign(d)
     case 'blockers': {
       const out: [number, number][] = []
       for (const o of d.options) if (rnd() < 0.4) out.push([o.blocker, o.canBlock[Math.floor(rnd() * o.canBlock.length)]])

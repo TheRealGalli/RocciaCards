@@ -1,0 +1,76 @@
+/* ---- Arena · momenti firmati dei mazzi (DeckMoments) ----
+   Livello sopra il tavolo e sotto le scelte (z 13); il momento di fine partita sta sopra il riquadro finale (z 17) e poi svanisce.
+   Tempi in frazioni di --mo-dur, così ogni momento ha la sua durata. */
+.mo{--bh:clamp(180px,34vh,360px);position:absolute;inset:0;z-index:13;pointer-events:none;overflow:hidden;contain:strict}
+.mo--end{z-index:17}
+.mo>*{position:absolute;pointer-events:none}
+.mo-dim{inset:0;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--bg) 55%,transparent),color-mix(in srgb,var(--bg) 92%,#000) 75%);
+  animation:moDim var(--mo-dur) linear both}
+@keyframes moDim{0%{opacity:0}10%{opacity:1}82%{opacity:1}100%{opacity:0}}
+.mo--end .mo-dim{background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--bg) 70%,transparent),#000 80%)}
+
+/* fascia cinematografica con l'arte della carta */
+.mo-band{left:0;right:0;top:50%;height:var(--bh);margin-top:calc(var(--bh) / -2);overflow:hidden;
+  border-block:2px solid color-mix(in srgb,var(--arc) 70%,transparent);box-shadow:0 0 60px color-mix(in srgb,var(--red) 45%,transparent),0 30px 80px #000c;
+  animation:moBand var(--mo-dur) var(--ease,cubic-bezier(.2,.8,.2,1)) both}
+.mo-band img{position:absolute;inset:-6%;width:112%;height:112%;max-width:none;object-fit:cover;object-position:50% 28%;animation:moPan var(--mo-dur) linear both}
+.mo-band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 85%,transparent),transparent 30%,transparent 70%,color-mix(in srgb,var(--bg) 85%,transparent)),linear-gradient(0deg,color-mix(in srgb,var(--bg) 88%,transparent),transparent 55%)}
+@keyframes moBand{0%{clip-path:inset(50% 0 50% 0);opacity:0}14%{clip-path:inset(0 0 0 0);opacity:1}84%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(50% 0 50% 0);opacity:0}}
+@keyframes moPan{from{transform:scale(1.08) translateX(-1.5%)}to{transform:scale(1) translateX(1.5%)}}
+
+.mo-cv{inset:0;width:100%;height:100%}
+
+/* testo: occhiello mono, titolo nel font del mazzo, riga sotto */
+.mo-txt{left:0;right:0;top:50%;height:var(--bh);margin-top:calc(var(--bh) / -2);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 24px calc(var(--bh) * .1);text-align:center}
+.mo-kick{font:500 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--arc2);text-shadow:0 1px 8px #000;animation:moKick var(--mo-dur) var(--ease,ease-out) both}
+.mo-title{margin-top:10px;font:400 clamp(44px,8.4vw,120px)/.92 var(--mo-font),var(--display);text-transform:var(--mo-case);letter-spacing:.03em;color:#fff;
+  text-shadow:0 0 28px color-mix(in srgb,var(--red2) 75%,transparent),0 4px 24px #000;animation:moTitle var(--mo-dur) var(--ease,ease-out) both}
+.mo-sub{margin-top:8px;font:600 clamp(13px,1.3vw,17px)/1.3 var(--body);color:var(--gold2);text-shadow:0 1px 10px #000;animation:moKick var(--mo-dur) var(--ease,ease-out) both;animation-delay:calc(var(--mo-dur) * .04)}
+@keyframes moKick{0%,10%{opacity:0;translate:0 12px}22%{opacity:1;translate:0 0}82%{opacity:1}100%{opacity:0}}
+@keyframes moTitle{0%,8%{opacity:0;transform:scale(1.25);filter:blur(8px)}20%{opacity:1;transform:scale(1);filter:blur(0)}80%{opacity:1;transform:scale(1.03)}100%{opacity:0;transform:scale(1.06)}}
+
+/* parola d'urto gigante dietro la fascia */
+.mo-word{left:0;right:0;top:calc(50% - var(--bh) / 2 - clamp(70px,13vh,150px));text-align:center;font:400 clamp(70px,13vw,190px)/1 var(--mo-font),var(--display);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--arc) 70%,transparent);opacity:0;animation:moWord var(--mo-dur) var(--ease,ease-out) both}
+@keyframes moWord{0%,12%{opacity:0;transform:scale(.8)}30%{opacity:.55;transform:scale(1)}80%{opacity:.4}100%{opacity:0;transform:scale(1.08)}}
+
+/* ---- varianti per mazzo: come entra la fascia ---- */
+.mo--stark .mo-band{animation-name:moHud}
+@keyframes moHud{0%{clip-path:inset(0 50% 0 50%);opacity:0}6%{clip-path:inset(48% 10% 48% 10%);opacity:1}16%{clip-path:inset(0 0 0 0)}84%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 50% 0 50%);opacity:0}}
+.mo--stark .mo-band::before,.mo--ultron .mo-band::before,.mo--shield .mo-band::before{content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--arc) 14%,transparent) 3px 4px)}
+.mo--doom .mo-band{animation-name:moDrop}
+.mo--doom .mo-band img{filter:sepia(.3) hue-rotate(70deg) saturate(1.2)}
+@keyframes moDrop{0%{transform:translateY(-110%);opacity:0}16%{transform:translateY(0);opacity:1}20%{transform:translateY(-2%)}24%{transform:translateY(0)}84%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(8%)}}
+.mo--hulk .mo-band{animation-name:moSlam;clip-path:polygon(0 4%,22% 0,30% 6%,58% 1%,66% 7%,100% 2%,100% 96%,74% 100%,66% 93%,36% 99%,28% 93%,0 98%)}
+@keyframes moSlam{0%,6%{transform:scale(1.6);opacity:0}12%{transform:scale(.96);opacity:1}18%{transform:scale(1.02)}24%,84%{transform:scale(1);opacity:1}100%{transform:scale(1.04);opacity:0}}
+.mo--thor .mo-band{animation-name:moFlash}
+@keyframes moFlash{0%,5%{opacity:0;filter:brightness(4)}12%{opacity:1;filter:brightness(3)}30%{filter:brightness(1)}84%{opacity:1}100%{opacity:0}}
+.mo--hydra .mo-band{animation-name:moWipe}
+@keyframes moWipe{0%{clip-path:polygon(0 0,0 0,0 100%,0 100%);opacity:1}18%{clip-path:polygon(0 0,115% 0,100% 100%,0 100%)}84%{clip-path:polygon(0 0,115% 0,100% 100%,0 100%);opacity:1}100%{clip-path:polygon(100% 0,115% 0,100% 100%,100% 100%);opacity:0}}
+.mo--shield .mo-band,.mo--ultron .mo-band{animation-name:moScan}
+@keyframes moScan{0%{clip-path:inset(0 0 100% 0);opacity:1}18%{clip-path:inset(0 0 0 0)}84%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(100% 0 0 0);opacity:0}}
+.mo--ultron .mo-band img{filter:grayscale(.6) sepia(.6) hue-rotate(-30deg) saturate(2.2) contrast(1.1)}
+.mo--thanos .mo-band{animation-name:moCosmic}
+@keyframes moCosmic{0%{opacity:0;filter:blur(14px) brightness(2)}18%{opacity:1;filter:blur(0) brightness(1)}48%{opacity:1;clip-path:inset(0 0 0 0)}84%{opacity:.9;clip-path:inset(0 0 0 20%)}100%{opacity:0;clip-path:inset(0 0 0 100%)}}
+.mo--thunderbolts .mo-band,.mo--kitchen .mo-band{animation-name:moGlitch}
+@keyframes moGlitch{0%{opacity:0;transform:translateX(-8%) skewX(-8deg)}6%{opacity:1;transform:translateX(5%) skewX(6deg)}9%{transform:translateX(-3%)}12%{transform:translateX(2%) skewX(-2deg)}16%,84%{opacity:1;transform:none}88%{transform:translateX(4%)}100%{opacity:0;transform:translateX(-6%) skewX(-6deg)}}
+.mo--kitchen .mo-band img{filter:grayscale(1) contrast(1.25) brightness(.85) sepia(1) hue-rotate(-40deg) saturate(3)}
+.mo--witch .mo-band{animation-name:moHex}
+@keyframes moHex{0%{clip-path:circle(0 at 50% 50%);opacity:1}20%{clip-path:circle(75% at 50% 50%)}84%{clip-path:circle(75% at 50% 50%);opacity:1}100%{clip-path:circle(0 at 50% 50%);opacity:0}}
+.mo--cap .mo-band{animation-name:moSlide}
+@keyframes moSlide{0%,14%{transform:translateX(-105%) skewX(-12deg);opacity:1}30%{transform:translateX(0) skewX(0)}84%{transform:none;opacity:1}100%{transform:translateX(105%) skewX(12deg);opacity:1}}
+.mo--wakanda .mo-band{animation-name:moClaw}
+@keyframes moClaw{0%,10%{clip-path:polygon(100% 0,100% 0,0 100%,0 100%);opacity:1}26%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}84%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:1}100%{clip-path:polygon(0 0,100% 0,100% 0,0 0);opacity:0}}
+.mo--quantum .mo-band{animation-name:moGrow}
+@keyframes moGrow{0%,30%{transform:scale(.02);opacity:0}46%{transform:scale(1.06);opacity:1}54%,84%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
+
+/* titoli con un tocco del mazzo */
+.mo--thunderbolts .mo-title,.mo--kitchen .mo-title{transform:skewX(-6deg);text-shadow:3px 0 color-mix(in srgb,var(--red2) 80%,transparent),-3px 0 color-mix(in srgb,var(--arc) 80%,transparent),0 4px 24px #000}
+.mo--thanos .mo-title{color:var(--gold2);text-shadow:0 0 30px color-mix(in srgb,var(--gold) 80%,transparent),0 4px 24px #000}
+.mo--hydra .mo-title{color:var(--gold2)}
+
+/* fine partita: più grande, la fascia resta, il riquadro finale compare sotto mentre il momento sfuma */
+.mo--end{--bh:clamp(220px,42vh,440px)}
+.mo--end .mo-title{font-size:clamp(64px,12vw,170px)}
+.mo--end.is-lose .mo-title{color:color-mix(in srgb,var(--red2) 55%,#fff)}
+.mo--end.is-lose .mo-band img{filter:saturate(.7) brightness(.8)}

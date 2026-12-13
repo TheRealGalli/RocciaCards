@@ -33,4 +33,4 @@ Every zone change creates a NEW `Obj` with a new `id` (rule 400.7); `cardId` sta
 - Double-faced cards: the script is looked up by the CURRENT face name, so write one entry for the front ('Bruce Banner') and one for the back ('The Incredible Hulk'). Transform with `g.transform(o)`.
 - `ai: { value?, role?, hold?, when?, note? }` on scripts/spells/abilities: hints for the bot. Fill them.
 - "You may" choices: use `optional: true` on triggers or `yield* g.yesNo(...)` in effects. Never decide for the player when the card gives a choice.
-- Approximations are allowed only where a rule is invisible in a 2-player game with these decks; note each approximation in a comment starting with `// APPROX:`.
+- No approximations: every card follows the full Comprehensive Rules. If a rule is missing from the engine, add it to the engine instead of simplifying the card.

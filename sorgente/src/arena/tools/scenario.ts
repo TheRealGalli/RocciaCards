@@ -4,6 +4,7 @@
      s.answers.push(...)  // oppure s.auto = (d) => risposta
      s.cast('Lightning Strike')  → esegue fino alla prossima decisione di priorità del giocatore 0 con la pila vuota
 */
+import { defaultAssign, defaultOrder } from '../engine/defaults'
 import { Game } from '../engine/game'
 import type { Answer, Decision, Obj, PlayerId } from '../engine/types'
 
@@ -103,5 +104,7 @@ export function defaultAnswer(d: Decision): Answer {
     case 'number': return d.max
     case 'attackers': return []
     case 'blockers': return []
+    case 'order': return defaultOrder(d)
+    case 'assignDamage': return defaultAssign(d)
   }
 }

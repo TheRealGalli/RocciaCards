@@ -2,6 +2,7 @@
    Plays fair: it only reads public information (battlefield, graveyards, exile, stack, hand sizes, life totals, its own hand)
    plus the public decklists/profiles. It never looks at the opponent's hand or at any library order.
    Pieces: knowledge.ts (card roles from ai hints, profiles and Oracle text), eval.ts (values, combat model), combat.ts (attacks/blocks). */
+import { defaultAssign, defaultOrder } from '../engine/defaults'
 import type { Action, Activated, Answer, Decision, Obj, Option, PlayerId, StackItem, Target, TargetSpec } from '../engine/types'
 import type { Game } from '../engine/game'
 import type { Decider } from '../tools/driver'
@@ -44,6 +45,8 @@ function fallback(d: Decision): Answer {
     case 'number': return d.min
     case 'attackers': return []
     case 'blockers': return []
+    case 'order': return defaultOrder(d)
+    case 'assignDamage': return defaultAssign(d)
   }
 }
 
@@ -114,6 +117,7 @@ class Brain {
     this.setup(g)
     this.vmemo.clear()
     resetCache()
+    if ((d.kind === 'choose' || d.kind === 'targets') && d.options.some(o => o.disabled)) d = { ...d, options: d.options.filter(o => !o.disabled) }
     if (d.player !== this.me) return this.passive(g, d)   // controlling the opponent's turn (Cosmic Cube plan)
     switch (d.kind) {
       case 'mulligan': return this.mulligan(g, d.hand, d.taken)
@@ -133,6 +137,8 @@ class Brain {
       case 'number': return this.number(g, d)
       case 'attackers': return this.attackers(g, d.options, d.mustAttack)
       case 'blockers': return planBlocks(g, this.me, d.attackers, d.options, this.matchup.stance, this.vc, o => this.cval(g, o))
+      case 'order': return this.order(g, d)
+      case 'assignDamage': return this.assignDamage(g, d)
     }
   }
   /* decisions for the other player (we control their turn): do as little as possible */
@@ -141,6 +147,8 @@ class Brain {
       case 'priority': return { a: 'pass' }
       case 'attackers': return []
       case 'blockers': return []
+    case 'order': return defaultOrder(d)
+    case 'assignDamage': return defaultAssign(d)
       case 'yesno': return false
       case 'number': return d.min
       case 'targets': case 'choose': return d.options.slice(0, d.min).map(o => o.id)
@@ -772,6 +780,32 @@ class Brain {
     return chosen
   }
 
+  /* ordine: carte in cima al grimorio dalla più utile; innescate nell'ordine dato */
+  order(g: Game, d: Extract<Decision, { kind: 'order' }>): number[] {
+    if (/profetizza|sorveglia/i.test(d.prompt) && /cima/i.test(d.prompt)) {
+      const sc = d.options.map(o => { const x = o.obj !== undefined ? g.get(o.obj) : undefined; return { id: o.id, s: x ? this.handScore(g, x) : 0 } })
+      return sc.sort((a, b) => b.s - a.s).map(x => x.id)
+    }
+    return defaultOrder(d)
+  }
+  /* ripartizione del danno: uccide prima i bloccanti di maggior valore; con travolgere il resto va al giocatore */
+  assignDamage(g: Game, d: Extract<Decision, { kind: 'assignDamage' }>): number[] {
+    const n = d.blockers.length
+    const out = new Array(d.trample ? n + 1 : n).fill(0)
+    let rem = d.amount
+    const ranked = d.blockers.map((b, i) => { const x = g.get(b.id); return { i, lethal: b.lethal, v: x ? this.val(g, x) : 0 } })
+      .sort((a, b) => (b.v / Math.max(1, b.lethal)) - (a.v / Math.max(1, a.lethal)))
+    for (const r of ranked) { if (rem >= r.lethal) { out[r.i] = r.lethal; rem -= r.lethal } }
+    if (rem > 0) {
+      if (d.trample && d.blockers.every((b, i) => out[i] >= b.lethal)) out[n] += rem
+      else {
+        // danno avanzato: sul bloccante non ancora ucciso più vicino al letale, altrimenti sul primo
+        const left = ranked.filter(r => out[r.i] < r.lethal).sort((a, b) => a.lethal - b.lethal)[0]
+        out[(left ?? ranked[0]).i] += rem
+      }
+    }
+    return out
+  }
   choose(g: Game, d: Extract<Decision, { kind: 'choose' }>): number[] {
     const p = d.prompt.toLowerCase()
     const me = this.me

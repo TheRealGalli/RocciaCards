@@ -9,10 +9,17 @@ const youCastNoncreature = (g: Game, self: Obj, ev: { t: string }) => {
   const e = ev as { t: 'cast'; player: PlayerId; item: { sourceDef: { types: string[] } } }
   return e.t === 'cast' && e.player === self.controller && !e.item.sourceDef.types.includes('Creature')
 }
-const ALL_CREATURE_TYPES = ['Human', 'Scientist', 'Villain', 'Robot', 'Gamma', 'Spy', 'Hero', 'Insect', 'Rogue', 'Noble', 'Warrior', 'Berserker', 'Assassin',
-  'Soldier', 'Mercenary', 'Doctor', 'Ninja', 'Ape', 'Archer', 'Detective', 'Kree', 'God', 'Sorcerer', 'Mutant', 'Artificer', 'Advisor', 'Skrull',
-  'Shapeshifter', 'Eternal', 'Warlock', 'Horror', 'Wall', 'Leviathan']
 
+
+const VISION_MODES = ['Solar Beam: doppio attacco fino a fine turno', 'Density Control: indistruttibile fino a fine turno', 'Technopathy: peschi una carta']
+/* modi di The Vision già scelti in questo turno: risolti (memoria) o ancora in pila */
+function visionUsed(g: Game, self: Obj): string[] {
+  const cur = g.get(self.id) ?? self
+  const done = (cur.mem[`visionModes:${g.turnNo}`] as string[] | undefined) ?? []
+  const onStack = g.stack.filter(it => it.kind === 'trigger' && it.sourceCardId === self.cardId && it.extra.modeLabels)
+    .map(it => (it.extra.modeLabels as string[])[it.modes[0]]).filter(Boolean)
+  return [...done, ...onStack]
+}
 
 const scripts: Record<string, CardScript> = {
   'The Astonishing Ant-Man': {
@@ -106,19 +113,19 @@ const scripts: Record<string, CardScript> = {
   'The Vision': {
     triggers: [{
       label: 'Lanci una magia non creatura: scegli un modo non ancora scelto', on: 'cast', if: youCastNoncreature,
-      // APPROX: il modo si sceglie alla risoluzione (non quando l'innescata va in pila); invisibile salvo due innescate impilate
+      // il modo si sceglie quando l'innescata va in pila (603.3c), escludendo quelli già scelti in questo turno (anche da innescate ancora in pila)
+      modes: (g, self) => {
+        const used = visionUsed(g, self)
+        return { options: VISION_MODES.filter(l => !used.includes(l)), min: 1, max: 1 }
+      },
       effect: function* (c) {
+        const labels = (c.item.extra.modeLabels as string[] | undefined) ?? VISION_MODES
+        const label = labels[c.modes[0]]
+        if (!label) return
         const s = c.g.get(c.self.id) ?? c.self
         const key = `visionModes:${c.g.turnNo}`
-        const used = (s.mem[key] as number[] | undefined) ?? []
-        const opts = [
-          { id: 0, label: 'Solar Beam: doppio attacco fino a fine turno' },
-          { id: 1, label: 'Density Control: indistruttibile fino a fine turno' },
-          { id: 2, label: 'Technopathy: peschi una carta' },
-        ].filter(o => !used.includes(o.id))
-        if (!opts.length) return
-        const [m] = yield* c.g.choose(c.me, 'The Vision: scegli un modo', opts, 1, 1, c.self)
-        s.mem[key] = [...used, m]
+        s.mem[key] = [...((s.mem[key] as string[] | undefined) ?? []), label]
+        const m = VISION_MODES.indexOf(label)
         const v = live(c.g, c.self)
         if (m === 0 && v) c.g.grant(v, { kw: ['double strike'] })
         if (m === 1 && v) c.g.grant(v, { kw: ['indestructible'] })
@@ -307,8 +314,7 @@ const scripts: Record<string, CardScript> = {
   'Undercover Skrull': {
     selfPT: (g, self) => g.zoneObjs(self.controller, 'graveyard').filter(o => o.def.types.includes('Creature')).length >= 2 ? [2, 2] : [0, 0],
     statics: (g, self) => g.zoneObjs(self.controller, 'graveyard').filter(o => o.def.types.includes('Creature')).length >= 2
-      ? [{ affects: (_g, o) => o.id === self.id, addTypes: ALL_CREATURE_TYPES }] : [],
-    // APPROX: "tutti i tipi di creatura" = tutti i sottotipi di creatura presenti nei mazzi
+      ? [{ affects: (_g, o) => o.id === self.id, allCreatureTypes: true }] : [],   // ha tutti i tipi di creatura (205.3m)
     activated: [{ label: 'Aggiungi un mana di qualsiasi colore', cost: { tap: true }, mana: { produce: ['any'] }, effect: function* () {} }],
     ai: { value: 2, role: 'ramp' },
   },
@@ -344,8 +350,8 @@ const scripts: Record<string, CardScript> = {
         const fromLib = !!pick && pick.zone === 'library'
         const n = pick ? c.g.moveTo(pick, 'battlefield', { controller: c.me, counters: c.x > 0 ? { '+1/+1': c.x } : undefined }) : undefined
         if (n && c.x >= 4) c.g.grant(n, { kw: ['haste'] })
-        // APPROX: si mescola solo se la carta è stata presa dal grimorio (cercare a vuoto nel grimorio non mescola)
-        if (fromLib) c.g.shuffle(c.me)
+        // chi cerca nel grimorio mescola sempre (701.19), anche senza trovare nulla; se prende dal cimitero ha cercato solo lì
+        if (fromLib || !pick) c.g.shuffle(c.me)
       },
       ai: { role: 'threat', when: 'main1' },
     },

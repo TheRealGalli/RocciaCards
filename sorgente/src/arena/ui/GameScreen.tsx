@@ -1,5 +1,6 @@
 /* Arena · schermata di gioco. Tavolo inclinato come quello del "motore" (stesso feltro), avversario in alto, noi in basso.
    Lo stato vero è nel Game: qui si legge e si disegna a ogni versione del controllore. */
+import type React from 'react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useZoom } from '../../lib/zoom'
 import { mana } from '../../lib/mana'
@@ -7,8 +8,11 @@ import { img, slug } from '../../data'
 import { stepName, type FxEntry, type Game } from '../engine/game'
 import type { Action, Obj, Option, PlayerId, StackItem, Target } from '../engine/types'
 import { deckById } from '../data/decks'
+import { defaultAssign } from '../engine/defaults'
 import { useArenaGame, who, type Setup } from './useArenaGame'
 import ArenaFX, { type FXApi } from './ArenaFX'
+import Narrator from './Narrator'
+import DeckMoments from './moments/DeckMoments'
 import { BACK, PHASES, counterLabel, faceSlug, hasArt, themeVars, zoomFaces } from './cards'
 
 type Props = { setup: Setup; onRematch: () => void; onChange: () => void; onExit: () => void }
@@ -28,12 +32,14 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
   const [banner, setBanner] = useState<{ k: number; text: string; sub: string; opp: boolean } | null>(null)
   const [menu, setMenu] = useState<Menu | null>(null)
   const [view, setView] = useState<{ p: PlayerId; zone: 'graveyard' | 'exile' } | null>(null)
-  const [logOpen, setLogOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth > 1180)
   const [sel, setSel] = useState<number[]>([])                       // scelte in corso (bersagli, attaccanti, carte)
   const [blocks, setBlocks] = useState<[number, number][]>([])       // [bloccante, attaccante]
   const [blocker, setBlocker] = useState<number | null>(null)
   const [num, setNum] = useState(0)
+  const [split, setSplit] = useState<number[]>([])                   // ripartizione del danno in corso
   const [errOpen, setErrOpen] = useState(false)
+  const [logOpen, setLogOpen] = useState(false)                      // registro: pannello sovrapposto, non restringe il tavolo
+  const logEl = useRef<HTMLOListElement>(null)
 
   const d = ctl.pending && who(ctl.pending) === 0 ? ctl.pending : null
   const meDeck = deckById(setup.me)!, oppDeck = deckById(setup.opp)!
@@ -46,6 +52,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
     if (d.kind === 'attackers') setSel([...d.mustAttack])
     else setSel([])
     if (d.kind === 'number') setNum(d.min)
+    if (d.kind === 'assignDamage') setSplit(defaultAssign(d))
   }, [dKey])   // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------- effetti dal flusso g.fx ---------- */
@@ -65,32 +72,145 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
     if (fresh.length) seen.current = fresh[fresh.length - 1].seq
     const add: Float[] = []
     const fl = (r: DOMRect | undefined, text: string, tone: string, dy = 0) => { if (r) add.push({ id: FID++, kind: 'num', x: r.left + r.width / 2, y: r.top + r.height / 2 + dy, text, tone }) }
-    let dmgBatch = 0
+    // mosse firmate: ogni azione nello stile del mazzo di chi la compie (./moves.ts, disegnate da ArenaFX)
+    const fx = fxRef.current
+    const box = (r: DOMRect) => ({ x: r.left, y: r.top, w: r.width, h: r.height })
+    const elOf = (key: string) => root.current?.querySelector(`[data-k="${key}"]`)
+    const itemPlayer = (id: number): PlayerId | undefined => { for (let i = g.fx.length - 1; i >= 0; i--) { const e = g.fx[i]; if ((e.t === 'cast' || e.t === 'ability') && e.item === id) return e.player } return undefined }
+    const short = (s: string) => s.split(',')[0].split(' // ')[0]
+    const hurt = new Set<string>()            // giocatori/carte già colpiti in questo giro (niente doppio effetto per la vita persa)
+    const killer = new Map<number, PlayerId>() // carta -> chi l'ha colpita in questo giro
+    let actor: PlayerId | undefined           // ultimo a far risolvere qualcosa
+    let dmgBatch = 0, nDraw = 0, nTarget = 0, nZone = 0
     for (const f of fresh) {
       switch (f.t) {
         case 'damage': {
           const src = g.get(f.from)
           const A = src ? rectOf('c' + src.cardId) : undefined
           const B = targetRect(f.to)
-          if (A && B && dmgBatch < 6) { fxRef.current?.hit(deckOf(src!.controller), center(A), center(B), { x: B.left, y: B.top, w: B.width, h: B.height }, f.combat ? 0.7 : 1); dmgBatch++ }
+          if (A && B && dmgBatch < 6) { fx?.hit(deckOf(src!.controller), center(A), center(B), { x: B.left, y: B.top, w: B.width, h: B.height }, f.combat ? 0.7 : 1); dmgBatch++ }
+          if (src) actor = src.controller
+          if (f.to.kind === 'player') hurt.add('p' + f.to.p)
+          else {
+            const t = g.get(f.to.id)
+            if (t) { if (src) killer.set(t.cardId, src.controller); fx?.poke(elOf('c' + t.cardId), 'hit', deckOf(src?.controller ?? t.controller)) }
+          }
           if (f.to.kind === 'obj') fl(B, '−' + f.n, 'dmg', -10)
           break
         }
-        case 'life': fl(rectOf('p' + f.player), (f.n > 0 ? '+' : '−') + Math.abs(f.n), f.n > 0 ? 'gain' : 'dmg'); break
-        case 'counter': fl(rectOf('c' + (g.get(f.obj)?.cardId ?? -1)), `${f.n > 0 ? '+' : ''}${f.n} ${counterLabel(f.kind)}`, 'buff', -30); break
-        case 'buff': fl(rectOf('c' + (g.get(f.obj)?.cardId ?? -1)), f.text, 'buff', -30); break
+        case 'life': {
+          fl(rectOf('p' + f.player), (f.n > 0 ? '+' : '−') + Math.abs(f.n), f.n > 0 ? 'gain' : 'dmg')
+          const r = rectOf('p' + f.player)
+          if (!r) break
+          if (f.n > 0) fx?.move('gain', deckOf(f.player), { F: box(r) })
+          else if (!hurt.has('p' + f.player)) fx?.move('drain', deckOf((actor ?? (1 - f.player)) as PlayerId), { F: box(r) })
+          break
+        }
+        case 'counter': {
+          const o = g.get(f.obj), key = 'c' + (o?.cardId ?? -1), r = rectOf(key)
+          fl(r, `${f.n > 0 ? '+' : ''}${f.n} ${counterLabel(f.kind)}`, 'buff', -30)
+          if (o && r) {
+            const up = f.n > 0 && f.kind !== '-1/-1'
+            fx?.move(up ? 'counter' : 'uncounter', deckOf(o.controller), { F: box(r), text: f.kind === '+1/+1' ? '' : counterLabel(f.kind) })
+            fx?.poke(elOf(key), up ? 'buff' : 'debuff', deckOf(o.controller))
+          }
+          break
+        }
+        case 'buff': {
+          const o = g.get(f.obj), key = 'c' + (o?.cardId ?? -1), r = rectOf(key)
+          fl(r, f.text, 'buff', -30)
+          if (o && r) { const down = /^[−-]/.test(f.text); fx?.move(down ? 'uncounter' : 'counter', deckOf(down ? (actor ?? o.controller) : o.controller), { F: box(r) }); fx?.poke(elOf(key), down ? 'debuff' : 'buff', deckOf(o.controller)) }
+          break
+        }
+        case 'cast': case 'ability': {
+          const S = rectOf('s' + f.item)
+          const from = f.t === 'cast' ? (f.player === 0 ? rects.current.get('c' + f.card) ?? rectOf('p0') : rectOf('p1')) : rectOf(keyOfObj(f.source) ?? '') ?? rectOf('p' + f.player)
+          if (S && from) fx?.move(f.t, deckOf(f.player), { O: center(from), T: center(S), F: box(S), text: f.t === 'cast' ? short(f.name) : '' })
+          break
+        }
+        case 'target': {
+          const p = itemPlayer(f.item), r = targetRect(f.target)
+          if (p !== undefined && r && nTarget++ < 4) fx?.move('target', deckOf(p), { F: box(r), delay: 0.35 })
+          break
+        }
+        case 'resolve': {
+          const p = itemPlayer(f.item), r = rects.current.get('s' + f.item) ?? rectOf('s' + f.item)
+          if (p !== undefined) actor = p
+          if (p === undefined || !r) break
+          if (f.countered) fx?.move('countered', deckOf((1 - p) as PlayerId), { F: box(r) })
+          else fx?.move('resolve', deckOf(p), { F: box(r) })
+          break
+        }
+        case 'attack': {
+          f.attackers.forEach((id, i) => {
+            const key = keyOfObj(id), r = key ? rectOf(key) : undefined
+            if (!r || i > 7) return
+            fx?.move('attack', deckOf(f.player), { F: box(r), dir: f.player === 0 ? -1 : 1, text: i === 0 ? 'x' : undefined, delay: i * 0.07 })
+            fx?.poke(elOf(key!), 'attack', deckOf(f.player), f.player === 0 ? -1 : 1)
+          })
+          break
+        }
+        case 'block': {
+          const b = g.get(f.blocker), A = rectOf(keyOfObj(f.attacker) ?? ''), B = rectOf(keyOfObj(f.blocker) ?? '')
+          if (b && A && B) fx?.move('block', deckOf(b.controller), { O: center(B), T: center(A), F: box(B) })
+          break
+        }
         case 'zone': {
           if (f.from === 'battlefield' && f.to !== 'battlefield') {
             const r = rects.current.get('c' + f.card)
             const o = g.get(f.obj)
             if (r && o) add.push({ id: FID++, kind: 'ghost', x: r.left, y: r.top, w: r.width, h: r.height, slug: faceSlug(g, o), tone: f.to })
+            if (r && nZone++ < 8) {
+              if (f.to === 'exile') fx?.move('exile', deckOf((killer.get(f.card) ?? actor ?? (1 - f.player)) as PlayerId), { F: box(r) })
+              else if (f.to === 'hand' || f.to === 'library') { const h = rectOf('p' + f.player); fx?.move('bounce', deckOf((actor ?? f.player) as PlayerId), { F: box(r), T: h ? center(h) : undefined }) }
+              else fx?.move('die', deckOf((killer.get(f.card) ?? actor ?? f.player) as PlayerId), { F: box(r) })
+            }
+          } else if (f.to === 'battlefield') {
+            const o = g.get(f.obj), key = 'c' + f.card, r = rectOf(key)
+            if (o && r && nZone++ < 8) {
+              const land = g.isType(o, 'Land')
+              fx?.move(f.from === 'gone' ? 'token' : land ? 'land' : 'enter', deckOf(o.controller), { F: box(r), text: short(f.name) })
+              if (!land) fx?.poke(elOf(key), 'enter', deckOf(o.controller))
+            }
+          } else if (f.from === 'library' && f.to === 'hand') {
+            const r = f.player === 0 ? rectOf('c' + f.card) : rectOf('p1')
+            if (r && nDraw++ < 3) fx?.move('draw', deckOf(f.player), { F: box(r), delay: nDraw * 0.08 })
+          } else if (f.from === 'hand' && f.to === 'graveyard') {
+            const r = f.player === 0 ? rects.current.get('c' + f.card) : rectOf('p1')
+            if (r && nZone++ < 8) fx?.move('discard', deckOf(f.player), { F: box(r) })
           }
           break
         }
         case 'step':
-          if (f.step === 'untap') setBanner({ k: f.seq, text: `Turno ${f.turn}`, sub: f.active === 0 ? 'tocca a te' : `tocca a ${g.players[1].name}`, opp: f.active !== 0 })
+          if (f.step === 'untap') {
+            setBanner({ k: f.seq, text: `Turno ${f.turn}`, sub: f.active === 0 ? 'tocca a te' : `tocca a ${g.players[1].name}`, opp: f.active !== 0 })
+            const R = root.current?.getBoundingClientRect()
+            if (R) fx?.move('turn', deckOf(f.active), { T: { x: R.left + R.width / 2, y: R.top + R.height * 0.44 + 34 } })
+          }
           break
-        case 'reveal': fl(rectOf('p' + f.player), f.text === 'cercata' ? 'Cerca nel mazzo' : 'Rivela', 'buff', 40); break
+        case 'reveal': {
+          // le carte in grande al centro, poi verso la zona dove sono finite (campo/mano: la carta; altrove: il riquadro del proprietario)
+          const objOf = (cid: number) => { let best: Obj | undefined; for (const o of g.objs.values()) if (o.cardId === cid && (!best || o.id > best.id)) best = o; return best }
+          const cards = f.cards.flatMap(cid => {
+            const o = objOf(cid)
+            if (!o) return []
+            const visible = o.zone === 'battlefield' || (o.zone === 'hand' && o.owner === 0)
+            const to = (visible ? rectOf('c' + cid) : undefined) ?? rectOf('p' + o.owner)
+            return [{ slug: faceSlug(g, o), name: g.def(o).name, to: to ? { x: to.left + to.width / 2, y: to.top + to.height / 2, w: to.width } : undefined }]
+          })
+          const cap = f.text === 'cercata' ? 'Cercata nel mazzo' : f.text.charAt(0).toUpperCase() + f.text.slice(1)
+          const whose = f.player === 0 ? 'carte tue' : `carte di ${g.players[1].name}`
+          if (cards.length) fx?.reveal(deckOf((actor ?? f.player) as PlayerId), cards, cap, whose)
+          else fl(rectOf('p' + f.player), cap, 'buff', 40)
+          break
+        }
+        case 'end': {
+          if (f.winner === 'draw') break
+          const R = root.current?.getBoundingClientRect(), W = rectOf('p' + f.winner), L = rectOf('p' + (1 - f.winner))
+          if (W && L) fx?.hit(deckOf(f.winner), center(W), center(L), box(L), 1.3)
+          if (R) fx?.move('win', deckOf(f.winner), { T: { x: R.left + R.width / 2, y: R.top + R.height / 2 }, delay: 0.4 })
+          break
+        }
       }
     }
     if (add.length) setFloats(fs => [...fs.slice(-24), ...add])
@@ -115,7 +235,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
   }, [d])
   const optByObj = useMemo(() => {
     const m = new Map<number, Option>()
-    if (d && (d.kind === 'targets' || d.kind === 'choose')) for (const o of d.options) { const id = o.obj ?? (o.target?.kind === 'obj' ? o.target.id : undefined); if (id !== undefined) m.set(id, o) }
+    if (d && (d.kind === 'targets' || d.kind === 'choose')) for (const o of d.options) if (!o.disabled) { const id = o.obj ?? (o.target?.kind === 'obj' ? o.target.id : undefined); if (id !== undefined) m.set(id, o) }
     return m
   }, [d])
   const optByPlayer = useMemo(() => {
@@ -139,19 +259,70 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
     toggle(o.id, d.max)
   }
 
+  /* trascinamento dalla mano al campo */
+  const [drag, setDrag] = useState<{ id: number; x: number; y: number; w: number; h: number; slug: string; zone: string; over: boolean } | null>(null)
+  const justDragged = useRef(false)
+  const zoneFor = (o: Obj) => g.isType(o, 'Land') ? 'lands' : g.isCreature(o) ? 'crea' : (g.isType(o, 'Instant') || g.isType(o, 'Sorcery')) ? 'stack' : 'others'
+  const startDrag = (o: Obj, e: React.PointerEvent) => {
+    if (o.zone !== 'hand' || o.owner !== 0 || e.button !== 0) return
+    const el = e.currentTarget as HTMLElement
+    const r = el.getBoundingClientRect()
+    const x0 = e.clientX, y0 = e.clientY
+    let active = false
+    const overAt = (x: number, y: number) => { const t = document.elementFromPoint(x, y); return !!t?.closest('.ar-side--me, .ar-mid, [data-drop]') }
+    const move = (ev: PointerEvent) => {
+      if (!active && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return
+      if (!active) { active = true; el.classList.add('is-lifted') }
+      ev.preventDefault()
+      setDrag({ id: o.id, x: ev.clientX, y: ev.clientY, w: r.width, h: r.height, slug: faceSlug(g, o), zone: zoneFor(o), over: overAt(ev.clientX, ev.clientY) })
+    }
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up)
+      el.classList.remove('is-lifted')
+      if (!active) return
+      justDragged.current = true; window.setTimeout(() => { justDragged.current = false }, 0)
+      setDrag(null)
+      if (!overAt(ev.clientX, ev.clientY)) return
+      const cur = ctl.pending
+      const l = cur && cur.kind === 'priority' && who(cur) === 0 ? cur.actions.filter(a => a.a !== 'pass' && a.a !== 'concede' && a.obj === o.id) : []
+      if (!l.length) { deny(el, cur?.kind === 'priority' ? (whyNot(o) ?? 'Non puoi giocarla ora') : 'Aspetta il tuo momento'); return }
+      if (l.length === 1) { ctl.answer(l[0]); return }
+      setMenu({ obj: o.id, x: ev.clientX, y: ev.clientY, items: [...l.map(a => ({ label: actLabel(o, a), act: a })), { label: 'Ingrandisci', zoom: true }] })
+    }
+    window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up)
+  }
+  /* mossa non possibile: la carta vibra e compare il motivo */
+  const deny = (el: Element, why: string) => {
+    el.classList.remove('is-deny'); void (el as HTMLElement).offsetWidth; el.classList.add('is-deny')
+    window.setTimeout(() => el.classList.remove('is-deny'), 450)
+    const r = el.getBoundingClientRect()
+    setFloats(fs => [...fs.slice(-24), { id: FID++, kind: 'num', x: r.left + r.width / 2, y: r.top - 8, text: why, tone: 'deny' }])
+  }
+  const whyNot = (o: Obj): string | null => {
+    const mine = (o.zone === 'hand' && o.owner === 0) || (o.zone === 'battlefield' && o.controller === 0)
+    if (!mine) return null
+    const myMain = g.active === 0 && g.isMain() && g.stack.length === 0
+    if (o.zone === 'battlefield') return 'Nessuna abilità da usare ora'
+    if (g.isType(o, 'Land')) return myMain ? 'Hai già giocato una terra' : 'Le terre solo nella tua fase principale'
+    if (!myMain && !g.isType(o, 'Instant') && !g.has(o, 'flash')) return 'Solo nella tua fase principale'
+    const avail = g.manaSources(0, g.spendCtxSpell(o), false).reduce((n, x) => n + x.amount, 0)
+    return g.def(o).cmc > avail ? 'Mana insufficiente' : 'Nessun bersaglio valido ora'
+  }
   const onCard = (o: Obj, ev: { currentTarget: Element }) => {
+    if (justDragged.current) return
     if (!d) { zoom(zoomFaces(o)); return }
     if (d.kind === 'priority') {
+      if (o.zone === 'hand') { zoom(zoomFaces(o)); return }   // in mano: tocco = ingrandisci, per giocarla si trascina sul campo
       const l = acts.get(o.id)
-      if (!l?.length) { zoom(zoomFaces(o)); return }
-      if (l.length === 1 && (o.zone === 'hand' || l[0].a !== 'activate')) { ctl.answer(l[0]); return }
+      if (!l?.length) { const w = whyNot(o); if (w) deny(ev.currentTarget, w); else zoom(zoomFaces(o)); return }
+      if (l.length === 1 && o.zone !== 'battlefield') { ctl.answer(l[0]); return }
       const r = ev.currentTarget.getBoundingClientRect()
-      setMenu({ obj: o.id, x: r.left + r.width / 2, y: r.top, items: [...l.map(a => ({ label: actLabel(o, a), act: a })), { label: 'Ingrandisci', zoom: true }] })
+      setMenu({ obj: o.id, x: r.right, y: r.top + r.height / 2, items: [...l.map(a => ({ label: actLabel(o, a), act: a })), { label: 'Ingrandisci', zoom: true }] })
       return
     }
-    if (d.kind === 'targets' || d.kind === 'choose') { const op = optByObj.get(o.id); if (op) pickOption(op); else zoom(zoomFaces(o)); return }
+    if (d.kind === 'targets' || d.kind === 'choose') { const op = optByObj.get(o.id); if (op) pickOption(op); else deny(ev.currentTarget, 'Non è un bersaglio valido'); return }
     if (d.kind === 'attackers') {
-      if (!d.options.includes(o.id)) { zoom(zoomFaces(o)); return }
+      if (!d.options.includes(o.id)) { if (o.controller === 0 && g.isCreature(o)) deny(ev.currentTarget, g.summoningSick(o) ? 'Appena entrata: non può attaccare' : 'Non può attaccare'); else zoom(zoomFaces(o)); return }
       if (d.mustAttack.includes(o.id)) return
       toggle(o.id, 99); return
     }
@@ -217,7 +388,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
     return (
       <div className={`ar-hud ar-hud--${p ? 'opp' : 'me'}${g.active === p ? ' is-active' : ''}`} style={themeVars(deck.id)}>
         <button type="button" className={'ar-life' + pickCls} data-k={'p' + p} onClick={() => op && pickOption(op)} disabled={!op} aria-label={`${pl.name}: ${pl.life} punti vita`}>
-          <small>{p ? deck.hero : 'Tu'}</small><b>{pl.life}</b>
+          <small>{p ? deck.hero : 'Tu'}</small><b key={pl.life} className={pl.life <= 5 ? 'is-low' : ''}>{pl.life}</b>
+          <i className="ar-life-bar" style={{ '--v': Math.max(0, Math.min(1, pl.life / 20)) } as CSSProperties} aria-hidden="true" />
         </button>
         <div className="ar-hud-info">
           <span className="ar-hud-name">{deck.name}<i>{deck.colors}</i></span>
@@ -226,6 +398,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
             <span className="ar-zbtn is-static" title="Mano"><small>Mano</small><b>{pl.hand.length}</b></span>
             {zoneBtn(p, 'graveyard', 'Cimitero')}
             {zoneBtn(p, 'exile', 'Esilio')}
+            {g.pool[p].length > 0 && <span className="ar-zbtn is-static" title="Mana in riserva (si svuota alla fine del passo)"><small>Riserva</small><b>{mana(g.pool[p].map(c => `{${c}}`).join(''))}</b></span>}
+            {p === 0 && g.canSeeTop(0) && pl.library.length > 0 && (() => { const t = g.get(pl.library[0])!; return <button type="button" className="ar-zbtn" title="Prima carta del tuo grimorio" onClick={() => zoom(zoomFaces(t))}><small>In cima</small><b>{g.def(t).name.split(',')[0]}</b></button> })()}
           </span>
         </div>
         {p === 1 && <div className="ar-ohand" aria-hidden="true">{Array.from({ length: Math.min(9, pl.hand.length) }, (_, i) => <img key={i} src={BACK} alt="" style={{ '--i': i - (Math.min(9, pl.hand.length) - 1) / 2 } as CSSProperties} />)}</div>}
@@ -234,7 +408,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
   }
 
   const card = (o: Obj, extra = '', badge?: ReactNode) => (
-    <CardView key={o.id} g={g} o={o} cls={stateOf(o) + extra} onClick={onCard} onZoom={() => zoom(zoomFaces(o))} badge={badge} />
+    <CardView key={o.id} g={g} o={o} cls={stateOf(o) + extra} onClick={onCard} onZoom={() => zoom(zoomFaces(o))} badge={badge} onDown={o.zone === 'hand' && o.owner === 0 ? startDrag : undefined} />
   )
 
   const side = (p: PlayerId) => {
@@ -259,10 +433,10 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
         </div>
       )
     }
-    const creaRow = <div className="ar-row ar-row--crea" style={{ '--n': Math.max(4, crea.length) } as CSSProperties}>{crea.map(withAtt)}{!crea.length && <span className="ar-empty">{p ? 'Nessuna creatura' : 'Le tue creature'}</span>}</div>
+    const creaRow = <div data-drop={p === 0 ? 'crea' : undefined} className="ar-row ar-row--crea" style={{ '--n': Math.max(4, crea.length) } as CSSProperties}>{crea.map(withAtt)}{!crea.length && <span className="ar-empty">{p ? 'Nessuna creatura' : 'Le tue creature'}</span>}</div>
     const landRow = (
       <div className="ar-row ar-row--lands" style={{ '--n': Math.max(7, groups.size + other.length) } as CSSProperties}>
-        <div className="ar-lands">
+        <div className="ar-lands" data-drop={p === 0 ? 'lands' : undefined}>
           {[...groups.values()].map(l => (
             <div key={l[0].id} className={'ar-slot ar-lgrp' + (l[0].tapped ? ' is-tapped' : '')} style={{ '--k': Math.min(3, l.length) } as CSSProperties}>
               {l.slice(1, 3).reverse().map((x, i) => <img key={x.id} className="ar-lshadow" src={img(faceSlug(g, x))} alt="" style={{ '--i': i + 1 } as CSSProperties} />)}
@@ -270,7 +444,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
             </div>
           ))}
         </div>
-        <div className="ar-others">{other.map(withAtt)}</div>
+        <div className="ar-others" data-drop={p === 0 ? 'others' : undefined}>{other.map(withAtt)}</div>
       </div>
     )
     return (
@@ -304,7 +478,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
   if (!d) {
     prompt = g.winner !== null ? 'Partita finita' : <span className="ar-think">{g.priorityPlayer === 1 || g.active === 1 ? `${oppDeck.hero} sta giocando` : 'Un attimo'}<i /><i /><i /></span>
   } else if (d.kind === 'priority') {
-    prompt = top ? (top.controller === 0 ? <>In pila: <b>{top.sourceName}</b></> : <>{oppDeck.hero} gioca <b>{top.sourceName}</b>. Rispondi?</>) : <>{stepName(g.step)}{g.active === 0 && g.isMain() ? ' · gioca una carta o passa' : ''}</>
+    prompt = top ? (top.controller === 0 ? <>In pila: <b>{top.sourceName}</b></> : <>{oppDeck.hero} gioca <b>{top.sourceName}</b>. Rispondi?</>) : <>{stepName(g.step)}{g.active === 0 && g.isMain() ? ' · trascina una carta sul campo o passa' : ''}</>
     buttons = <>
       <button type="button" className="ar-btn is-hot" onClick={() => ctl.pass()}>{top ? 'Lascia risolvere' : 'Passa'}</button>
       {!top && <button type="button" className="ar-btn" onClick={() => ctl.passTurn()} title="Passa finché non comincia il turno successivo (ti fermi se l'avversario lancia qualcosa o attacca)">{g.active === 0 ? 'Fine turno' : 'Passa il turno'}</button>}
@@ -336,8 +510,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
     </>
   } else if (d.kind === 'targets' || d.kind === 'choose') {
     const one = d.min === 1 && d.max === 1
-    prompt = <>{srcObj && <b>{g.def(srcObj).name}: </b>}{mana(d.prompt)} <small>{one ? 'scegline una' : d.min === d.max ? `scegline ${d.min}` : `da ${d.min} a ${d.max}`}</small></>
-    if (!one) buttons = <button type="button" className="ar-btn is-hot" disabled={sel.length < d.min || sel.length > d.max} onClick={() => ctl.answer(sel)}>Conferma{sel.length ? ` (${sel.length})` : ''}</button>
+    prompt = <>{srcObj && <b>{g.def(srcObj).name}: </b>}{mana(d.prompt)} <small>{d.max === 0 ? '' : one ? 'scegline una' : d.min === d.max ? `scegline ${d.min}` : d.min === 0 ? `fino a ${d.max}` : `da ${d.min} a ${d.max}`}</small></>
+    if (!one) buttons = <button type="button" className="ar-btn is-hot" disabled={sel.length < d.min || sel.length > d.max} onClick={() => ctl.answer(sel)}>{d.max === 0 ? 'Continua' : sel.length || d.min > 0 ? `Conferma${sel.length ? ` (${sel.length})` : ''}` : 'Nessuna'}</button>
     // le opzioni che non sono sul tavolo (mano, cimitero, grimorio, pila, modi) si scelgono qui
     const offBoard = d.options.filter(o => { const id = o.obj ?? (o.target?.kind === 'obj' ? o.target.id : undefined); const ob = g.get(id); return !(ob && (ob.zone === 'battlefield' || (ob.zone === 'hand' && ob.owner === 0))) && o.target?.kind !== 'player' })
     if (offBoard.length) chooser = (
@@ -346,7 +520,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
           const id = o.obj ?? (o.target?.kind === 'obj' ? o.target.id : undefined)
           const ob = g.get(id)
           const picked = sel.includes(o.id)
-          if (ob) return <button key={o.id} type="button" className={'ar-ctile' + (picked ? ' is-picked' : '')} onClick={() => pickOption(o)} onContextMenu={e => { e.preventDefault(); zoom(zoomFaces(ob)) }}><img src={img(faceSlug(g, ob))} alt={o.label} /><span>{o.label}</span></button>
+          if (ob) return <button key={o.id} type="button" className={'ar-ctile' + (picked ? ' is-picked' : '') + (o.disabled ? ' is-off' : '')} onClick={() => { if (!o.disabled) pickOption(o); else zoom(zoomFaces(ob)) }} onContextMenu={e => { e.preventDefault(); zoom(zoomFaces(ob)) }}><img src={img(faceSlug(g, ob))} alt={o.label} /><span>{o.label}</span></button>
           return <button key={o.id} type="button" className={'ar-btn ar-opt' + (picked ? ' is-picked' : '')} onClick={() => pickOption(o)}>{mana(o.label)}{o.detail && <small>{o.detail}</small>}</button>
         })}
       </div>
@@ -361,10 +535,10 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
         <p className="ar-modal-k">{d.taken ? `Mulligan ${d.taken}` : 'Mano iniziale'} · {g.starting === 0 ? 'cominci tu' : `comincia ${oppDeck.hero}`}</p>
         <h2 className="ar-modal-t">Tieni queste sette?</h2>
         {d.taken > 0 && <p className="ar-modal-s">Se tieni, metterai {d.taken} {d.taken > 1 ? 'carte' : 'carta'} in fondo al mazzo.</p>}
-        <div className="ar-mhand">{d.hand.map(id => { const o = g.get(id)!; return <button key={id} type="button" className="ar-ctile" onClick={() => zoom(zoomFaces(o))}><img src={img(faceSlug(g, o))} alt={g.def(o).name} /></button> })}</div>
+        <div className="ar-mhand" style={{ '--n': d.hand.length } as CSSProperties}>{d.hand.map(id => { const o = g.get(id)!; return <button key={id} type="button" className="ar-ctile" onClick={() => zoom(zoomFaces(o))}><img src={img(faceSlug(g, o))} alt={g.def(o).name} /></button> })}</div>
         <div className="ar-modal-b">
-          <button type="button" className="ar-btn is-hot" onClick={() => ctl.answer(true)}>Tieni</button>
-          <button type="button" className="ar-btn" onClick={() => ctl.answer(false)}>Mulligan</button>
+          <button type="button" className="ar-btn ar-btn--big is-hot" onClick={() => ctl.answer(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" /></svg>Tieni</button>
+          <button type="button" className="ar-btn ar-btn--big" onClick={() => ctl.answer(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3" /></svg>Mulligan</button>
         </div>
       </div>
     )
@@ -373,41 +547,95 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
       <div className="ar-modal" role="dialog" aria-label="Carte in fondo">
         <p className="ar-modal-k">Mulligan</p>
         <h2 className="ar-modal-t">Metti {d.n} {d.n > 1 ? 'carte' : 'carta'} in fondo</h2>
-        <div className="ar-mhand">{d.hand.map(id => { const o = g.get(id)!; const on = sel.includes(id); return <button key={id} type="button" className={'ar-ctile' + (on ? ' is-picked' : '')} onClick={() => toggle(id, d.n)} onContextMenu={e => { e.preventDefault(); zoom(zoomFaces(o)) }}><img src={img(faceSlug(g, o))} alt={g.def(o).name} />{on && <span>In fondo</span>}</button> })}</div>
+        <div className="ar-mhand" style={{ '--n': d.hand.length } as CSSProperties}>{d.hand.map(id => { const o = g.get(id)!; const on = sel.includes(id); return <button key={id} type="button" className={'ar-ctile' + (on ? ' is-picked' : '')} onClick={() => toggle(id, d.n)} onContextMenu={e => { e.preventDefault(); zoom(zoomFaces(o)) }}><img src={img(faceSlug(g, o))} alt={g.def(o).name} />{on && <span>In fondo</span>}</button> })}</div>
         <div className="ar-modal-b"><button type="button" className="ar-btn is-hot" disabled={sel.length !== d.n} onClick={() => ctl.answer(sel)}>Conferma</button></div>
+      </div>
+    )
+  }
+
+  if (d?.kind === 'order') {
+    // si toccano le carte nell'ordine voluto: la prima toccata è la prima della lista
+    const rest = d.options.filter(o => !sel.includes(o.id))
+    modal = (
+      <div className="ar-modal" role="dialog" aria-label="Scegli l'ordine">
+        <p className="ar-modal-k">{srcObj ? g.def(srcObj).name : 'Ordine'}</p>
+        <h2 className="ar-modal-t">{d.prompt.split(':')[0]}</h2>
+        <p className="ar-modal-s">{d.prompt.includes(':') ? d.prompt.slice(d.prompt.indexOf(':') + 1).trim().replace(/^./, c => c.toUpperCase()) + '. ' : ''}Tocca nell'ordine che vuoi. {sel.length ? `${sel.length} di ${d.options.length}` : ''}</p>
+        <div className="ar-mhand ar-mhand--wrap">{[...sel.map(id => d.options.find(o => o.id === id)!), ...rest].map(o => {
+          const ob = o.obj !== undefined ? g.get(o.obj) : undefined
+          const n = sel.indexOf(o.id)
+          const tap = () => setSel(n >= 0 ? sel.slice(0, n) : [...sel, o.id])
+          return ob && /Profetizza|Sorveglia/.test(d.prompt)
+            ? <button key={o.id} type="button" className={'ar-ctile' + (n >= 0 ? ' is-picked' : '')} onClick={tap} onContextMenu={e => { e.preventDefault(); zoom(zoomFaces(ob)) }}><img src={img(faceSlug(g, ob))} alt={o.label} />{n >= 0 && <span>{n + 1}°</span>}</button>
+            : <button key={o.id} type="button" className={'ar-btn ar-opt' + (n >= 0 ? ' is-picked' : '')} onClick={tap}>{n >= 0 ? `${n + 1}° · ` : ''}{mana(o.label)}</button>
+        })}</div>
+        <div className="ar-modal-b">
+          <button type="button" className="ar-btn is-hot" onClick={() => ctl.answer([...sel, ...rest.map(o => o.id)])}>{sel.length ? 'Conferma' : 'Lascia così'}</button>
+          {sel.length > 0 && <button type="button" className="ar-btn" onClick={() => setSel([])}>Ricomincia</button>}
+        </div>
+      </div>
+    )
+  } else if (d?.kind === 'assignDamage') {
+    const atk = g.get(d.attacker)
+    const used = split.reduce((a, b) => a + b, 0)
+    const left = d.amount - used
+    const lethalAll = d.blockers.every((b, i) => (split[i] ?? 0) >= b.lethal)
+    const valid = left === 0 && (!d.trample || (split[d.blockers.length] ?? 0) === 0 || lethalAll)
+    const row = (i: number, label: ReactNode, key: string, ob?: Obj, lethal?: number) => (
+      <div key={key} className="ar-split-row">
+        {ob ? <button type="button" className="ar-ctile ar-split-card" onClick={() => zoom(zoomFaces(ob))}><img src={img(faceSlug(g, ob))} alt="" /></button> : <span className="ar-split-card ar-split-player">{oppDeck.hero}</span>}
+        <span className="ar-split-l">{label}{lethal !== undefined && <small>letale: {lethal}</small>}</span>
+        <span className="ar-num">
+          <button type="button" className="ar-btn ar-btn--sq" disabled={(split[i] ?? 0) <= 0} onClick={() => setSplit(v => v.map((n, j) => j === i ? n - 1 : n))} aria-label="Meno">−</button>
+          <b>{split[i] ?? 0}</b>
+          <button type="button" className="ar-btn ar-btn--sq" disabled={left <= 0} onClick={() => setSplit(v => v.map((n, j) => j === i ? n + 1 : n))} aria-label="Più">+</button>
+        </span>
+      </div>
+    )
+    modal = (
+      <div className="ar-modal" role="dialog" aria-label="Ripartisci il danno">
+        <p className="ar-modal-k">Danno da combattimento</p>
+        <h2 className="ar-modal-t">{atk ? g.def(atk).name : 'Attaccante'}: ripartisci {d.amount} danni</h2>
+        <p className="ar-modal-s">{left > 0 ? `Ancora ${left} da assegnare.` : left < 0 ? 'Troppi danni.' : 'Tutto assegnato.'}{d.trample ? ' Al giocatore va danno solo se ogni bloccante riceve almeno il letale.' : ''}</p>
+        <div className="ar-split">
+          {d.blockers.map((b, i) => { const ob = g.get(b.id); return row(i, ob ? g.def(ob).name : 'Bloccante', 'b' + b.id, ob, b.lethal) })}
+          {d.trample && row(d.blockers.length, 'Al giocatore (travolgere)', 'pl')}
+        </div>
+        <div className="ar-modal-b">
+          <button type="button" className="ar-btn is-hot" disabled={!valid} onClick={() => ctl.answer(split)}>Conferma</button>
+          <button type="button" className="ar-btn" onClick={() => setSplit(defaultAssign(d))}>Proposta automatica</button>
+        </div>
       </div>
     )
   }
 
   const end = ctl.done
   const won = g.winner === 0, draw = g.winner === 'draw'
-  const log = g.log.slice(-120)
-  const logEl = useRef<HTMLOListElement>(null)
-  useEffect(() => { const el = logEl.current; if (el) el.scrollTop = el.scrollHeight }, [version, logOpen])
-  const mustAct = !!d && d.kind !== 'mulligan' && d.kind !== 'bottom'
+  useEffect(() => { const el = logEl.current; if (el && logOpen) el.scrollTop = el.scrollHeight }, [version, logOpen])
+  const mustAct = !!d && d.kind !== 'mulligan' && d.kind !== 'bottom' && d.kind !== 'order' && d.kind !== 'assignDamage'
 
   return (
-    <div className={'ar-game' + (logOpen ? ' has-log' : '') + (mustAct ? ' is-turn' : '')} ref={root} style={themeVars(setup.me)} onClick={() => menu && setMenu(null)}>
+    <div className={'ar-game' + (mustAct ? ' is-turn' : '') + (drag ? ` is-drag drag-${drag.zone}${drag.over ? ' is-over' : ''}` : '')} ref={root} style={themeVars(setup.me)} onClick={() => menu && setMenu(null)}>
       <header className="ar-top">
         <button type="button" className="ar-btn ar-btn--ghost" onClick={onExit} aria-label="Esci dall'Arena">‹ Esci</button>
         <div className="ar-phase" aria-label={`Turno ${g.turnNo}, ${stepName(g.step)}`}>
           <span className={'ar-turn' + (g.active ? ' is-opp' : '')}><b>T{g.turnNo || 1}</b><span>{g.active === 0 ? 'Il tuo turno' : `Turno di ${oppDeck.hero}`}</span></span>
           <ol>{PHASES.map(ph => <li key={ph.k} className={ph.steps.includes(g.step) ? 'is-on' : ''}>{ph.label}</li>)}</ol>
         </div>
-        <span className="ar-seed" title="Seme della partita">#{setup.seed}</span>
+        <button type="button" className={'ar-btn ar-btn--ghost ar-logbtn' + (logOpen ? ' is-on' : '')} onClick={e => { e.stopPropagation(); setLogOpen(v => !v) }} aria-expanded={logOpen}>Registro</button>
         <label className="ar-stop" title="Fermati a ogni passaggio di priorità">
           <input type="checkbox" checked={ctl.stopMode === 'all'} onChange={e => ctl.setStopMode(e.target.checked ? 'all' : 'smart')} /><span className="ar-stop-l">Fermati sempre</span><span className="ar-stop-s">Stop</span>
         </label>
-        <button type="button" className={'ar-btn ar-btn--ghost' + (logOpen ? ' is-on' : '')} onClick={() => setLogOpen(v => !v)} aria-expanded={logOpen}>Registro</button>
       </header>
 
       <div className="ar-oppbar">{hud(1)}</div>
+      <Narrator g={g} version={version} />
 
       <div className="ar-table">
         <div className="ar-plane">
           <div className="eg-felt ar-felt" aria-hidden="true" />
           {side(1)}
-          <div className="ar-mid">{stackView}</div>
+          <div className="ar-mid" data-drop="stack">{stackView}</div>
           {side(0)}
         </div>
       </div>
@@ -422,15 +650,15 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
       </div>
       {fan}
 
-      {logOpen && (
-        <aside className="ar-log" aria-label="Registro della partita">
-          <h3>Registro</h3>
-          <ol ref={logEl}>{log.map((l, i) => <li key={i} className={l.startsWith('—') ? 'is-turn' : ''}>{mana(l)}</li>)}</ol>
-        </aside>
-      )}
+      <aside className={'ar-log2' + (logOpen ? ' is-open' : '')} aria-label="Registro della partita" aria-hidden={!logOpen}>
+        <header><h3>Registro</h3><button type="button" className="ar-log2-x" onClick={() => setLogOpen(false)} aria-label="Chiudi il registro">×</button></header>
+        <ol ref={logEl}>{g.log.slice(-80).map((l, i) => <li key={i} className={l.startsWith('—') ? 'is-turn' : ''}>{mana(l.replace(/^—\s*|\s*—$/g, ''))}</li>)}</ol>
+      </aside>
 
+      {drag && <img className={'ar-dragghost' + (drag.over ? ' is-over' : '')} src={img(drag.slug)} alt="" style={{ left: drag.x, top: drag.y, width: drag.w * 1.15, height: drag.h * 1.15 }} />}
       <svg className="ar-arrows" ref={arrows} aria-hidden="true" />
       <ArenaFX ref={fxRef} />
+      <DeckMoments g={g} version={version} />
       <div className="ar-floats" aria-hidden="true">
         {floats.map(f => f.kind === 'ghost'
           ? <img key={f.id} className={'ar-ghost is-' + f.tone} src={img(f.slug!)} alt="" style={{ left: f.x, top: f.y, width: f.w, height: f.h }} />
@@ -438,11 +666,19 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
       </div>
       {banner && <div key={banner.k} className={'ar-banner' + (banner.opp ? ' is-opp' : '')} aria-hidden="true"><b>{banner.text}</b><small>{banner.sub}</small></div>}
 
-      {menu && (
-        <div className="ar-menu" style={{ left: menu.x, top: menu.y }} role="menu" onClick={e => e.stopPropagation()}>
-          {menu.items.map((it, i) => <button key={i} type="button" role="menuitem" className="ar-menu-i" onClick={() => { setMenu(null); const o = g.get(menu.obj); if (it.zoom) { if (o) zoom(zoomFaces(o)) } else if (it.act) ctl.answer(it.act) }}>{mana(it.label)}</button>)}
-        </div>
-      )}
+      {menu && (() => {
+        const mo = g.get(menu.obj)
+        const flip = typeof window !== 'undefined' && menu.x > window.innerWidth - 340
+        return (
+          <div className={'ar-menu2' + (flip ? ' is-flip' : '')} style={{ left: menu.x, top: menu.y, ...(mo ? themeVars(g.players[mo.controller].deckId) : {}) } as CSSProperties} role="menu" onClick={e => e.stopPropagation()}>
+            {mo && <button type="button" className="ar-menu2-card" onClick={() => { setMenu(null); zoom(zoomFaces(mo)) }} aria-label="Ingrandisci"><img src={img(faceSlug(g, mo))} alt="" /></button>}
+            <div className="ar-menu2-body">
+              {mo && <p className="ar-menu2-k">{g.def(mo).name}</p>}
+              {menu.items.map((it, i) => <button key={i} type="button" role="menuitem" className={'ar-menu-i' + (it.zoom ? ' is-zoom' : '')} onClick={() => { setMenu(null); const o = g.get(menu.obj); if (it.zoom) { if (o) zoom(zoomFaces(o)) } else if (it.act) ctl.answer(it.act) }}>{it.zoom ? <><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5M10.5 8v5M8 10.5h5" /></svg>Ingrandisci</> : <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z" /></svg><span>{mana(it.label)}</span></>}</button>)}
+            </div>
+          </div>
+        )
+      })()}
 
       {view && (
         <div className="ar-veil" onClick={() => setView(null)}>
@@ -497,7 +733,7 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
 }
 
 /* ---------- una carta sul tavolo o in mano ---------- */
-function CardView({ g, o, cls, onClick, onZoom, badge }: { g: Game; o: Obj; cls: string; onClick: (o: Obj, e: { currentTarget: Element }) => void; onZoom: () => void; badge?: ReactNode }) {
+function CardView({ g, o, cls, onClick, onZoom, badge, onDown }: { g: Game; o: Obj; cls: string; onClick: (o: Obj, e: { currentTarget: Element }) => void; onZoom: () => void; badge?: ReactNode; onDown?: (o: Obj, e: React.PointerEvent) => void }) {
   const press = useRef<{ t: number; fired: boolean }>({ t: 0, fired: false })
   const s = faceSlug(g, o)
   const [broken, setBroken] = useState(!hasArt(s))
@@ -520,19 +756,47 @@ function CardView({ g, o, cls, onClick, onZoom, badge }: { g: Game; o: Obj; cls:
       data-obj={o.id}
       onClick={e => { e.stopPropagation(); if (press.current.fired) { press.current.fired = false; return } onClick(o, e) }}
       onContextMenu={e => { e.preventDefault(); onZoom() }}
-      onPointerDown={e => { if (e.pointerType !== 'mouse') { press.current.fired = false; clearTimeout(press.current.t); press.current.t = window.setTimeout(() => { press.current.fired = true; onZoom() }, 480) } }}
+      onPointerDown={e => { onDown?.(o, e); if (e.pointerType !== 'mouse') { press.current.fired = false; clearTimeout(press.current.t); press.current.t = window.setTimeout(() => { press.current.fired = true; onZoom() }, 480) } }}
       onPointerUp={() => clearTimeout(press.current.t)}
       onPointerLeave={() => clearTimeout(press.current.t)}
       aria-label={def.name + (o.tapped && bf ? ', tappata' : '')}
     >
       {broken
-        ? <span className="ar-tok"><b>{def.name}</b><small>{def.types.join(' ')}{def.subtypes.length ? ' — ' + def.subtypes.join(' ') : ''}</small></span>
+        ? <TokenFace g={g} o={o} />
         : <img src={img(s)} alt="" draggable={false} decoding="async" onError={() => setBroken(true)} />}
       {pt}
       {crea && o.damage > 0 && <b className="ar-dmg">−{o.damage}</b>}
-      {counters.length > 0 && <span className="ar-ctr">{counters.map(([k, n]) => <i key={k} className={k === '+1/+1' ? 'is-plus' : ''}>{k === '+1/+1' ? `+${n}` : `${counterLabel(k)} ${n}`}</i>)}</span>}
+      {counters.length > 0 && <span className="ar-ctr">{counters.map(([k, n]) => k === '+1/+1'
+        ? <i key={k} className="is-die" title={`${n} segnalini +1/+1`}><b>+{n}</b></i>
+        : <i key={k} className={'is-chip is-' + k.replace(/[^a-z]/gi, '')} title={`${n} segnalini ${counterLabel(k)}`}><b>{n}</b><small>{counterLabel(k)}</small></i>)}</span>}
       {badge}
     </button>
+  )
+}
+
+/* pedine senza illustrazione: gettoni (Tesoro, Cibo, Indizio, Scudo) o tessere creatura nei colori del mazzo */
+const TOKEN_ICON: Record<string, { label: string; tone: string; icon: ReactNode }> = {
+  Treasure: { label: 'Tesoro', tone: 'gold', icon: <><circle cx="24" cy="24" r="19" /><path d="M24 12l7 7-7 17-7-17z" /><path d="M17 19h14" /></> },
+  Food: { label: 'Cibo', tone: 'green', icon: <><circle cx="24" cy="24" r="19" /><path d="M16 27c0-6 4-10 8-10s8 4 8 10z" /><path d="M14 27h20M24 17v-4" /></> },
+  Clue: { label: 'Indizio', tone: 'blue', icon: <><circle cx="24" cy="24" r="19" /><circle cx="22" cy="22" r="6" /><path d="M26.5 26.5l6 6" /></> },
+  'Sturdy Shield': { label: 'Scudo', tone: 'silver', icon: <><circle cx="24" cy="24" r="19" /><path d="M24 12l9 3v8c0 6-4 10-9 13-5-3-9-7-9-13v-8z" /></> },
+}
+function TokenFace({ g, o }: { g: Game; o: Obj }) {
+  const def = g.def(o)
+  const t = TOKEN_ICON[def.name]
+  if (t) return (
+    <span className={'ar-coin is-' + t.tone}>
+      <svg viewBox="0 0 48 48" aria-hidden="true">{t.icon}</svg>
+      <b>{t.label}</b>
+    </span>
+  )
+  return (
+    <span className="ar-tok">
+      <small className="ar-tok-k">Pedina</small>
+      <b>{def.name}</b>
+      <small>{def.subtypes.join(' ') || def.types.join(' ')}</small>
+      {def.keywords.length > 0 && <small className="ar-tok-kw">{def.keywords.join(' · ')}</small>}
+    </span>
   )
 }
 

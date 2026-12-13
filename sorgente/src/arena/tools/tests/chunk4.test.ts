@@ -45,7 +45,7 @@ export default function () {
     const tok = s.g.createToken(0, 'Villain')[0]
     const life = s.g.players[1].life
     s.g.combat = { attackers: [k.id, tok.id], defender: 1, blocks: new Map(), blocked: new Set(), firstStrikeDone: false, dealtFirst: new Set() }
-    ;(s.g as unknown as { combatDamage: (f: boolean) => void }).combatDamage(false)
+    s.run((s.g as unknown as { combatDamage: (f: boolean) => Generator<import('../../engine/types').Decision, void, import('../../engine/types').Answer> }).combatDamage(false))   // ora il danno da combattimento è un generatore (ripartizione scelta)
     s.g.combat = null
     ok(s.g.players[1].life === life - 7, 'Kingpin: 1/5 infligge 5 (costituzione), il 2/1 infligge 2 (forza)')
   })
@@ -347,10 +347,18 @@ export default function () {
     const v = s.find('The Vision')!
     ok(s.g.has(v, 'deathtouch') && s.g.toughness(v) === 5, 'Widow\'s Bite: un modo senza lavoro di squadra')
     const s2 = scenario({ bf0: ['Swamp', 'Swamp', 'Wakandan Royal Guard'], hand0: ["Widow's Bite"], bf1: ['The Vision', 'Wakandan Drone Flock'] })
-    prefer(s2, ['The Vision', 'Wakandan Drone Flock'], ['targets'])
+    // un bersaglio per ogni gruppo, nell'ordine: prima The Vision (tocco letale), poi lo Stormo (-2/-2)
+    const seq = (s: S, names: string[]) => { let i = 0; s.auto = (d: Decision): Answer | undefined => { if (d.kind !== 'targets') return undefined; const o = d.options.find(x => x.label === names[i]); i++; return o ? [o.id] : undefined } }
+    seq(s2, ['The Vision', 'Wakandan Drone Flock'])
     s2.cast("Widow's Bite")
     const v2 = s2.find('The Vision')!, f2 = s2.find('Wakandan Drone Flock')!
     ok(s2.g.has(v2, 'deathtouch') && s2.g.toughness(f2) === 1 && s2.g.power(f2) === 1, 'Widow\'s Bite: entrambi con lavoro di squadra')
+    // regola 115.3: parole "target" diverse possono indicare la stessa creatura
+    const s3 = scenario({ bf0: ['Swamp', 'Swamp', 'Wakandan Royal Guard'], hand0: ["Widow's Bite"], bf1: ['The Vision'] })
+    seq(s3, ['The Vision', 'The Vision'])
+    s3.cast("Widow's Bite")
+    const v3 = s3.find('The Vision')!
+    ok(s3.g.has(v3, 'deathtouch') && s3.g.toughness(v3) === 3, 'Widow\'s Bite: entrambi i modi sulla stessa creatura')
   })
 
   tryRun('Winter Soldier', () => {

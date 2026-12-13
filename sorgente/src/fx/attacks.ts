@@ -1322,3 +1322,6 @@ export function superMove(g: G, kind: string, a: number, n: number, r: Rnd) {
   }
 }
 export const superShake = (a: number) => (a >= SUPER_HIT ? 18 * (1 - ph(a, SUPER_HIT, 0.85)) ** 2 : 0)
+
+/* Primitive condivise con l'Arena (src/arena/ui/moves.ts): solo esportate, nessun cambio di comportamento. */
+export { ph, eo, lerp, poly, glow, ring, disc, bolt, part, star, brackets, label, tentacle, voidBlot, wobble, ngon, spikes, capDisc, claw, eyeSlit, baton }

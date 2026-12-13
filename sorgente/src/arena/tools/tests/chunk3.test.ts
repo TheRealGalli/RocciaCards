@@ -295,7 +295,9 @@ export default function () {
     s2.activate('Shuri, Wakandan Inventor')
     ok(s2.g.def(clue).name === 'Treasure', 'Shuri: l\'artefatto diventa una copia')
     s2.run(s2.g.runStep('end')); s2.resolveAll()
-    ok(s2.g.def(clue).name === 'Clue', 'Shuri: la copia finisce col turno')
+    ok(s2.g.def(clue).name === 'Treasure', 'Shuri: nella sottofase finale è ancora una copia')
+    for (const fn of s2.g.cleanupFns.splice(0)) fn()   // sottofase di pulizia
+    ok(s2.g.def(clue).name === 'Clue', 'Shuri: la copia finisce nella pulizia')
   })
 
   test('Speed', () => {

@@ -164,7 +164,7 @@ export default function () {
 
   safe('Hawkeye', () => {
     const s = scenario({ bf0: ['Hawkeye, Master Marksman', 'Mountain', 'Mountain', 'Mountain'], bf1: ['Kree Sentinel'], hand0: ['Giant Growth'] })
-    by(s, [{ kind: 'choose', match: /Frecce/, ans: () => [0, 1, 2] }, { kind: 'targets', match: /Rete/, ans: labels('Kree Sentinel') }, { kind: 'targets', match: /Esplosiva/, ans: labels('Bot') }])
+    by(s, [{ kind: 'choose', match: /Frecce|Hawkeye.*scegli/, ans: () => [0, 1, 2] }, { kind: 'targets', match: /Rete/, ans: labels('Kree Sentinel') }, { kind: 'targets', match: /Esplosiva/, ans: labels('Bot') }])
     s.g.tap(s.find('Hawkeye, Master Marksman')!, 'attack')
     s.resolveAll()
     ok(s.g.battlefield(0).filter(o => o.name === 'Mountain' && o.tapped).length === 3, 'Hawkeye: paga {1} tre volte')

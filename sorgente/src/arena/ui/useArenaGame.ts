@@ -2,12 +2,14 @@
    Tiene il Game e il generatore run(): risponde da solo alle decisioni del bot, si ferma su quelle del giocatore (0)
    e fa una pausa dopo ogni evento visibile (g.fx), così l'interfaccia può animarlo prima della mossa successiva.
    React si aggiorna da un contatore di versione (lo stato vero resta nel Game). */
+import { defaultAssign, defaultOrder } from '../engine/defaults'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Game, type FxEntry } from '../engine/game'
 import type { Action, Answer, Decision, PlayerId } from '../engine/types'
 import { createBot } from '../ai/bot'
 import { deckById, mainList } from '../data/decks'
 import type { Decider } from '../tools/driver'
+import { momentHold } from './moments/data'
 
 export type Setup = { me: string; opp: string; seed: number }
 export type ArenaError = { msg: string; seed: number; fatal: boolean }
@@ -26,6 +28,8 @@ export function safeAnswer(d: Decision): Answer {
     case 'number': return d.min
     case 'attackers': return d.mustAttack
     case 'blockers': return []
+    case 'order': return defaultOrder(d)
+    case 'assignDamage': return defaultAssign(d)
   }
 }
 
@@ -33,6 +37,7 @@ export function safeAnswer(d: Decision): Answer {
 function pace(fx: FxEntry[], bot: boolean): number {
   let ms = 0
   for (const f of fx) {
+    ms = Math.max(ms, momentHold(f))   // momenti firmati dei mazzi (moments/): entrata di un eroe chiave, magia simbolo
     switch (f.t) {
       case 'cast': case 'ability': ms = Math.max(ms, bot ? 1050 : 650); break
       case 'damage': ms = Math.max(ms, 1350); break
@@ -45,9 +50,9 @@ function pace(fx: FxEntry[], bot: boolean): number {
         break
       case 'life': ms = Math.max(ms, 550); break
       case 'counter': case 'buff': ms = Math.max(ms, 420); break
-      case 'resolve': ms = Math.max(ms, 300); break
+      case 'resolve': ms = Math.max(ms, f.countered ? 850 : 300); break
       case 'step': if (f.step === 'untap') ms = Math.max(ms, 900); break
-      case 'reveal': ms = Math.max(ms, 900); break
+      case 'reveal': ms = Math.max(ms, 1500); break
     }
   }
   return Math.min(1700, ms)

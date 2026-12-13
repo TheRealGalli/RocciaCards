@@ -1,5 +1,5 @@
 /* Chunk 2: da Dependable Quinjet a Loki, God of Mischief. */
-import type { CardScript, Obj, TargetSpec } from '../types'
+import type { CardScript, Ctx, Obj, TargetSpec } from '../types'
 import type { Game } from '../game'
 import { T, mode } from './_helpers'
 import { parseCost } from '../mana'
@@ -11,6 +11,25 @@ const fightSpecs = (m: number): TargetSpec[] => [
   indep(mode(T.creatureYou('Scegli una tua creatura che combatte'), m)),
   indep(mode(T.creatureOpp('Scegli una creatura avversaria da combattere'), m)),
 ]
+
+function* doomReignsPayoff(c: Ctx) {
+  const g = c.g
+  const tp = c.t()
+  if (!tp || tp.kind !== 'player') return
+          const top = g.players[tp.p].library.slice(0, 5).map(id => g.get(id)!)
+          const ex: Obj[] = []
+          for (const o of top) { const e = g.moveTo(o, 'exile'); if (e) ex.push(e) }
+          g.pushFx({ t: 'reveal', player: tp.p, cards: ex.map(o => o.cardId), text: 'esiliate' })
+          let cast = 0
+          let pool = ex.filter(o => !g.isType(o, 'Land'))
+          while (cast < 2 && pool.length) {
+            const pick = yield* g.chooseObjs(c.me, `Lancia gratis una magia esiliata (${2 - cast} rimaste)`, pool, 0, 1, c.self)
+            if (!pick.length) break
+            pool = pool.filter(o => o.id !== pick[0].id)
+            if (pick[0].zone !== 'exile') continue
+            if (yield* g.castSpell(c.me, pick[0], undefined, { free: true })) cast++
+          }
+}
 
 const scripts: Record<string, CardScript> = {
   'Dependable Quinjet': {
@@ -57,23 +76,9 @@ const scripts: Record<string, CardScript> = {
           const s = live(g, c.self)
           if (!s) return
           g.sacrifice(s)
-          // "When you do": innescata riflessa, risolta subito
-          const t = yield* g.pickTargets(c.me, [T.opponent('Scegli l\'avversario che esilia le prime cinque carte')], c.self, [])
-          const tp = t?.[0]?.[0]
-          if (!tp || tp.kind !== 'player') return
-          const top = g.players[tp.p].library.slice(0, 5).map(id => g.get(id)!)
-          const ex: Obj[] = []
-          for (const o of top) { const e = g.moveTo(o, 'exile'); if (e) ex.push(e) }
-          g.pushFx({ t: 'reveal', player: tp.p, cards: ex.map(o => o.cardId), text: 'esiliate' })
-          let cast = 0
-          let pool = ex.filter(o => !g.isType(o, 'Land'))
-          while (cast < 2 && pool.length) {
-            const pick = yield* g.chooseObjs(c.me, `Lancia gratis una magia esiliata (${2 - cast} rimaste)`, pool, 0, 1, c.self)
-            if (!pick.length) break
-            pool = pool.filter(o => o.id !== pick[0].id)
-            if (pick[0].zone !== 'exile') continue
-            if (yield* g.castSpell(c.me, pick[0], undefined, { free: true })) cast++
-          }
+          // "When you do": innescata riflessa (603.12), va in pila con il suo bersaglio
+          g.reflexive(c.self, c.me, 'L\'avversario bersaglio esilia le prime cinque carte: lancia gratis fino a due magie', function* (r) { yield* doomReignsPayoff(r) },
+            { targets: [T.opponent('Scegli l\'avversario che esilia le prime cinque carte')] })
         },
       },
     ],
@@ -226,13 +231,15 @@ const scripts: Record<string, CardScript> = {
         if (!max) return
         const n = yield* g.chooseNumber(c.me, 'Frecce speciali: quante volte paghi {1}?', 0, max, c.self)
         if (n <= 0 || !g.pay(c.me, parseCost(`{${n}}`), 0, ctx, false)) return
-        // "When you do": innescata riflessa risolta subito
-        const modes = yield* g.choose(c.me, `Frecce speciali: scegli fino a ${n}`, ['Rete: una creatura non può bloccare', 'Esplosiva: 2 danni a un giocatore', 'Boomerang: scarta e poi pesca'], 1, n, c.self)
-        const specs: TargetSpec[] = [mode(T.creature('Rete: creatura che non può bloccare in questo turno'), 0), mode(T.player('Esplosiva: giocatore che subisce 2 danni'), 1)]
-        const t = yield* g.pickTargets(c.me, specs, c.self, modes)
-        if (modes.includes(0)) { const x = t?.[0]?.[0]; const o = x && x.kind === 'obj' ? g.get(x.id) : undefined; if (o && o.zone === 'battlefield') g.grant(o, { flags: { cantBlock: true } }) }
-        if (modes.includes(1)) { const x = t?.[1]?.[0]; if (x) g.dealDamage(c.self, x, 2) }
-        if (modes.includes(2)) { yield* g.discard(c.me, 1, 'Boomerang: scarta una carta'); yield* g.draw(c.me, 1) }
+        // "When you do" (603.12): innescata riflessa in pila; si scelgono "fino a" n modi (anche nessuno) e i bersagli
+        g.reflexive(c.self, c.me, `Frecce speciali: fino a ${n} effetti`, function* (r) {
+          if (r.modes.includes(0)) { const o = r.tObj(0); if (o && o.zone === 'battlefield') r.g.grant(o, { flags: { cantBlock: true } }) }
+          if (r.modes.includes(1)) { const x = r.t(1); if (x) r.g.dealDamage(r.self, x, 2) }
+          if (r.modes.includes(2)) { yield* r.g.discard(r.me, 1, 'Boomerang: scarta una carta'); yield* r.g.draw(r.me, 1) }
+        }, {
+          modes: { options: ['Rete: una creatura non può bloccare', 'Esplosiva: 2 danni a un giocatore', 'Boomerang: scarta e poi pesca'], min: 0, max: n },
+          targets: [mode(T.creature('Rete: creatura che non può bloccare in questo turno'), 0), mode(T.player('Esplosiva: giocatore che subisce 2 danni'), 1)],
+        })
       },
     }],
     ai: { value: 4, role: 'threat', note: 'Quando si tappa (attacco) paga {1} per effetti' },
@@ -330,6 +337,7 @@ const scripts: Record<string, CardScript> = {
   },
 
   'Iron Lad, Diverging Destiny': {
+    seeTop: true,   // puoi guardare la prima carta del grimorio in qualsiasi momento
     activated: [{
       label: '{T}: rivela la prima carta; se è un artefatto, peschi', cost: { tap: true },
       effect: function* (c) {
@@ -397,7 +405,9 @@ const scripts: Record<string, CardScript> = {
         const s = live(g, c.self)
         const x = Math.max(0, s ? g.power(s) : (c.self.mem.lastPower as number ?? g.power(c.self)))
         const ids = g.players[c.me].library.slice(0, x)
-        for (const id of ids) { const e = g.moveTo(g.get(id)!, 'exile'); if (e) g.allowPlay(e, c.me, g.turnNo, { thisTurnOnly: true }) }
+        const shown: number[] = []
+        for (const id of ids) { const e = g.moveTo(g.get(id)!, 'exile'); if (e) { shown.push(e.cardId); g.allowPlay(e, c.me, g.turnNo, { thisTurnOnly: true }) } }
+        if (shown.length) g.pushFx({ t: 'reveal', player: c.me, cards: shown, text: 'esiliate: puoi giocarle in questo turno' })
       },
       ai: { role: 'draw', when: 'main1' },
     }],
@@ -493,9 +503,22 @@ const scripts: Record<string, CardScript> = {
       {
         label: '{1}, {T}: copia la prossima istantaneo/stregoneria con valore di mana ≤ forza', cost: { mana: '{1}', tap: true },
         effect: function* (c) {
-          // APPROX: l'innescata ritardata è tenuta da Loki: se Loki lascia il campo prima del lancio, la copia si perde
-          const s = live(c.g, c.self)
-          if (s) s.mem.lokiCopies = (s.mem.lokiTurn === c.g.turnNo ? (s.mem.lokiCopies as number ?? 0) : 0) + 1, s.mem.lokiTurn = c.g.turnNo
+          // innescata ritardata (603.7): esiste anche se Loki lascia il campo; la sua forza si legge al momento del lancio (o all'ultimo momento noto)
+          const loki = c.self
+          c.g.delayedOn('cast', c.me, loki, 'Loki: copia la magia', function* (r) {
+            const ev = r.ev
+            if (!ev || ev.t !== 'cast') return
+            yield* r.g.copyItem(ev.item, r.me)   // anche se la magia ha lasciato la pila (707.10)
+          }, {
+            if: (g, ev) => {
+              if (ev.t !== 'cast' || ev.player !== c.me) return false
+              const d = ev.item.sourceDef
+              if (!d.types.includes('Instant') && !d.types.includes('Sorcery')) return false
+              const cur = g.get(loki.id)
+              const pw = cur && cur.zone === 'battlefield' ? g.power(cur) : g.lki(loki).power
+              return ev.item.manaValue <= pw
+            },
+          })
         },
         ai: { role: 'engine', when: 'main1', note: 'Attivare prima di lanciare un istantaneo o stregoneria economico' },
       },
@@ -505,25 +528,6 @@ const scripts: Record<string, CardScript> = {
         ai: { role: 'pump', when: 'main1' },
       },
     ],
-    triggers: [{
-      label: 'Copia la magia',
-      on: 'cast',
-      if: (g, self, ev) => {
-        if (ev.t !== 'cast' || ev.player !== self.controller || self.mem.lokiTurn !== g.turnNo || !(self.mem.lokiCopies as number)) return false
-        const d = ev.item.sourceDef
-        if (!d.types.includes('Instant') && !d.types.includes('Sorcery')) return false
-        if (ev.item.manaValue > g.power(self)) return false
-        ev.item.extra.lokiCopies = self.mem.lokiCopies
-        self.mem.lokiCopies = 0
-        return true
-      },
-      effect: function* (c) {
-        const ev = c.ev
-        if (!ev || ev.t !== 'cast' || !c.g.stack.includes(ev.item)) return
-        const n = (ev.item.extra.lokiCopies as number) ?? 1
-        for (let i = 0; i < n; i++) yield* c.g.copyItem(ev.item, c.me)
-      },
-    }],
     ai: { value: 3.5, role: 'engine' },
   },
 

@@ -177,8 +177,7 @@ const scripts: Record<string, CardScript> = {
       effect: function* (c) {
         if (c.ev?.t !== 'cast') return
         const orig = c.ev.item
-        // APPROX: se la magia ha già lasciato la pila (neutralizzata), non si creano copie
-        if (!c.g.stack.includes(orig)) return
+        // anche se la magia ha già lasciato la pila si copia con le informazioni all'ultimo momento noto (707.10)
         for (let i = 0; i < orig.x; i++) yield* c.g.copyItem(orig, c.me, true)
       },
     }],
@@ -297,8 +296,10 @@ const scripts: Record<string, CardScript> = {
           c.g.sacrifice(s)
           const spec = opt(T.cardIn('graveyard', 'Rewrite History: fino a due istantanei/stregonerie da riprendere',
             (g, o, me) => o.owner === me && (g.def(o).types.includes('Instant') || g.def(o).types.includes('Sorcery'))), 0, 2)
-          const t = yield* c.g.pickTargets(c.me, [spec], c.self, [])
-          for (const x of t?.[0] ?? []) { const o = x.kind === 'obj' ? c.g.get(x.id) : undefined; if (o && o.zone === 'graveyard') c.g.moveTo(o, 'hand') }
+          // "When you do" (603.12): riflessiva in pila con i suoi bersagli
+          c.g.reflexive(c.self, c.me, 'Riprendi fino a due istantanei/stregonerie', function* (r) {
+            for (let i = 0; i < 2; i++) { const o = r.tObj(0, i); if (o && o.zone === 'graveyard') r.g.moveTo(o, 'hand') }
+          }, { targets: [spec] })
         },
       },
     ],
@@ -388,7 +389,7 @@ const scripts: Record<string, CardScript> = {
       label: '{1}, {T}: un tuo artefatto diventa copia di un altro', cost: { mana: '{1}', tap: true }, sorcery: true,
       targets: [
         T.permanent('Shuri: artefatto che diventa una copia', (g, o, me) => o.controller === me && g.isType(o, 'Artifact')),
-        T.permanent('Shuri: artefatto da copiare', (g, o, me) => o.controller === me && g.isType(o, 'Artifact')),
+        { ...T.permanent('Shuri: artefatto da copiare', (g, o, me) => o.controller === me && g.isType(o, 'Artifact')), distinct: true },
       ],
       effect: function* (c) {
         const a = c.tObj(0), b = c.tObj(1)
@@ -399,11 +400,11 @@ const scripts: Record<string, CardScript> = {
         a.name = c.g.def(a).name
         c.g.buff(a, `copia di ${a.name}`)
         const id = a.id
-        // APPROX: l'effetto finisce all'inizio della sottofase finale invece che nella sottofase di pulizia
-        c.g.delay('nextEnd', c.me, 'Fine della copia di Shuri', c.self, function* (cc) {
-          const x = cc.g.get(id)
+        // "fino a fine turno": l'effetto finisce nella sottofase di pulizia (514.2)
+        c.g.atCleanup(() => {
+          const x = c.g.get(id)
           if (!x || x.zone !== 'battlefield') return
-          x.isCopy = prev.isCopy; x.copyNotLegendary = prev.nl; x.name = cc.g.def(x).name
+          x.isCopy = prev.isCopy; x.copyNotLegendary = prev.nl; x.name = c.g.def(x).name
         })
       },
       ai: { role: 'utility', when: 'main1' },
@@ -418,13 +419,14 @@ const scripts: Record<string, CardScript> = {
       if: (_g, self, ev) => ev.t === 'cast' && ev.player === self.controller && !ev.item.sourceDef.types.includes('Creature'),
       effect: function* (c) {
         const spec = T.creature('Speed: creatura con rapidità', (g, o) => g.has(o, 'haste'))
-        // APPROX: non chiede di pagare se nessuna creatura con rapidità può essere bersaglio (il pagamento non avrebbe effetto)
+        // senza bersagli possibili la riflessiva non andrebbe in pila: pagare non servirebbe a nulla, quindi non si chiede
         if (!c.g.hasTargetsFor([spec], c.me, c.self, [])) return
         if (!(yield* c.g.payOrNot(c.me, 1, 'Speed: una creatura con rapidità può essere bloccata solo da creature con rapidità'))) return
-        const t = yield* c.g.pickTargets(c.me, [spec], c.self, [])
-        const x = t?.[0]?.[0]
-        const o = x && x.kind === 'obj' ? c.g.get(x.id) : undefined
-        if (o && o.zone === 'battlefield') c.g.grant(o, { flags: { onlyHasteBlock: true } })
+        // "When you do" (603.12): riflessiva in pila con il suo bersaglio
+        c.g.reflexive(c.self, c.me, 'Creatura con rapidità bloccabile solo da creature con rapidità', function* (r) {
+          const o = r.tObj(0)
+          if (o && o.zone === 'battlefield') r.g.grant(o, { flags: { onlyHasteBlock: true } })
+        }, { targets: [spec] })
       },
     }],
     ai: { value: 3, role: 'threat' },

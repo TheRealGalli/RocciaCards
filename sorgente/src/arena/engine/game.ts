@@ -20,6 +20,8 @@ export function mulberry32(seed: number) {
 }
 const COLORS: Color[] = ['W', 'U', 'B', 'R', 'G']
 const EMPTY: CardScript = {}
+const ALL_CREATURE_TYPES = '*AllCreatureTypes'
+const NONCREATURE_SUBTYPES = new Set(['Equipment', 'Vehicle', 'Aura', 'Saga', 'Plan', 'Clue', 'Food', 'Treasure', 'Arcane', 'Plains', 'Island', 'Swamp', 'Mountain', 'Forest'])
 const AUTO_CACHE = new WeakMap<CardDef, CardScript>()   // script generati per le terre semplici, calcolati una volta
 
 export type PlayerState = {
@@ -80,7 +82,11 @@ export class Game {
   turnNo = 0
   active: PlayerId = 0
   starting: PlayerId = 0
-  step: Step = 'untap'
+  private _step: Step = 'untap'
+  get step(): Step { return this._step }
+  set step(v: Step) { if (v !== this._step) this.pool = [[], []]; this._step = v }   // la riserva di mana si svuota a ogni passo
+  pool: [(Color | 'C')[], (Color | 'C')[]] = [[], []]   // mana in riserva (avanzato da fonti che danno più mana, come Doc Samson)
+  delayedTriggers: { on: GameEvent['t']; if?: (g: Game, ev: GameEvent) => boolean; once: boolean; untilTurn?: number; controller: PlayerId; src: Obj; label: string; effect: Effect; targets?: TargetSpec[] }[] = []
   priorityPlayer: PlayerId = 0
   eot: UntilEot[] = []
   pending: Pending[] = []
@@ -91,7 +97,7 @@ export class Game {
   winner: PlayerId | 'draw' | null = null
   extraTurns: PlayerId[] = []
   extraCombats = 0
-  controlTurn: { of: PlayerId; by: PlayerId; turn?: number } | null = null
+  controlTurn: { of: PlayerId; by: PlayerId; turn?: number; pending?: boolean } | null = null
   log: string[] = []
   fx: FxEntry[] = []
   turnFlags: Record<string, unknown> = {}     // memoria per turno (azzerata a ogni turno)
@@ -175,12 +181,17 @@ export class Game {
     if (this.inTypes > 0 || o.zone !== 'battlefield') return base
     this.inTypes++
     try {
-      const add = this.continuousFor(o).flatMap(c => c.addTypes ?? [])
+      const cs = this.continuousFor(o)
+      const add = cs.flatMap(c => c.addTypes ?? [])
+      if (cs.some(c => c.allCreatureTypes)) add.push(ALL_CREATURE_TYPES)
       return add.length ? [...new Set([...base, ...add])] : base
     } finally { this.inTypes-- }
   }
   isType(o: Obj, t: string): boolean { return this.types(o).includes(t) }
-  hasSub(o: Obj, t: string): boolean { return this.types(o).includes(t) }
+  hasSub(o: Obj, t: string): boolean {
+    const ty = this.types(o)
+    return ty.includes(t) || (ty.includes(ALL_CREATURE_TYPES) && ty.includes('Creature') && !NONCREATURE_SUBTYPES.has(t))
+  }
   isCreature(o: Obj) { return this.isType(o, 'Creature') }
   isLegendary(o: Obj) { return this.isType(o, 'Legendary') }
   colors(o: Obj): Color[] { return this.def(o).colors }
@@ -259,12 +270,13 @@ export class Game {
   }
   *choose(p: PlayerId, prompt: string, labels: (string | Option)[], min = 1, max = 1, source?: Obj): Gen<number[]> {
     const options: Option[] = labels.map((l, i) => typeof l === 'string' ? { id: i, label: l } : l)
+    const usable = options.filter(o => !o.disabled)
     if (options.length === 0) return []
-    min = Math.min(min, options.length); max = Math.min(max, options.length)
-    if (min === options.length && max === options.length) return options.map(o => o.id)
+    min = Math.min(min, usable.length); max = Math.min(max, usable.length)
+    if (usable.length === options.length && min === options.length && max === options.length) return options.map(o => o.id)
     const a = yield* this.ask({ kind: 'choose', player: p, prompt, options, min, max, source: source?.id })
-    const ids = Array.isArray(a) ? (a as number[]).filter(x => options.some(o => o.id === x)) : []
-    return ids.length >= min ? ids.slice(0, max) : options.slice(0, min).map(o => o.id)
+    const ids = Array.isArray(a) ? [...new Set((a as number[]).filter(x => usable.some(o => o.id === x)))] : []
+    return ids.length >= min ? ids.slice(0, max) : usable.slice(0, min).map(o => o.id)
   }
   /* scelta di oggetti (non è un bersaglio: niente anti-malocchio) */
   *chooseObjs(p: PlayerId, prompt: string, objs: Obj[], min = 1, max = 1, source?: Obj): Gen<Obj[]> {
@@ -279,6 +291,8 @@ export class Game {
   }
 
   /* ================= bersagli ================= */
+  /* " → su X, Y" per il registro */
+  targetsText(ts: Target[][]): string { const l = ts.flat().map(t => this.targetLabel(t)); return l.length ? ` → su ${l.join(', ')}` : '' }
   targetLabel(t: Target): string {
     if (t.kind === 'player') return this.players[t.p].name
     if (t.kind === 'stack') { const it = this.stack.find(s => s.id === t.id); return it ? it.sourceName : '?' }
@@ -293,10 +307,10 @@ export class Game {
     if (o.zone === 'battlefield' && o.controller !== me && this.has(o, 'hexproof')) return false
     return true
   }
-  candidates(spec: TargetSpec, me: PlayerId, src: Obj, chosen: Target[] = []): Target[] {
+  candidates(spec: TargetSpec, me: PlayerId, src: Obj, chosen: Target[] = [], exclude = false): Target[] {
     const out: Target[] = []
     const zones = spec.zones ?? ['battlefield']
-    const push = (t: Target) => { if (!chosen.some(c => sameTarget(c, t)) && this.targetable(t, me) && spec.filter(this, me, t, src, chosen)) out.push(t) }
+    const push = (t: Target) => { if (!(exclude && chosen.some(c => sameTarget(c, t))) && this.targetable(t, me) && spec.filter(this, me, t, src, chosen)) out.push(t) }
     if (spec.players) for (const p of [0, 1] as PlayerId[]) push({ kind: 'player', p })
     for (const z of zones) {
       if (z === 'battlefield') for (const id of this.bf) push({ kind: 'obj', id })
@@ -322,7 +336,7 @@ export class Game {
       const min = spec.min ?? 1, max = spec.max ?? 1
       const picked: Target[] = []
       // bersagli multipli dello stesso gruppo: si chiedono tutti insieme
-      const cands = this.candidates(spec, p, src, spec.independent ? [] : all)
+      const cands = this.candidates(spec, p, src, all, !!spec.distinct)
       if (cands.length < min) return null
       if (max === 0) { out.push([]); continue }
       const options = cands.map((t, i) => ({ id: i, label: this.targetLabel(t), target: t, obj: t.kind === 'obj' ? t.id : undefined }))
@@ -339,7 +353,7 @@ export class Game {
     const chosen: Target[] = []
     for (const s of specs) {
       if (s.mode !== undefined && !modes.includes(s.mode)) continue
-      const c = this.candidates(s, p, src, s.independent ? [] : chosen)
+      const c = this.candidates(s, p, src, chosen, !!s.distinct)
       if (c.length < (s.min ?? 1)) return false
       chosen.push(...c.slice(0, s.min ?? 1))
     }
@@ -365,7 +379,8 @@ export class Game {
     if (from === zone && zone !== 'library') return o
     const last: Obj = { ...o, counters: { ...o.counters } }
     // valori "all'ultimo momento noto" utili agli script
-    last.mem = { ...o.mem, lastPower: from === 'battlefield' ? this.power(o) : this.def(o).power, lastTypes: this.types(o), lastController: o.controller }
+    last.mem = { ...o.mem, lastPower: from === 'battlefield' ? this.power(o) : this.def(o).power, lastToughness: from === 'battlefield' ? this.toughness(o) : this.def(o).toughness, lastTypes: this.types(o), lastController: o.controller }
+    o.mem.lastPower = last.mem.lastPower; o.mem.lastToughness = last.mem.lastToughness; o.mem.lastController = o.controller
     this.detach(o)
     o.zone = 'gone'
     // Equipaggiamenti attaccati si staccano; Aure finiscono al cimitero con le azioni di stato
@@ -642,6 +657,40 @@ export class Game {
   allowPlay(o: Obj, p: PlayerId, untilTurn: number, opts: { free?: boolean; anyMana?: boolean; thisTurnOnly?: boolean } = {}) {
     this.mayPlays.push({ obj: o.id, player: p, untilTurn, ...opts })
   }
+  cleanupFns: (() => void)[] = []
+  /* effetto da annullare nella sottofase di pulizia ("fino a fine turno" non esprimibile come effetto continuo) */
+  atCleanup(fn: () => void) { this.cleanupFns.push(fn) }
+  /* abilità innescata riflessa ("quando lo fai, …", 603.12): va in pila subito dopo la risoluzione in corso, l'avversario può rispondere */
+  reflexive(src: Obj, controller: PlayerId, label: string, effect: Effect, opts: { targets?: TargetSpec[]; modes?: ModeSpec } = {}) {
+    const ev: GameEvent = { t: 'step', step: this.step, active: this.active }
+    this.pending.push({ src, controller, ev, tr: { label, on: 'step', targets: opts.targets, modes: opts.modes, effect } })
+  }
+  /* innescata ritardata su un evento (603.7): es. Loki "quando lanci la prossima magia istantaneo o stregoneria in questo turno" */
+  delayedOn(on: GameEvent['t'], controller: PlayerId, src: Obj, label: string, effect: Effect, opts: { if?: (g: Game, ev: GameEvent) => boolean; once?: boolean; thisTurnOnly?: boolean; targets?: TargetSpec[] } = {}) {
+    this.delayedTriggers.push({ on, controller, src, label, effect, if: opts.if, once: opts.once ?? true, untilTurn: opts.thisTurnOnly === false ? undefined : this.turnNo + 1, targets: opts.targets })
+  }
+  /* controlla il prossimo turno di `of` (Construct a Cosmic Cube): vale anche se prima ci sono turni extra */
+  controlNextTurn(of: PlayerId, by: PlayerId) { this.controlTurn = { of, by, pending: true } }
+  /* lancia una copia di una carta (707.12): la copia sta in pila come magia copia; se è un permanente entra come pedina */
+  *castCopyOfCard(p: PlayerId, card: Obj, opts: { free?: boolean } = { free: true }): Gen<boolean> {
+    const c = this.newObj(this.def(card), p, 'exile', false)
+    this.allowPlay(c, p, this.turnNo + 1, { free: opts.free, thisTurnOnly: true })
+    const before = this.stack.length
+    const ok = this.canCast(p, c) && (yield* this.castSpell(p, c, undefined, { free: opts.free }))
+    if (!ok) { if (c.zone === 'exile') { this.players[c.owner].exile = this.players[c.owner].exile.filter(id => id !== c.id); c.zone = 'gone' } this.objs.delete(c.id); return false }
+    // la magia in pila è una copia: se neutralizzata sparisce, se è un permanente entra come pedina
+    const it = this.stack.length > before ? this.stack[before] : undefined
+    const so = it && this.objs.get(it.sourceId)
+    if (so) so.mem.isSpellCopy = true
+    return true
+  }
+  /* forza/costituzione all'ultimo momento noto (608.2h): se l'oggetto ha lasciato il campo usa i valori che aveva */
+  lki(o: Obj): { power: number; toughness: number } {
+    if (o.zone === 'battlefield') return { power: this.power(o), toughness: this.toughness(o) }
+    return { power: (o.mem.lastPower as number | undefined) ?? this.def(o).power ?? 0, toughness: (o.mem.lastToughness as number | undefined) ?? this.def(o).toughness ?? 0 }
+  }
+  /* il giocatore può guardare la prima carta del suo grimorio (Daredevil, Iron Lad)? */
+  canSeeTop(p: PlayerId): boolean { return this.battlefield(p).some(o => !!this.activeScript(o).seeTop) }
   extraTurn(p: PlayerId) { this.extraTurns.push(p) }
   addCombat() { this.extraCombats++ }
 
@@ -650,13 +699,33 @@ export class Game {
     const top = this.players[p].library.slice(0, n).map(id => this.objs.get(id)!)
     if (!top.length) return
     const bottom = yield* this.chooseObjs(p, `Profetizza ${top.length}: scegli le carte da mettere in fondo`, top, 0, top.length, src)
-    for (const o of bottom) this.moveTo(o, 'library', { bottom: true })
+    const keep = top.filter(o => !bottom.includes(o))
+    const topOrder = yield* this.orderObjs(p, 'Profetizza: ordina le carte da lasciare in cima (la prima resta in cima)', keep, src)
+    const botOrder = yield* this.orderObjs(p, 'Profetizza: ordina le carte da mettere in fondo (la prima va più in alto)', bottom, src)
+    for (const o of botOrder) this.moveTo(o, 'library', { bottom: true })
+    this.restack(p, topOrder)
+  }
+  /* rimette in cima al grimorio, nell'ordine dato (il primo in cima) */
+  restack(p: PlayerId, objs: Obj[]) {
+    const lib = this.players[p].library
+    const ids = objs.filter(o => o.zone === 'library').map(o => o.id)
+    this.players[p].library = [...ids, ...lib.filter(id => !ids.includes(id))]
+  }
+  /* chiede un ordine; con 0-1 carte non chiede nulla */
+  *orderObjs(p: PlayerId, prompt: string, objs: Obj[], src?: Obj): Gen<Obj[]> {
+    if (objs.length < 2) return objs
+    const a = yield* this.ask({ kind: 'order', player: p, prompt, options: objs.map(o => ({ id: o.id, label: this.def(o).name, obj: o.id })), source: src?.id })
+    const ids = Array.isArray(a) ? [...new Set((a as number[]).filter(id => objs.some(o => o.id === id)))] : []
+    for (const o of objs) if (!ids.includes(o.id)) ids.push(o.id)
+    return ids.map(id => objs.find(o => o.id === id)!)
   }
   *surveil(p: PlayerId, n: number, src?: Obj): Gen<void> {
     const top = this.players[p].library.slice(0, n).map(id => this.objs.get(id)!)
     if (!top.length) return
     const gy = yield* this.chooseObjs(p, `Sorveglia ${top.length}: scegli le carte da mettere nel cimitero`, top, 0, top.length, src)
+    const keep = top.filter(o => !gy.includes(o))
     for (const o of gy) this.moveTo(o, 'graveyard')
+    this.restack(p, yield* this.orderObjs(p, 'Sorveglia: ordina le carte da lasciare in cima (la prima resta in cima)', keep, src))
   }
   /* trama: pesca, scarta; se ha scartato una carta non terra, +1/+1 su `o` */
   *connive(o: Obj): Gen<void> {
@@ -687,7 +756,11 @@ export class Game {
   *lookPick(p: PlayerId, n: number, filter: (o: Obj) => boolean, dest: 'hand' | 'battlefield', opts: { max?: number; prompt?: string; src?: Obj; randomBottom?: boolean } = {}): Gen<Obj[]> {
     const top = this.players[p].library.slice(0, n).map(id => this.objs.get(id)!)
     const ok = top.filter(filter)
-    const pick = ok.length ? yield* this.chooseObjs(p, opts.prompt ?? `Guarda le prime ${top.length}: prendine una`, ok, 0, Math.min(opts.max ?? 1, ok.length), opts.src) : []
+    // si vedono sempre tutte le carte guardate; quelle che non si possono prendere sono spente
+    const prompt = (opts.prompt ?? 'Prendine una') + (ok.length ? '' : ' · nessuna adatta, vanno in fondo')
+    const ids = top.length ? yield* this.choose(p, `${prompt} (prime ${top.length} carte)`,
+      top.map(o => ({ id: o.id, label: this.def(o).name, obj: o.id, disabled: !ok.includes(o) })), 0, Math.min(opts.max ?? 1, ok.length), opts.src) : []
+    const pick = ids.map(id => this.objs.get(id)!).filter(o => o && ok.includes(o))
     const out: Obj[] = []
     for (const o of pick) { const m = this.moveTo(o, dest); if (m) out.push(m) }
     const rest = top.filter(o => !pick.includes(o) && o.zone === 'library')
@@ -752,6 +825,7 @@ export class Game {
   /* ================= mana ================= */
   manaSources(p: PlayerId, ctx: SpendCtx, improvise: boolean, exclude: number[] = []): Source[] {
     const out: Source[] = []
+    this.pool[p].forEach((c, i) => out.push({ objId: -1 - i, abilityIdx: -1, colors: [c], amount: 1, cost: 0 }))
     for (const o of this.battlefield(p)) {
       if (exclude.includes(o.id) || o.tapped) continue
       const abs = this.abilitiesOf(o)
@@ -791,14 +865,21 @@ export class Game {
     if (!cost.generic && !cost.colored.length && !cost.hybrid.length && !(cost.x && x)) return true
     const sol = solve(cost, x, this.manaSources(p, ctx, improvise, exclude), ctx)
     if (!sol) return false
+    const usedPool: number[] = []
+    const extra: (Color | 'C')[] = []
     for (const u of sol.uses) {
+      if (u.src.objId < 0) { usedPool.push(-1 - u.src.objId); continue }
       const o = this.objs.get(u.src.objId)
       if (!o) continue
       if (u.src.improvise) { this.tap(o, 'improvise'); continue }
       const ab = this.abilitiesOf(o)[u.src.abilityIdx]
       if (ab?.cost.tap) this.tap(o, 'mana')
       if (ab?.mana?.sacSelf) this.sacrifice(o)
+      // il mana prodotto in più resta nella riserva fino alla fine del passo (106.4)
+      for (let i = u.n; i < u.src.amount; i++) extra.push(u.color)
     }
+    this.pool[p] = this.pool[p].filter((_, i) => !usedPool.includes(i))
+    this.pool[p].push(...extra)
     return true
   }
   spendCtxSpell(o: Obj): SpendCtx {
@@ -894,6 +975,12 @@ export class Game {
   emit(ev: GameEvent) {
     // memoria per turno: "se un artefatto è entrato sotto il tuo controllo in questo turno" (Iron Man, Master of Machines)
     if (ev.t === 'etb' && this.isType(ev.obj, 'Artifact')) this.turnFlags[`artifactEntered:${ev.obj.controller}`] = true
+    // innescate ritardate ("quando lanci la prossima…", "alla prossima…"): non dipendono dalla fonte in campo
+    for (const d of [...this.delayedTriggers]) {
+      if (d.on !== ev.t || (d.if && !d.if(this, ev))) continue
+      if (d.once) this.delayedTriggers.splice(this.delayedTriggers.indexOf(d), 1)
+      this.pending.push({ src: d.src, controller: d.controller, ev, tr: { label: d.label, on: d.on, targets: d.targets, effect: d.effect } })
+    }
     const watchers: Obj[] = this.battlefield()
     if (ev.t === 'ltb' && ev.from === 'battlefield') watchers.push(ev.last)
     for (const p of [0, 1] as PlayerId[]) for (const id of this.players[p].graveyard) { const o = this.objs.get(id)!; if (this.script(o).triggers?.some(t => t.zone === 'graveyard')) watchers.push(o) }
@@ -972,12 +1059,22 @@ export class Game {
   *flushTriggers(): Gen<boolean> {
     if (!this.pending.length) return false
     const list = this.pending.splice(0)
-    const ordered = [...list.filter(p => p.controller === this.active), ...list.filter(p => p.controller !== this.active)]
+    // APNAP (603.3b): prima in pila quelle del giocatore attivo; ognuno sceglie l'ordine delle proprie
+    const ordered: Pending[] = []
+    for (const p of [this.active, (1 - this.active) as PlayerId]) {
+      const mine = list.filter(x => x.controller === p)
+      if (mine.length > 1 && new Set(mine.map(x => `${x.src.cardId}|${x.tr.label}`)).size > 1) {
+        const a = yield* this.ask({ kind: 'order', player: p, prompt: 'Ordina le tue abilità innescate: la prima risolve per prima', options: mine.map((x, i) => ({ id: i, label: `${this.def(x.src).name}: ${x.tr.label}`, obj: x.src.id })) })
+        const ids = Array.isArray(a) ? [...new Set((a as number[]).filter(i => i >= 0 && i < mine.length))] : []
+        for (let i = 0; i < mine.length; i++) if (!ids.includes(i)) ids.push(i)
+        ordered.push(...ids.reverse().map(i => mine[i]))   // la prima scelta va in pila per ultima, così risolve per prima
+      } else ordered.push(...mine)
+    }
     for (const pd of ordered) {
       const specs = typeof pd.tr.targets === 'function' ? pd.tr.targets(this, pd.src, pd.ev) : pd.tr.targets ?? []
       let modes: number[] = []
       if (pd.tr.modes) {
-        const m = pd.tr.modes
+        const m = typeof pd.tr.modes === 'function' ? pd.tr.modes(this, pd.src, pd.ev) : pd.tr.modes
         const okModes = m.options.map((_, i) => i).filter(i => this.hasTargetsFor(specs.filter(s => s.mode === i), pd.controller, pd.src, [i]))
         if (!okModes.length) continue
         modes = yield* this.choose(pd.controller, `${this.def(pd.src).name}: scegli`, okModes.map(i => ({ id: i, label: m.options[i] })), Math.min(m.min, okModes.length), Math.min(m.max, okModes.length), pd.src)
@@ -991,7 +1088,7 @@ export class Game {
       const item: StackItem = {
         id: this.nextId++, kind: 'trigger', controller: pd.controller, sourceId: pd.src.id, sourceCardId: pd.src.cardId, sourceName: this.def(pd.src).name,
         sourceDef: this.def(pd.src), label: pd.tr.label, targets, modes, x: 0, teamwork: false, copy: false, effect: pd.tr.effect, ev: pd.ev,
-        extra: { specs, optional: pd.tr.optional, intervening: pd.tr.intervening ? pd.tr.if : undefined, saga: !!this.script(pd.src).chapters && pd.tr.label.startsWith('Capitolo') },
+        extra: { specs, modeLabels: pd.tr.modes ? (typeof pd.tr.modes === 'function' ? pd.tr.modes(this, pd.src, pd.ev) : pd.tr.modes).options : undefined, optional: pd.tr.optional, intervening: pd.tr.intervening ? pd.tr.if : undefined, saga: !!this.script(pd.src).chapters && pd.tr.label.startsWith('Capitolo') },
         manaValue: 0,
       }
       this.stack.push(item)
@@ -1038,14 +1135,15 @@ export class Game {
         }
       }
       // regola delle leggende: tiene la più recente
+      // regola delle leggende (704.5j): il controllore sceglie quale tenere, le altre vanno al cimitero
       for (const p of [0, 1] as PlayerId[]) {
-        const seen = new Map<string, Obj>()
-        for (const o of this.battlefield(p)) {
-          if (!this.isLegendary(o)) continue
-          const nm = this.def(o).name
-          const prev = seen.get(nm)
-          if (prev) { this.die(prev); changed = true }
-          seen.set(nm, o)
+        const groups = new Map<string, Obj[]>()
+        for (const o of this.battlefield(p)) if (this.isLegendary(o)) { const nm = this.def(o).name; groups.set(nm, [...(groups.get(nm) ?? []), o]) }
+        for (const [nm, list] of groups) {
+          if (list.length < 2) continue
+          const keep = (yield* this.chooseObjs(p, `Regola delle leggende: quale ${nm} tieni?`, list, 1, 1))[0] ?? list[list.length - 1]
+          for (const o of list) if (o !== keep && o.zone === 'battlefield') this.die(o)
+          changed = true
         }
       }
       const trig = yield* this.flushTriggers()
@@ -1222,7 +1320,7 @@ export class Game {
       extra: { specs, sneak: sneakAttack, fromZone: fromHand ? 'hand' : 'other' }, manaValue: d.cmc + (cost0.x ? x * cost0.x : 0),
     }
     this.stack.push(item)
-    this.say(`${this.players[p].name} lancia ${d.name}${teamwork ? ' (lavoro di squadra)' : ''}`)
+    this.say(`${this.players[p].name} lancia ${d.name}${teamwork ? ' (lavoro di squadra)' : ''}${this.targetsText(targets)}`)
     this.pushFx({ t: 'cast', item: item.id, player: p, name: d.name, card: so.cardId })
     const tc = targets.flat().filter(t => t.kind === 'obj' && this.get(t.id) && this.isCreature(this.get(t.id)!)).map(t => (t as { id: number }).id)
     this.emit({ t: 'cast', item, player: p, fromHand, targetsCreatures: tc })
@@ -1267,7 +1365,7 @@ export class Game {
     if (ab.cost.exileSelfFromGraveyard) { self = { ...o }; this.moveTo(o, 'exile') }
     item.extra.selfSnapshot = self
     this.stack.push(item)
-    this.say(`${this.players[p].name} attiva ${this.def(o).name}: ${ab.label}`)
+    this.say(`${this.players[p].name} attiva ${this.def(o).name}: ${ab.label}${this.targetsText(targets)}`)
     this.pushFx({ t: 'ability', item: item.id, player: p, name: item.sourceName, source: o.id, label: ab.label })
     for (const g of targets) for (const t of g) { this.pushFx({ t: 'target', item: item.id, target: t }); this.emit({ t: 'targeted', target: t, item }) }
     return true
@@ -1312,8 +1410,10 @@ export class Game {
       const o = this.objs.get(item.sourceId)
       if (o && o.zone === 'stack') {
         const d = this.def(o)
+        const permanent = d.types.some(t => ['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle'].includes(t))
+        if (o.mem.isSpellCopy && permanent) { o.mem.isSpellCopy = false; o.token = true }   // la copia di una magia permanente entra come pedina
         if (o.mem.isSpellCopy) { o.zone = 'gone'; this.objs.delete(o.id) }
-        else if (d.types.some(t => ['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle'].includes(t))) {
+        else if (permanent) {
           const sc = this.script(o)
           const n = this.moveTo(o, 'battlefield', { controller: me, tapped: !!item.extra.sneak })
           if (n && sc.aura) { const host = ctx.tObj(); if (host && host.zone === 'battlefield') n.attachedTo = host.id }
@@ -1442,7 +1542,7 @@ export class Game {
     if (all().some(o => this.has(o, 'first strike') || this.has(o, 'double strike'))) {
       this.step = 'firststrike'
       this.pushFx({ t: 'step', step: 'firststrike', active: ap, turn: this.turnNo })
-      this.combatDamage(true)
+      yield* this.combatDamage(true)
       this.combat.firstStrikeDone = true
       yield* this.priorityRound()
       if (this.winner !== null) return
@@ -1450,7 +1550,7 @@ export class Game {
     if (this.combat) {
       this.step = 'damage'
       this.pushFx({ t: 'step', step: 'damage', active: ap, turn: this.turnNo })
-      this.combatDamage(false)
+      yield* this.combatDamage(false)
       yield* this.priorityRound()
       if (this.winner !== null) return
     }
@@ -1460,7 +1560,7 @@ export class Game {
     this.combat = null
   }
 
-  private combatDamage(first: boolean) {
+  private *combatDamage(first: boolean): Gen<void> {
     const cb = this.combat!
     const dealsNow = (o: Obj) => {
       const fs = this.has(o, 'first strike'), ds = this.has(o, 'double strike')
@@ -1481,15 +1581,27 @@ export class Game {
       if (!cb.blocked.has(aid)) { hits.push({ src: a, to: { kind: 'player', p: cb.defender }, n: rem }); continue }
       if (!bl.length) { if (this.has(a, 'trample')) hits.push({ src: a, to: { kind: 'player', p: cb.defender }, n: rem }); continue }
       const dt = this.has(a, 'deathtouch'), tr = this.has(a, 'trample')
-      bl.forEach((b, i) => {
-        if (rem <= 0) return
-        const lethal = dt ? 1 : Math.max(0, this.toughness(b) - b.damage)
-        const last = i === bl.length - 1
-        const give = last && !tr ? rem : Math.min(rem, Math.max(lethal, 0))
-        if (give > 0) hits.push({ src: a, to: { kind: 'obj', id: b.id }, n: give })
-        rem -= give
-      })
-      if (rem > 0 && tr) hits.push({ src: a, to: { kind: 'player', p: cb.defender }, n: rem })
+      // danno letale: tiene conto del danno già assegnato in questo passo (510.1c-d)
+      const already = (b: Obj) => hits.filter(h => h.to.kind === 'obj' && h.to.id === b.id).reduce((s, h) => s + h.n, 0)
+      const lethalOf = (b: Obj) => dt ? 1 : Math.max(0, this.toughness(b) - b.damage - already(b))
+      const info = bl.map(b => ({ id: b.id, lethal: lethalOf(b) }))
+      // ripartizione automatica di riferimento: letale a ciascuno nell'ordine, il resto all'ultimo (o al giocatore con travolgere)
+      const auto: number[] = []
+      let r = rem
+      info.forEach((b, i) => { const give = i === info.length - 1 && !tr ? r : Math.min(r, b.lethal); auto.push(give); r -= give })
+      if (tr) auto.push(r)
+      let split = auto
+      // regole attuali (510.1c): l'attaccante divide il danno come vuole tra i bloccanti; con travolgere va al giocatore solo l'eccedenza oltre il letale per tutti
+      const choice = bl.length > 1 || (tr && rem > info[0].lethal)
+      if (choice) {
+        const ans = yield* this.ask({ kind: 'assignDamage', player: a.controller, attacker: a.id, amount: rem, blockers: info, trample: tr, defender: cb.defender })
+        const v = Array.isArray(ans) ? (ans as number[]).map(n => Math.max(0, Math.floor(Number(n) || 0))) : []
+        const want = tr ? info.length + 1 : info.length
+        const ok = v.length === want && v.reduce((s, n) => s + n, 0) === rem && (!tr || v[info.length] === 0 || info.every((b, i) => v[i] >= b.lethal))
+        if (ok) split = v
+      }
+      info.forEach((b, i) => { if (split[i] > 0) hits.push({ src: a, to: { kind: 'obj', id: b.id }, n: split[i] }) })
+      if (tr && split[info.length] > 0) hits.push({ src: a, to: { kind: 'player', p: cb.defender }, n: split[info.length] })
     }
     for (const [aid, bl] of cb.blocks) {
       const a = this.get(aid)
@@ -1529,6 +1641,7 @@ export class Game {
     this.turnNo++
     this.active = ap
     this.turnFlags = {}
+    if (this.controlTurn && this.controlTurn.pending && this.controlTurn.of === ap) { this.controlTurn.turn = this.turnNo; this.controlTurn.pending = false }
     if (extra && this.players[ap].mem.extraNoPowerUp) { this.turnFlags[`noPowerUp:${ap}`] = true; this.players[ap].mem.extraNoPowerUp = false }
     for (const pl of this.players) { pl.landsPlayed = 0; pl.drawsThisTurn = 0; pl.discardsThisTurn = 0; pl.attackedThisTurn = false; pl.attackedWithHero = false; pl.heroEnteredThisTurn = false }
     for (const o of this.battlefield()) o.activatedThisTurn = {}
@@ -1560,6 +1673,9 @@ export class Game {
     if (pl.hand.length > 7) yield* this.discard(ap, pl.hand.length - 7, 'Fine turno: scarta fino a 7 carte')
     for (const o of this.battlefield()) { o.damage = 0; o.deathtouched = false }
     this.eot = this.eot.filter(e => e.until === 'whileSource')
+    for (const fn of this.cleanupFns.splice(0)) fn()
+    this.delayedTriggers = this.delayedTriggers.filter(d => d.untilTurn === undefined || d.untilTurn > this.turnNo)
+    if (this.controlTurn && this.controlTurn.turn === this.turnNo) this.controlTurn = null
     this.mayPlays = this.mayPlays.filter(m => !m.thisTurnOnly && m.untilTurn > this.turnNo)
     yield* this.stateBased()
   }
