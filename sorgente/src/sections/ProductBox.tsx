@@ -490,7 +490,9 @@ function loadFonts() {
 }
 
 /* ---------- componente ---------- */
-export default function ProductBox({ fallback }: { fallback?: ReactNode }) {
+export default function ProductBox({ fallback, eager }: { fallback?: ReactNode; eager?: boolean }) {
+  // eager (Arena): la pagina dietro è sempre animata e non lascia momenti liberi; i passi si susseguono subito
+  const pause = (w?: number) => eager ? new Promise<void>(r => setTimeout(r, 0)) : slice(w)
   syncTheme()
   const stageRef = useRef<HTMLDivElement>(null)
   const apiRef = useRef<Api | null>(null)
@@ -514,7 +516,7 @@ export default function ProductBox({ fallback }: { fallback?: ReactNode }) {
        e solo allora la scatola chiusa compare. Le carte si preparano dopo, sempre a passi, o subito se si apre prima. */
     ;(async () => {
       // il primo passo aspetta: un montaggio annullato subito (StrictMode, cambio pagina) non crea nemmeno il contesto
-      await slice()
+      await pause()
       if (disposed) return
       // il dorso vero delle carte e le stampe della scatola partono subito, mentre si prepara il resto
       const assets = Promise.all([
@@ -541,7 +543,7 @@ export default function ProductBox({ fallback }: { fallback?: ReactNode }) {
       }
       // un passo: aspetta un momento libero, poi esegue `f`; se nel frattempo il componente è sparito, si ferma tutto
       const step = async <X,>(f: () => X): Promise<X> => {
-        await slice()
+        await pause()
         if (disposed) throw ABORT
         if (!import.meta.env.DEV) return f()
         const t0 = performance.now(), x = f()                          // in sviluppo: durata di ogni passo
@@ -709,7 +711,7 @@ export default function ProductBox({ fallback }: { fallback?: ReactNode }) {
             cx.drawImage(image, 0, 0, 488, 680)
             const t = keep(new THREE.CanvasTexture(cnv))
             t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; t.needsUpdate = true
-            if (!hurry) await slice()
+            if (!hurry) await pause()
             if (disposed) return
             renderer.initTexture(t)
             const m = faceMats[i]
@@ -1133,7 +1135,7 @@ export default function ProductBox({ fallback }: { fallback?: ReactNode }) {
       await step(() => { shown = true; draw() })
       mark('first-frame')
       setReady(true)
-      slice(4000).then(() => loadCards())                           // foto delle carte quando il browser è libero
+      pause(4000).then(() => loadCards())                           // foto delle carte quando il browser è libero
       const ro = new ResizeObserver(resize); ro.observe(stage)
       const io = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; wake() }, { rootMargin: '80px' })
       io.observe(stage)

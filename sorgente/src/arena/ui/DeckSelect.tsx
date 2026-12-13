@@ -86,7 +86,7 @@ export default function DeckSelect({ pick, onPick, onStart, onExit }: { pick: Pi
           {wide && (
             <div className="ar-sel-3d">
               {focus
-                ? <Suspense fallback={<div className="ar-sel-3d-ph"><MiniBox d={focus} /></div>}><ProductBox key={focus.id} fallback={<div className="ar-sel-3d-ph"><MiniBox d={focus} /></div>} /></Suspense>
+                ? <Suspense fallback={<div className="ar-sel-3d-ph"><MiniBox d={focus} /></div>}><ProductBox key={focus.id} eager fallback={<div className="ar-sel-3d-ph"><MiniBox d={focus} /></div>} /></Suspense>
                 : <div className="ar-sel-3d-ph"><MiniBox /></div>}
               <div className="ar-sel-cap">
                 <b>{focus ? focus.name : 'Casuale'}</b>

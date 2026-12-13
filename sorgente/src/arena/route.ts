@@ -10,6 +10,7 @@ let back: { url: string; y: number } | null = null
 let fromDeck: string | null = null
 export const takeFromDeck = () => fromDeck   // non si consuma: React in sviluppo chiama due volte l'inizializzatore dello stato
 export function openArena() {
+  void import('../sections/ProductBox').catch(() => {})   // la scatola 3D della scelta dei mazzi: il codice parte insieme all'Arena
   try { fromDeck = new URLSearchParams(location.search).get('mazzo') } catch { fromDeck = null }
   back = { url: location.pathname + location.search + location.hash, y: window.scrollY }
   try { history.pushState({ arena: 1 }, '', '?arena') } catch { /* anteprima */ }
