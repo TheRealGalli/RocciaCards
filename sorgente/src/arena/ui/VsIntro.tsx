@@ -51,8 +51,8 @@ export default function VsIntro({ me, opp, spin, onClosed, onDone }: Props) {
     const d = deckById(id)
     return (
       <div className={`ar-vs-half ar-vs-half--${who} has-bd`} style={d ? themeVars(d.id) as CSSProperties : undefined}>
-        {d && <DeckBackdrop key={d.id} deck={d.id} focus={who === 'me' ? 'left' : 'right'} scale={0.7} boost={3} />}
-        <div className="ar-vs-deck" key={who === 'opp' ? id : undefined}>
+        {d && <DeckBackdrop key={"bd-" + d.id} deck={d.id} focus={who === 'me' ? 'left' : 'right'} scale={0.7} boost={3} />}
+        <div className="ar-vs-deck" key={who === 'opp' ? 'deck-' + id : undefined}>
           <MiniBox d={d} />
           <b>{d?.name ?? 'Casuale'}</b>
           <i>{who === 'me' ? 'Tu' : 'Bot'}{d ? ` · ${d.hero}` : ''}</i>

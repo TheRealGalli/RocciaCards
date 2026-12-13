@@ -229,7 +229,7 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
 /* mano */
 .ar-hand{position:relative;z-index:5;display:flex;justify-content:center;align-items:flex-end;height:clamp(96px,15vh,150px);padding:0 calc(var(--log) + 12px) 0 12px;margin-right:calc(var(--log) * -1);--cw:clamp(80px,11.5vh,124px)}
 .ar-hslot{flex:none;width:var(--cw);margin-inline:calc(var(--cw) * -.14 - min(0px,(var(--n) - 7) * 2px));transform:translateY(calc(var(--cw) * .3 + var(--i) * var(--i) * 2.5px)) rotate(calc(var(--i) * 2.6deg));transform-origin:50% 140%;transition:transform .3s var(--ease)}
-.ar-hslot:hover,.ar-hslot:focus-within{z-index:6;transform:translateY(-6px) scale(1.28)}
+.ar-hslot.is-hov,.ar-hslot:focus-within{z-index:6;transform:translateY(-6px) scale(1.28)}
 .ar-hslot .ar-card.is-play{transform:translateY(-14px)}
 
 /* registro */
@@ -333,7 +333,7 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
   .ar-lands,.ar-others{gap:4px}
   .ar-hand{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;height:auto;padding:4px 8px 8px;gap:6px;--cw:clamp(66px,19vw,92px);scrollbar-width:none}
   .ar-hslot{margin:0;transform:none}
-  .ar-hslot:hover,.ar-hslot:focus-within{transform:none}
+  .ar-hslot.is-hov,.ar-hslot:focus-within{transform:none}
   .ar-sitem-l{max-width:120px;font-size:11.5px}
   .ar-banner{right:0}
   .ar-concede{display:none}
@@ -633,7 +633,7 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
     --ov:min(0px,calc((100vw - clamp(220px,30vw,280px) - 16px - var(--n) * var(--cw)) / max(var(--n) - 1,1)))}
   .ar-hslot{margin:0 0 0 var(--ov);transform:none}
   .ar-hslot:first-child{margin-left:0}
-  .ar-hslot:hover,.ar-hslot:focus-within{transform:none}
+  .ar-hslot.is-hov,.ar-hslot:focus-within{transform:none}
   .ar-hslot .ar-card.is-play{transform:translateY(-5px)}
   /* racconto, menu, riquadri */
   .ar-narr{top:46px;left:8px;bottom:auto;right:auto;width:min(340px,50vw)}
@@ -722,3 +722,127 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
   .ar-vs-deck .ar-box{width:28vw}
 }
 @media(prefers-reduced-motion:reduce){.ar-vs-half,.ar-vs-deck,.ar-vs-mid span{animation:none!important;transition:none!important}.ar-vs-intro .ar-vs-half{transform:none}}
+
+/* mulligan e carte in fondo: stessa finestra, stessa misura (non salta tra una domanda e l'altra) */
+.ar-modal--mull{width:min(1040px,96vw);max-width:none}
+.ar-modal--mull .ar-modal-s{min-height:2.7em;display:grid;place-items:center}
+
+/* narratore: riquadro sempre della stessa misura; a sinistra la carta giocata e, se c'è, quella che ne è uscita */
+.ar-narr-b{height:124px;box-sizing:border-box;align-items:center;overflow:hidden}
+.ar-narr-cards{position:relative;flex:none;width:58px;align-self:center}
+.ar-narr-cards.has-rel{width:78px}
+.ar-narr-cards .ar-narr-img{display:block;width:58px;aspect-ratio:63/88}
+.ar-narr-img.is-rel{position:absolute;right:0;bottom:-6px;width:40px!important;rotate:6deg;border:1px solid color-mix(in srgb,var(--arc) 60%,transparent)}
+.ar-narr-img.is-empty{display:grid!important;place-items:center;border:1px dashed color-mix(in srgb,var(--arc) 45%,transparent);font:600 13px/1 var(--mono);color:var(--arc);background:color-mix(in srgb,var(--bg2) 70%,transparent)}
+.ar-narr-t{align-self:center}
+.ar-narr-t p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ar-narr-t em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.ar-narr-t em.is-res{color:var(--ink)}
+.ar-narr-t em.is-res b{color:var(--arc);font-weight:700}
+.ar-narr.is-opp .ar-narr-t em.is-res b{color:var(--red2)}
+@media(min-width:701px){
+  .ar-narr-b{height:118px}
+  .ar-narr-cards{width:46px}.ar-narr-cards.has-rel{width:62px}
+  .ar-narr-cards .ar-narr-img{width:46px}
+  .ar-narr-img.is-rel{width:32px!important}
+}
+@media(max-width:700px){
+  .ar-narr-b{height:66px}
+  .ar-narr-cards,.ar-narr-cards .ar-narr-img{width:38px}.ar-narr-cards.has-rel{width:52px}
+  .ar-narr-img.is-rel{width:26px!important;bottom:-3px}
+  .ar-narr-t em.is-res{display:-webkit-box;-webkit-line-clamp:1;font-size:12px}
+  .ar-narr-t p{-webkit-line-clamp:1}
+}
+@media(max-height:500px) and (max-width:960px){
+  .ar-narr-b{height:56px}
+  .ar-narr-cards,.ar-narr-cards .ar-narr-img{width:32px}.ar-narr-cards.has-rel{width:44px}
+  .ar-narr-img.is-rel{width:22px!important}
+  .ar-narr-t em.is-res{display:-webkit-box;-webkit-line-clamp:1;font-size:11.5px}
+  .ar-narr-t p{-webkit-line-clamp:1}
+}
+
+/* ===================== Giocate grosse (BigPlay.tsx, regole in bigrules.ts) =====================
+   Livello sopra il tavolo e i momenti dei mazzi (z 14), sotto il velo delle scelte (15). Si salta con un tocco (cursor pointer).
+   Tempi moltiplicati per --bp-k (velocità della partita). Lato «mio» la carta sale dal basso, lato avversario scende dall'alto.
+   --bw: larghezza della carta grande, limitata dall'altezza (telefono orizzontale) e dalla larghezza (telefono verticale). */
+.ar-big{--bw:min(clamp(150px,29vh,290px),54vw);--bp-k:1;position:absolute;inset:0;z-index:14;display:grid;place-items:center;overflow:hidden;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ar-big-dim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--bg) 50%,transparent),color-mix(in srgb,var(--bg) 92%,#000) 78%);
+  animation:arBigIn calc(260ms * var(--bp-k)) ease-out both;transition:opacity calc(420ms * var(--bp-k)) ease}
+.ar-big.is-settle .ar-big-dim{opacity:0}
+@keyframes arBigIn{from{opacity:0}to{opacity:1}}
+.ar-big-skip{position:absolute;left:0;right:0;bottom:clamp(10px,3vh,26px);text-align:center;font:500 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute,#9aa);opacity:.7;pointer-events:none;
+  animation:arBigIn .4s calc(500ms * var(--bp-k)) both}
+.ar-big.is-settle .ar-big-skip{opacity:0;transition:opacity .2s}
+.ar-big-kick{font:500 11px/1.2 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--arc2);text-shadow:0 1px 8px #000;text-align:center;padding:0 16px}
+
+/* 1) la magia in grande, su una fascia con lo sfondo del mazzo */
+.ar-big-src{position:absolute;left:0;right:0;top:50%;height:calc(var(--bw) * 1.393 + 96px);translate:0 -50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  border-block:2px solid color-mix(in srgb,var(--arc) 70%,transparent);box-shadow:0 0 60px color-mix(in srgb,var(--red) 40%,transparent),0 30px 80px #000c;overflow:hidden;
+  animation:arBigBand calc(650ms * var(--bp-k)) cubic-bezier(.2,.8,.2,1) both}
+.ar-big-src>img{position:relative;width:calc(var(--bw) * .86);aspect-ratio:488/680;border-radius:4.75%/3.5%;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--gold2) 70%,transparent),0 0 46px color-mix(in srgb,var(--arc) 80%,transparent),0 24px 50px #000d;
+  animation:arBigCast calc(650ms * var(--bp-k)) cubic-bezier(.2,.9,.25,1) both}
+.ar-big.is-opp .ar-big-src>img{animation-name:arBigCastOpp}
+.ar-big-src .ar-big-kick,.ar-big-name{position:relative}
+.ar-big-name{font:400 clamp(22px,3.6vw,40px)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff;text-shadow:0 0 22px color-mix(in srgb,var(--red2) 75%,transparent),0 3px 14px #000;text-align:center;padding:0 12px}
+@keyframes arBigBand{0%{clip-path:inset(50% 0 50% 0);opacity:0}22%{clip-path:inset(0 0 0 0);opacity:1}85%{opacity:1}100%{opacity:.85}}
+@keyframes arBigCast{0%{transform:translateY(40vh) scale(.45) rotate(-6deg);opacity:0}40%{transform:translateY(-2%) scale(1.06) rotate(0);opacity:1;filter:brightness(1.5)}62%{transform:none;filter:none}88%{transform:scale(1.03)}100%{transform:scale(1.25);opacity:0;filter:brightness(2.4) blur(3px)}}
+@keyframes arBigCastOpp{0%{transform:translateY(-40vh) scale(.45) rotate(6deg);opacity:0}40%{transform:translateY(2%) scale(1.06) rotate(0);opacity:1;filter:brightness(1.5)}62%{transform:none;filter:none}88%{transform:scale(1.03)}100%{transform:scale(1.25);opacity:0;filter:brightness(2.4) blur(3px)}}
+
+/* 2) l'esito */
+.ar-big-res{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 14px;max-width:100%;pointer-events:none}
+.ar-big-res>.ar-big-kick{animation:arBigUp calc(400ms * var(--bp-k)) ease-out both}
+.ar-big-title{position:relative;z-index:1;margin:6px 0 0;font:400 clamp(26px,4.6vw,56px)/.95 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#fff;text-align:center;max-width:92vw;
+  text-shadow:0 0 26px color-mix(in srgb,var(--red2) 75%,transparent),0 4px 20px #000;animation:arBigUp calc(420ms * var(--bp-k)) calc(120ms * var(--bp-k)) ease-out both}
+.ar-big-line{position:relative;z-index:1;font:600 clamp(12px,1.4vw,16px)/1.3 var(--body);color:var(--gold2);text-shadow:0 1px 10px #000;text-align:center;animation:arBigUp calc(420ms * var(--bp-k)) calc(200ms * var(--bp-k)) ease-out both}
+.ar-big-tag{margin-top:2px;padding:7px 14px;border-radius:999px;font:700 clamp(11px,1.3vw,14px)/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#fff;
+  background:color-mix(in srgb,var(--red) 70%,#000);border:1px solid var(--red2);box-shadow:0 0 22px color-mix(in srgb,var(--red2) 70%,transparent);
+  animation:arBigTag calc(700ms * var(--bp-k)) calc(620ms * var(--bp-k)) cubic-bezier(.2,1.4,.4,1) both}
+.ar-big.is-settle .ar-big-res>:not(.ar-big-card){opacity:0;transition:opacity calc(200ms * var(--bp-k))}
+@keyframes arBigUp{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@keyframes arBigTag{0%{opacity:0;transform:scale(2.2)}55%{opacity:1;transform:scale(.94)}75%{transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+
+/* la carta che arriva: cala dall'alto, sbatte, i segnalini schizzano, F/C contano */
+.ar-big-card{position:relative;width:var(--bw);aspect-ratio:488/680;transition:translate calc(450ms * var(--bp-k)) cubic-bezier(.5,0,.2,1),scale calc(450ms * var(--bp-k)) cubic-bezier(.5,0,.2,1)}
+.ar-big-card>img{width:100%;height:100%;border-radius:4.75%/3.5%;object-fit:cover;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--gold2) 75%,transparent),0 0 60px color-mix(in srgb,var(--arc) 75%,transparent),0 30px 60px #000e;
+  animation:arBigSlam calc(560ms * var(--bp-k)) cubic-bezier(.3,1.3,.5,1) both}
+.ar-big--pump .ar-big-card>img{animation-name:arBigSwell}
+.ar-big.is-settle .ar-big-card>img{box-shadow:0 0 0 1px color-mix(in srgb,var(--gold2) 50%,transparent),0 0 24px color-mix(in srgb,var(--arc) 60%,transparent);transition:box-shadow .3s}
+@keyframes arBigSlam{0%{transform:scale(1.9) translateY(-8%);opacity:0;filter:brightness(3) blur(6px)}45%{transform:scale(.95);opacity:1;filter:brightness(1.4)}70%{transform:scale(1.03);filter:none}100%{transform:scale(1)}}
+@keyframes arBigSwell{0%{transform:scale(.8);opacity:0}30%{transform:scale(1);opacity:1}55%{transform:scale(1.1);filter:brightness(1.6) saturate(1.3)}100%{transform:scale(1);filter:none}}
+.ar-big-pt{position:absolute;right:-6%;bottom:-5%;min-width:2.6em;padding:6px 10px;border-radius:10px;font:800 clamp(20px,3.2vw,34px)/1 var(--mono);text-align:center;color:#111;
+  background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 0 0 2px #0008,0 0 26px color-mix(in srgb,var(--gold2) 80%,transparent),0 8px 18px #000c;
+  animation:arBigPop calc(380ms * var(--bp-k)) calc(240ms * var(--bp-k)) cubic-bezier(.2,1.5,.4,1) both}
+.ar-big-plus{position:absolute;left:-15%;top:7%;font:400 clamp(34px,6vw,70px)/1 var(--display);font-style:normal;color:#fff;
+  text-shadow:0 0 18px var(--arc),0 0 40px color-mix(in srgb,var(--arc) 80%,transparent),0 3px 10px #000;animation:arBigPlus calc(800ms * var(--bp-k)) calc(300ms * var(--bp-k)) cubic-bezier(.2,1.4,.4,1) both}
+.ar-big-chip{position:absolute;left:50%;top:50%;font:800 13px/1 var(--mono);font-style:normal;color:#111;padding:4px 6px;border-radius:999px;background:var(--gold2);box-shadow:0 0 12px var(--gold2);
+  --ang:calc(var(--i) / var(--n) * 360deg);opacity:0;animation:arBigChip calc(760ms * var(--bp-k)) calc((260ms + var(--i) * 45ms) * var(--bp-k)) cubic-bezier(.15,.8,.3,1) both}
+.ar-big.is-settle .ar-big-pt,.ar-big.is-settle .ar-big-plus{opacity:0;transition:opacity calc(160ms * var(--bp-k))}
+@keyframes arBigPop{0%{opacity:0;transform:scale(2.4)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+@keyframes arBigPlus{0%{opacity:0;transform:scale(.3) rotate(-12deg)}45%{opacity:1;transform:scale(1.25) rotate(4deg)}70%{transform:scale(1) rotate(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes arBigChip{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--ang)) translateY(0) rotate(calc(var(--ang) * -1)) scale(.4)}
+  25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--ang)) translateY(calc(var(--bw) * -.95)) rotate(calc(var(--ang) * -1)) scale(1.2)}}
+
+/* pedine a ventaglio · campo spazzato (le carte uscite si spengono e cadono) */
+.ar-big-fan{position:relative;width:min(92vw,calc(var(--bw) * 2.4));height:calc(var(--bw) * .62 * 1.393 + 20px);display:flex;justify-content:center;align-items:center}
+.ar-big-fan img{position:absolute;width:calc(var(--bw) * .62);aspect-ratio:488/680;border-radius:4.75%/3.5%;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold2) 60%,transparent),0 16px 30px #000d;
+  --o:calc(var(--i) - (var(--n) - 1) / 2);translate:calc(var(--o) * min(15vw,var(--bw) * .34)) calc(var(--o) * var(--o) * 4px);rotate:calc(var(--o) * 7deg);
+  animation:arBigDeal calc(420ms * var(--bp-k)) calc(var(--i) * 70ms * var(--bp-k)) cubic-bezier(.2,1.2,.4,1) both}
+.ar-big--wipe .ar-big-fan img{animation:arBigDeal calc(360ms * var(--bp-k)) calc(var(--i) * 40ms * var(--bp-k)) ease-out both,arBigShatter calc(560ms * var(--bp-k)) calc((520ms + var(--i) * 50ms) * var(--bp-k)) ease-in forwards}
+@keyframes arBigDeal{from{opacity:0;transform:translateY(30vh) scale(.6)}to{opacity:1;transform:none}}
+@keyframes arBigShatter{0%{filter:none;transform:none}25%{filter:grayscale(1) brightness(1.8);transform:translateX(-4px) rotate(-2deg)}45%{transform:translateX(4px) rotate(2deg)}100%{filter:grayscale(1) brightness(.4) blur(2px);transform:translateY(24vh) rotate(18deg) scale(.8);opacity:0}}
+
+/* vita: la cifra conta */
+.ar-big-life{font:400 clamp(80px,16vw,190px)/1 var(--display);letter-spacing:.02em;animation:arBigPop calc(420ms * var(--bp-k)) cubic-bezier(.2,1.5,.4,1) both}
+.ar-big-life.is-loss{color:#ff5a64;text-shadow:0 0 40px #ff2a3a,0 6px 24px #000}
+.ar-big-life.is-gain{color:#6dffa8;text-shadow:0 0 40px #2aff8a,0 6px 24px #000}
+.ar-big--life.is-settle .ar-big-res,.ar-big--army.is-settle .ar-big-res,.ar-big--wipe.is-settle .ar-big-res{opacity:0;transform:scale(.92);transition:opacity calc(400ms * var(--bp-k)),transform calc(400ms * var(--bp-k))}
+
+/* telefono orizzontale: poca altezza, testo più stretto */
+@media(max-height:480px){.ar-big{--bw:min(clamp(110px,34vh,200px),40vw)}.ar-big-res{gap:4px}.ar-big-title{font-size:clamp(20px,6vh,34px)}.ar-big-skip{display:none}}
+/* niente movimento: solo l'esito, fermo */
+.ar-big.is-still *,.ar-big.is-still{animation:none!important;transition:none!important}
+.ar-big.is-still .ar-big-chip{display:none}
+@media(prefers-reduced-motion:reduce){.ar-big *,.ar-big{animation:none!important;transition:none!important}.ar-big-chip{display:none}}

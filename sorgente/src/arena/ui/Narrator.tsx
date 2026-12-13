@@ -8,7 +8,7 @@ import type { Obj } from '../engine/types'
 import { faceSlug, themeVars, round } from './cards'
 import DeckBackdrop from './DeckBackdrop'
 
-type Beat = { i: number; text: string; turn: number; who: 0 | 1 | null; card?: Obj; hint?: string }
+type Beat = { i: number; text: string; turn: number; who: 0 | 1 | null; card?: Obj; hint?: string; src?: string; res?: string; rel?: Obj }
 
 const ROLE_HINT: Record<string, string> = {
   removal: 'serve a eliminare una creatura', burn: 'infligge danni', draw: 'fa pescare carte', counter: 'neutralizza una magia',
@@ -35,8 +35,20 @@ export default function Narrator({ g, version }: { g: Game; version: number }) {
     const names = [...byName.keys()].sort((a, b) => b.length - a.length)
     const out: Beat[] = []
     let turn = 0
+    const you = (x: string) => x.replace(new RegExp('\\b' + meName + ' (guadagna|perde)', 'g'), (_m, v) => v === 'perde' ? 'tu perdi' : 'tu guadagni')
     g.log.forEach((l, i) => {
       const t = l.match(/^— Turno (\d+)/); if (t) { turn = +t[1]; return }
+      // esito di una magia o abilità ("Vision Quest → entra in campo Iron Man…"): si lega alla mossa che l'ha lanciata
+      const r = l.match(/^(.+?) → (.+)$/)
+      if (r && !/ (lancia|attiva) /.test(r[1])) {
+        const host = out.findLast((x, k) => k >= out.length - 6 && x.src === r[1] && !x.res)
+        const relName = names.find(n => r[2].includes(n) && n !== r[1])
+        const rel = relName ? byName.get(relName) : undefined
+        if (host) { host.res = you(r[2]); host.rel = rel; host.i = i; return }
+        const card = byName.get(r[1])
+        out.push({ i, text: r[1], res: you(r[2]), rel, turn, who: card ? card.controller as 0 | 1 : null, card })
+        return
+      }
       const who = l.startsWith(oppName + ' ') ? 1 : l.startsWith(meName + ' ') ? 0 : null
       const head = l.split(' → ')[0]
       const nm = names.find(n => head.includes(n))
@@ -46,7 +58,8 @@ export default function Narrator({ g, version }: { g: Game; version: number }) {
       if (!hint && / attiva /.test(l)) hint = 'ha usato un\'abilità di una sua carta'
       const text = l.replace(new RegExp('^' + meName + ' '), 'Hai ').replace(/^Hai gioca /, 'Hai giocato ').replace(/^Hai lancia /, 'Hai lanciato ').replace(/^Hai attiva /, 'Hai attivato ').replace(/^Hai attacca con /, 'Hai attaccato con ').replace(/^Hai blocca/, 'Hai bloccato')
         .replace(new RegExp('su ' + meName + '\\b', 'g'), 'su di te')
-      out.push({ i, text, turn, who: who as 0 | 1 | null, card, hint: who === 0 ? undefined : hint })
+      const src = l.match(/ (?:lancia|attiva) (.+?)(?: con X=\d+)?(?:[:(→]| su |$)/)?.[1]?.trim()
+      out.push({ i, text, turn, who: who as 0 | 1 | null, card, hint: who === 0 ? undefined : hint, src: src && byName.has(src) ? src : nm })
     })
     return out
   }, [version, g, byName, meName, oppName])   // eslint-disable-line react-hooks/exhaustive-deps
@@ -81,18 +94,21 @@ export default function Narrator({ g, version }: { g: Game; version: number }) {
     <div className={'ar-narr' + (b.who === 0 ? ' is-me' : ' is-opp')} style={themeVars(deckId) as CSSProperties} aria-live="polite">
       <div key={b.i} className="ar-narr-b has-bd" onClick={() => { if (window.matchMedia(SMALL).matches) setHidden(true) }}>
         <DeckBackdrop deck={deckId} focus="right" scale={0.5} boost={3} />
-        {b.card && <img className="ar-narr-img" src={img(faceSlug(g, b.card))} alt="" />}
+        <div className={'ar-narr-cards' + (b.rel ? ' has-rel' : '')}>
+          {b.card ? <img className="ar-narr-img" src={img(faceSlug(g, b.card))} alt="" /> : <span className="ar-narr-img is-empty" aria-hidden="true">T{round(b.turn)}</span>}
+          {b.rel && <img className="ar-narr-img is-rel" src={img(faceSlug(g, b.rel))} alt="" />}
+        </div>
         <div className="ar-narr-t">
           <small>Turno {round(b.turn)} · {b.who === 1 ? oppName : b.who === 0 ? 'Tu' : 'Partita'}</small>
           <p>{mana(b.text)}</p>
-          {b.hint && <em>{b.hint}</em>}
+          {b.res ? <em className="is-res"><b aria-hidden="true">→</b> {mana(b.res)}</em> : b.hint && <em>{b.hint}</em>}
         </div>
       </div>
       <div className="ar-narr-nav">
         <button type="button" onClick={() => setPos(Math.max(0, idx - 1))} disabled={idx === 0} aria-label="Mossa precedente">‹</button>
         <span>{idx + 1}/{beats.length}</span>
         <button type="button" onClick={() => setPos(idx + 1 >= beats.length - 1 ? null : idx + 1)} disabled={idx >= beats.length - 1} aria-label="Mossa successiva">›</button>
-        {pos !== null && <button type="button" className="is-live" onClick={() => setPos(null)}>Ultima</button>}
+        {idx < beats.length - 1 && <button type="button" className="is-live" onClick={() => { setPos(null); setShown(beats.length - 1) }} aria-label="Vai all'ultima mossa">Vai all'ultima</button>}
         <button type="button" className="is-x" onClick={() => setHidden(true)} aria-label="Nascondi">×</button>
       </div>
     </div>

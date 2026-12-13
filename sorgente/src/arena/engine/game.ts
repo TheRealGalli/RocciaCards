@@ -62,6 +62,11 @@ export type Fx =
   | { t: 'shuffle'; player: PlayerId }
   | { t: 'reveal'; player: PlayerId; cards: number[]; text: string }
   | { t: 'end'; winner: PlayerId | 'draw' }
+  /* esito di una magia o abilità risolta (stesso racconto di sayOutcome, in forma strutturata: per le animazioni delle giocate grosse) */
+  | { t: 'outcome'; item: number; player: PlayerId; name: string; card: number; kind: StackItem['kind']; x: number; entered: FxEntered[]; pumped: FxPumped[]; removed: FxRemoved[]; life: number[] }
+export type FxEntered = { obj: number; card: number; name: string; creature: boolean; token: boolean; p: number; t: number; plus: number; haste: boolean }
+export type FxPumped = { obj: number; card: number; name: string; p0: number; t0: number; p: number; t: number; plus: number }
+export type FxRemoved = { card: number; name: string; creature: boolean }
 export type FxEntry = Fx & { seq: number }
 
 type Pending = { tr: Trigger; src: Obj; controller: PlayerId; ev: GameEvent; builtin?: boolean }
@@ -1353,7 +1358,7 @@ export class Game {
       extra: { specs, sneak: sneakAttack, fromZone: fromHand ? 'hand' : 'other' }, manaValue: d.cmc + (cost0.x ? x * cost0.x : 0),
     }
     this.stack.push(item)
-    this.say(`${this.players[p].name} lancia ${d.name}${teamwork ? ' (lavoro di squadra)' : ''}${this.targetsText(targets)}`)
+    this.say(`${this.players[p].name} lancia ${d.name}${cost0.x ? ` con X=${x}` : ''}${teamwork ? ' (lavoro di squadra)' : ''}${this.targetsText(targets)}`)
     this.pushFx({ t: 'cast', item: item.id, player: p, name: d.name, card: so.cardId })
     const tc = targets.flat().filter(t => t.kind === 'obj' && this.get(t.id) && this.isCreature(this.get(t.id)!)).map(t => (t as { id: number }).id)
     this.emit({ t: 'cast', item, player: p, fromHand, targetsCreatures: tc })
@@ -1417,6 +1422,68 @@ export class Game {
     return true
   }
 
+  /* ---- racconto: cosa ha prodotto una magia o un'abilità (per il narratore, legato alla carta con →) ---- */
+  private snapshot() {
+    const bf = new Map<number, string>(), ids = new Set<number>()
+    const info = new Map<number, { card: number; cr: boolean; p: number; t: number; plus: number }>()
+    for (const o of this.objs.values()) {
+      ids.add(o.id)
+      if (o.zone !== 'battlefield') continue
+      bf.set(o.id, this.def(o).name)
+      const cr = this.isCreature(o)
+      info.set(o.id, { card: o.cardId, cr, p: cr ? this.power(o) : 0, t: cr ? this.toughness(o) : 0, plus: o.counters['+1/+1'] ?? 0 })
+    }
+    return { bf, ids, info, life: this.players.map(p => p.life) }
+  }
+  /* lo stesso esito di sayOutcome come evento fx strutturato (solo se è successo qualcosa) */
+  private fxOutcome(item: StackItem, b: ReturnType<Game['snapshot']>) {
+    const entered: FxEntered[] = [], pumped: FxPumped[] = [], removed: FxRemoved[] = []
+    for (const o of this.objs.values()) {
+      if (o.zone !== 'battlefield') continue
+      const cr = this.isCreature(o), plus = o.counters['+1/+1'] ?? 0
+      const was = b.bf.has(o.id) ? b.info.get(o.id) : undefined
+      if (!was) { entered.push({ obj: o.id, card: o.cardId, name: this.def(o).name, creature: cr, token: !!o.token, p: cr ? this.power(o) : 0, t: cr ? this.toughness(o) : 0, plus, haste: cr && this.has(o, 'haste') }); continue }
+      if (!cr || !was.cr || b.bf.get(o.id) !== this.def(o).name) continue   // una trasformazione non è un potenziamento
+      const p = this.power(o), t = this.toughness(o)
+      if (p !== was.p || t !== was.t || plus !== was.plus) pumped.push({ obj: o.id, card: o.cardId, name: this.def(o).name, p0: was.p, t0: was.t, p, t, plus: plus - was.plus })
+    }
+    for (const [id, name] of b.bf) {
+      const o = this.objs.get(id)
+      if (o && o.zone === 'battlefield') continue
+      const w = b.info.get(id)
+      removed.push({ card: w?.card ?? 0, name, creature: !!w?.cr })
+    }
+    const life = this.players.map((p, i) => p.life - b.life[i])
+    if (!entered.length && !pumped.length && !removed.length && !life.some(d => d)) return
+    this.pushFx({ t: 'outcome', item: item.id, player: item.controller, name: item.sourceName, card: item.sourceCardId, kind: item.kind, x: item.x, entered, pumped, removed, life })
+  }
+  private sayOutcome(src: string, b: ReturnType<Game['snapshot']>) {
+    const parts: string[] = []
+    const group = (xs: string[]) => { const m = new Map<string, number>(); for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1); return [...m].map(([n, k]) => k > 1 ? `${k}× ${n}` : n) }
+    const entered: string[] = []
+    for (const o of this.objs.values()) {
+      if (o.zone !== 'battlefield' || b.bf.has(o.id)) continue
+      const d = this.def(o), plus = o.counters['+1/+1'] ?? 0
+      let t = d.name
+      if (this.isCreature(o)) t += ` ${this.power(o)}/${this.toughness(o)}`
+      if (plus) t += ` con ${plus} segnalin${plus > 1 ? 'i' : 'o'} +1/+1`
+      if (this.isCreature(o) && !o.token && this.has(o, 'haste')) t += ', può attaccare subito'
+      entered.push(t)
+    }
+    if (entered.length) parts.push(`entra in campo ${group(entered).join(', ')}`)
+    const where: Record<string, string[]> = {}
+    for (const [id, name] of b.bf) {
+      const o = this.objs.get(id)
+      if (o && o.zone === 'battlefield') continue
+      const n = [...this.objs.values()].find(x => !b.ids.has(x.id) && x.zone !== 'battlefield' && this.def(x).name === name)
+      const z = !n ? 'esce dal campo' : n.zone === 'graveyard' ? 'finisce al cimitero' : n.zone === 'exile' ? 'viene esiliata' : n.zone === 'hand' ? 'torna in mano' : n.zone === 'library' ? 'torna nel mazzo' : 'esce dal campo'
+      ;(where[z] ??= []).push(name)
+    }
+    for (const [z, ns] of Object.entries(where)) parts.push(`${group(ns).join(', ')} ${z}`)
+    this.players.forEach((p, i) => { const d = p.life - b.life[i]; if (d) parts.push(`${p.name} ${d > 0 ? 'guadagna' : 'perde'} ${Math.abs(d)} vita`) })
+    if (parts.length) this.say(`${src} → ${parts.join('; ')}`)
+  }
+
   /* ================= risoluzione ================= */
   *resolveTop(): Gen<void> {
     const item = this.stack[this.stack.length - 1]
@@ -1447,9 +1514,12 @@ export class Game {
     if (item.extra.intervening && !(item.extra.intervening as (g: Game, s: Obj, e: GameEvent) => boolean)(this, self, item.ev!)) doIt = false
     if (doIt && item.extra.optional) doIt = yield* this.yesNo(me, `${item.sourceName}: ${item.label}?`, self)
     if (doIt && item.effect) {
+      const before = this.snapshot()
       const prevRes = this.resolving
       this.resolving = item
       try { yield* item.effect(ctx) } finally { this.resolving = prevRes }
+      this.sayOutcome(item.sourceName, before)
+      this.fxOutcome(item, before)
     }
     if (item.extra.saga) this.sagaDone(item)
     if (item.kind === 'spell') {
@@ -1732,10 +1802,11 @@ export class Game {
   *mulligans(): Gen<void> {
     for (const p of [this.starting, this.opp(this.starting)] as PlayerId[]) {
       const pl = this.players[p]
-      for (let taken = 0; taken <= 4; taken++) {
+      // London (103.5): si può rifare finché si vuole; alla settima volta la mano resterebbe vuota, quindi si tiene per forza
+      for (let taken = 0; taken <= 7; taken++) {
         this.drawNow(p, 7)
         pl.drawsThisTurn = 0
-        const keep = taken >= 4 ? true : !!(yield* this.ask({ kind: 'mulligan', player: p, hand: [...pl.hand], taken }))
+        const keep = taken >= 7 ? true : !!(yield* this.ask({ kind: 'mulligan', player: p, hand: [...pl.hand], taken }))
         if (keep) {
           if (taken > 0) {
             const a = yield* this.ask({ kind: 'bottom', player: p, hand: [...pl.hand], n: taken })

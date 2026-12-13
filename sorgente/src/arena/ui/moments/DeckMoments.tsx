@@ -16,6 +16,7 @@ import { createTitleFX, type TitleFX } from './title'
 import './Moments.css'
 import { canvasDpr } from '../quality'
 import { preload, whenReady } from '../preload'
+import { bigPlay } from '../bigrules'
 
 const CELL = 13          // cella dell'eco ASCII a tutto schermo (px css)
 /* velo: l'eco si attenua dietro al titolo (sprite pre-renderizzato una volta) */
@@ -85,9 +86,12 @@ export default function DeckMoments({ g, version }: { g: Game; version: number }
         word: STYLES[st].word, dur: kd === 'hero' ? DUR.hero : DUR.spell,
       })
     }
+    // una creatura arrivata con una giocata grossa ha già la sua animazione (BigPlay): niente momento doppio
+    const big = new Set<number>()
+    for (const f of fresh) { const b = bigPlay(f); if (b?.star) big.add(b.star.obj) }
     for (const f of fresh) {
       if (f.t === 'cast') casts.current.set(f.item, f.player)
-      else if (f.t === 'zone' && f.to === 'battlefield' && !ON_RESOLVE.has(f.name)) {
+      else if (f.t === 'zone' && f.to === 'battlefield' && !ON_RESOLVE.has(f.name) && !big.has(f.obj)) {
         const o = g.get(f.obj)
         mk(f.player, 'hero', f.name, o ? faceSlug(g, o) : slug(f.name), 'c' + f.card)
       } else if (f.t === 'buff' && f.text === 'si trasforma') {

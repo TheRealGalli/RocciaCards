@@ -10,6 +10,7 @@ import { createBot } from '../ai/bot'
 import { deckById, mainList } from '../data/decks'
 import type { Decider } from '../tools/driver'
 import { momentHold } from './moments/data'
+import { bigHold } from './bigrules'
 
 export type Setup = { me: string; opp: string; seed: number }
 export type ArenaError = { msg: string; seed: number; fatal: boolean }
@@ -35,9 +36,10 @@ export function safeAnswer(d: Decision): Answer {
 
 /* quanto aspettare (ms) dopo un gruppo di eventi, perché le animazioni si vedano */
 function pace(fx: FxEntry[], bot: boolean): number {
-  let ms = 0
+  let ms = 0, big = 0
+  for (const f of fx) big = Math.max(big, bigHold(f))   // giocata grossa (BigPlay): prende il posto dei momenti firmati
   for (const f of fx) {
-    ms = Math.max(ms, momentHold(f))   // momenti firmati dei mazzi (moments/): entrata di un eroe chiave, magia simbolo
+    if (!big) ms = Math.max(ms, momentHold(f))   // momenti firmati dei mazzi (moments/): entrata di un eroe chiave, magia simbolo
     switch (f.t) {
       case 'cast': case 'ability': ms = Math.max(ms, bot ? 1050 : 650); break
       case 'damage': ms = Math.max(ms, 1350); break
@@ -57,7 +59,7 @@ function pace(fx: FxEntry[], bot: boolean): number {
   }
   // l'avversario: ogni sua mossa vera resta in scena abbastanza da leggerla (nuvoletta) e da sentire il colpo
   if (bot && fx.some(f => f.t === 'cast' || f.t === 'ability' || f.t === 'attack' || (f.t === 'zone' && f.to === 'battlefield'))) ms = Math.max(ms, 1600)
-  return Math.min(bot ? 2600 : 1700, ms)
+  return Math.max(big, Math.min(bot ? 2600 : 1700, ms))
 }
 
 export class ArenaController {
@@ -174,6 +176,8 @@ export class ArenaController {
     this.passUntilTurn = this.g.turnNo
     if (this.pending?.kind === 'priority') this.pass()
   }
+  /* l'animazione in corso è finita o è stata saltata (tocco): si riparte subito invece di aspettare tutta la pausa */
+  hurry() { if (!this.dead && !this.pending && !this.done) this.schedule(0) }
   setStopMode(m: StopMode) { this.stopMode = m; this.bump() }
   concede() {
     if (this.done) return

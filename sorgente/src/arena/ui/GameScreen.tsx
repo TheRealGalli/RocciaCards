@@ -15,6 +15,8 @@ import ArenaFX, { type FXApi } from './ArenaFX'
 import Narrator from './Narrator'
 import DeckBackdrop from './DeckBackdrop'
 import DeckMoments from './moments/DeckMoments'
+import BigPlay from './BigPlay'
+import { bigPlay } from './bigrules'
 import ArenaAudioButton from '../audio/AudioButton'
 import ArenaBackdrop from './bg/ArenaBackdrop'
 import { BACK, PHASES, counterLabel, faceSlug, hasArt, themeVars, zoomFaces, round } from './cards'
@@ -41,6 +43,31 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
   const [banner, setBanner] = useState<{ k: number; text: string; sub: string; opp: boolean } | null>(null)
   const [menu, setMenu] = useState<Menu | null>(null)
   const [view, setView] = useState<{ p: PlayerId; zone: 'graveyard' | 'exile' } | null>(null)
+  /* mano: la carta da alzare la sceglie la colonna del mouse sulle carte a riposo (dal loro bordo alto in giù),
+     non il :hover della carta che si muove: così alzandosi non scappa da sotto il mouse e non fa su e giù */
+  const handEl = useRef<HTMLDivElement>(null)
+  const [hov, setHov] = useState<number | null>(null)
+  const onHandMove = (e: React.PointerEvent) => {
+    const host = handEl.current
+    if (e.pointerType === 'touch' || !host) return
+    // posizione a riposo dalla disposizione (offset*, che ignorano le trasformazioni) + lo scivolo in giù della carta a ventaglio
+    const hr = host.getBoundingClientRect(), slots = [...host.querySelectorAll<HTMLElement>(':scope > .ar-hslot')]
+    const cs = getComputedStyle(host), cw = parseFloat(cs.getPropertyValue('--cw')) || slots[0]?.offsetWidth || 0
+    const calm = slots.find(el => !el.classList.contains('is-hov'))
+    const fanned = !!calm && getComputedStyle(calm).transform !== 'none'   // ventaglio da computer; su telefono le carte stanno dritte
+    let best = -1, bd = Infinity
+    slots.forEach((el, i) => {
+      const k = i - (slots.length - 1) / 2
+      const left = hr.left + el.offsetLeft - host.scrollLeft, top = hr.top + el.offsetTop + (fanned ? cw * 0.3 + k * k * 2.5 : 0)
+      // un filo di margine: le carte ai lati del ventaglio sono ruotate e sporgono oltre la loro casella
+      const dd = Math.abs(e.clientX - (left + el.offsetWidth / 2))
+      if (dd > el.offsetWidth * 0.62 || e.clientY < top - 6) return
+      if (dd < bd) { bd = dd; best = i }
+    })
+    const id = best >= 0 ? Number(slots[best].dataset.id) : null
+    if (id !== hov) setHov(id)
+  }
+  const onHandLeave = () => setHov(null)
   const [sel, setSel] = useState<number[]>([])                       // scelte in corso (bersagli, attaccanti, carte)
   const [blocks, setBlocks] = useState<[number, number][]>([])       // [bloccante, attaccante]
   const [blocker, setBlocker] = useState<number | null>(null)
@@ -97,6 +124,8 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
     const fx = fxRef.current
     const box = (r: DOMRect) => ({ x: r.left, y: r.top, w: r.width, h: r.height })
     const elOf = (key: string) => root.current?.querySelector(`[data-k="${key}"]`)
+    const bigCards = new Set<number>()   // carte arrivate con una giocata grossa: niente rivelazione doppia
+    for (const f of fresh) { const b = bigPlay(f); if (b?.star) bigCards.add(b.star.card) }
     const itemPlayer = (id: number): PlayerId | undefined => { for (let i = g.fx.length - 1; i >= 0; i--) { const e = g.fx[i]; if ((e.t === 'cast' || e.t === 'ability') && e.item === id) return e.player } return undefined }
     const short = (s: string) => s.split(',')[0].split(' // ')[0]
     const hurt = new Set<string>()            // giocatori/carte già colpiti in questo giro (niente doppio effetto per la vita persa)
@@ -212,6 +241,7 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
         case 'reveal': {
           // le carte in grande al centro, poi verso la zona dove sono finite (campo/mano: la carta; altrove: il riquadro del proprietario)
           const objOf = (cid: number) => { let best: Obj | undefined; for (const o of g.objs.values()) if (o.cardId === cid && (!best || o.id > best.id)) best = o; return best }
+          if (f.cards.every(cid => bigCards.has(cid))) break   // la mostra già la giocata grossa (BigPlay)
           const cards = f.cards.flatMap(cid => {
             const o = objOf(cid)
             if (!o) return []
@@ -493,9 +523,9 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
 
   const hand = g.zoneObjs(0, 'hand')
   const fan = (
-    <div className="ar-hand" style={{ '--n': hand.length } as CSSProperties}>
+    <div ref={handEl} className="ar-hand" style={{ '--n': hand.length } as CSSProperties} onPointerMove={onHandMove} onPointerLeave={onHandLeave}>
       {hand.map((o, i) => (
-        <div key={o.id} className="ar-hslot" style={{ '--i': i - (hand.length - 1) / 2 } as CSSProperties}>{card(o)}</div>
+        <div key={o.id} data-id={o.id} className={'ar-hslot' + (hov === o.id ? ' is-hov' : '')} style={{ '--i': i - (hand.length - 1) / 2 } as CSSProperties}>{card(o)}</div>
       ))}
     </div>
   )
@@ -509,7 +539,11 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
   if (!d) {
     prompt = g.winner !== null ? 'Partita finita' : <span className="ar-think">{g.priorityPlayer === 1 || g.active === 1 ? `${oppDeck.hero} sta giocando` : 'Un attimo'}<i /><i /><i /></span>
   } else if (d.kind === 'priority') {
-    prompt = top ? (top.controller === 0 ? <>In pila: <b>{top.sourceName}</b></> : <>{oppDeck.hero} gioca <b>{top.sourceName}</b>. Rispondi?</>) : <>{stepName(g.step)}{g.active === 0 && g.isMain() ? (isTouch() ? ' · tocca o trascina una carta' : ' · trascina una carta sul campo o passa') : ''}</>
+    // nel turno dell'avversario: se ci siamo fermati è perché puoi giocare qualcosa a velocità istantanea (lampo, istantanei): lo diciamo
+    const quick = g.active === 1 && !top ? [...new Set(d.actions.filter(a => a.a === 'cast').map(a => g.def(g.get(a.obj)!).name.split(',')[0]))] : []
+    prompt = top ? (top.controller === 0 ? <>In pila: <b>{top.sourceName}</b></> : <>{oppDeck.hero} gioca <b>{top.sourceName}</b>. Rispondi?</>)
+      : quick.length ? <>{stepName(g.step)} di {oppDeck.hero} · puoi giocare <b>{quick.slice(0, 2).join(', ')}{quick.length > 2 ? '…' : ''}</b> adesso <small>{isTouch() ? 'tocca o trascina, o passa' : 'trascinala sul campo o passa'}</small></>
+      : <>{stepName(g.step)}{g.active === 0 && g.isMain() ? (isTouch() ? ' · tocca o trascina una carta' : ' · trascina una carta sul campo o passa') : ''}</>
     buttons = <>
       {top
         ? <button type="button" className="ar-btn is-hot" onClick={() => ctl.pass()}>Lascia risolvere</button>
@@ -569,11 +603,11 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
   let modal: ReactNode = null
   if (d?.kind === 'mulligan') {
     modal = (
-      <div className="ar-modal has-bd" role="dialog" aria-label="Mano iniziale">
+      <div key="mull" className="ar-modal ar-modal--mull has-bd" role="dialog" aria-label="Mano iniziale">
         <DeckBackdrop deck={setup.me} focus="right" scale={0.5} />
         <p className="ar-modal-k">{d.taken ? `Mulligan ${d.taken}` : 'Mano iniziale'} · {g.starting === 0 ? 'cominci tu' : `comincia ${oppDeck.hero}`}</p>
         <h2 className="ar-modal-t">Tieni queste sette?</h2>
-        {d.taken > 0 && <p className="ar-modal-s">Se tieni, metterai {d.taken} {d.taken > 1 ? 'carte' : 'carta'} in fondo al mazzo.</p>}
+        <p className="ar-modal-s">{d.taken > 0 ? `Se tieni, metterai ${d.taken} ${d.taken > 1 ? 'carte' : 'carta'} in fondo al mazzo e giocherai con ${7 - d.taken}.` : 'Con il mulligan rimescoli e peschi altre sette; per ogni mulligan, una carta torna in fondo.'}</p>
         <div className="ar-mhand" style={{ '--n': d.hand.length } as CSSProperties}>{d.hand.map(id => { const o = g.get(id)!; return <button key={id} type="button" className="ar-ctile" onClick={() => zoom(zoomFaces(o))}><img src={img(faceSlug(g, o))} alt={g.def(o).name} /></button> })}</div>
         <div className="ar-modal-b">
           <button type="button" className="ar-btn ar-btn--big is-hot" onClick={() => ctl.answer(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" /></svg>Tieni</button>
@@ -583,12 +617,13 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
     )
   } else if (d?.kind === 'bottom') {
     modal = (
-      <div className="ar-modal has-bd" role="dialog" aria-label="Carte in fondo">
+      <div key="mull" className="ar-modal ar-modal--mull has-bd" role="dialog" aria-label="Carte in fondo">
         <DeckBackdrop deck={setup.me} focus="right" scale={0.5} />
-        <p className="ar-modal-k">Mulligan</p>
+        <p className="ar-modal-k">Mulligan {d.n} · {g.starting === 0 ? 'cominci tu' : `comincia ${oppDeck.hero}`}</p>
         <h2 className="ar-modal-t">Metti {d.n} {d.n > 1 ? 'carte' : 'carta'} in fondo</h2>
+        <p className="ar-modal-s">Tocca le carte da mettere in fondo al mazzo · {sel.length} di {d.n}</p>
         <div className="ar-mhand" style={{ '--n': d.hand.length } as CSSProperties}>{d.hand.map(id => { const o = g.get(id)!; const on = sel.includes(id); return <button key={id} type="button" className={'ar-ctile' + (on ? ' is-picked' : '')} onClick={() => toggle(id, d.n)} onContextMenu={e => { e.preventDefault(); zoom(zoomFaces(o)) }}><img src={img(faceSlug(g, o))} alt={g.def(o).name} />{on && <span>In fondo</span>}</button> })}</div>
-        <div className="ar-modal-b"><button type="button" className="ar-btn is-hot" disabled={sel.length !== d.n} onClick={() => ctl.answer(sel)}>Conferma</button></div>
+        <div className="ar-modal-b"><button type="button" className="ar-btn ar-btn--big is-hot" disabled={sel.length !== d.n} onClick={() => ctl.answer(sel)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" /></svg>Conferma</button></div>
       </div>
     )
   }
@@ -701,6 +736,7 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
       <svg className="ar-arrows" ref={arrows} aria-hidden="true" />
       <ArenaFX ref={fxRef} />
       <DeckMoments g={g} version={version} />
+      <BigPlay g={g} version={version} root={root} fx={fxRef} speed={ctl.speed} onDone={() => ctl.hurry()} />
       <div className="ar-floats" aria-hidden="true">
         {floats.map(f => f.kind === 'ghost'
           ? <img key={f.id} className={'ar-ghost is-' + f.tone} src={img(f.slug!)} alt="" style={{ left: f.x, top: f.y, width: f.w, height: f.h }} />

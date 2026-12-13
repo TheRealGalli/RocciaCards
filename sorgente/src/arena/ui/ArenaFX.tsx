@@ -58,8 +58,8 @@ type Mv = { m: Move; style: string; deck: string; col: Col; t0: number; dur: num
 const MAX_MOVES = 26
 const MAX_SUMMONS = 3
 const STAMPED = new Set<MoveKind>(['die', 'counter', 'uncounter', 'gain', 'drain', 'countered', 'damage'])   // mosse con una scritta in glifi
-const GLYPH_BUDGET = 2600       // glifi per fotogramma (strato ASCII delle mosse), scalato dalla qualità
-const ECHO_GLYPHS = 1800        // glifi dell'eco per passata
+const GLYPH_BUDGET = 1900       // glifi per fotogramma (strato ASCII delle mosse), scalato dalla qualità
+const ECHO_GLYPHS = 1200        // glifi dell'eco per passata
 const ECHO_MOVES = 6, ECHO_HITS = 3   // quante mosse / colpi entrano nell'eco
 const rgbCache = new Map<string, [number, number, number]>()
 const rgb = (hex: string) => { let v = rgbCache.get(hex); if (!v) { const n = parseInt(hex.slice(1), 16); v = [n >> 16, (n >> 8) & 255, n & 255]; rgbCache.set(hex, v) } return v }
@@ -100,6 +100,8 @@ const ArenaFX = forwardRef<FXApi>(function ArenaFX(_, ref) {
     // tele dell'eco: lo (una cella = un pixel, letta in CPU) ed echo (i glifi, in px css, composta a ogni fotogramma)
     const lo = document.createElement('canvas'), lx = lo.getContext('2d', { willReadFrequently: true })!
     let frame = 0, echoOn = false, costEma = 4, echoMs = 0
+    // misura della tela tenuta da parte: chiederla a ogni fotogramma forza il layout
+    let rc: DOMRect | null = null, prevT = 0, dtEma = 16
     // il prossimo poke('enter') aspetta che la carta in ASCII sia arrivata (s); -1 = nessuno
     let enterWait = -1, lastSummon = 0, summonIdx = 0
 
@@ -165,7 +167,12 @@ const ArenaFX = forwardRef<FXApi>(function ArenaFX(_, ref) {
       if (!c) return
       const c0 = performance.now()
       const ctx = c.getContext('2d')!
-      const r = c.getBoundingClientRect(), dpr = canvasDpr(1.5, 1.25)
+      if (frame % 45 === 0) rc = null   // ogni ~1,5 s si rimisura (ridimensionamenti, rotazione del telefono)
+      const r = rc ??= c.getBoundingClientRect(), dpr = canvasDpr(1.25, 1)
+      // ritmo vero della pagina: se scende sotto ~45 fps gli effetti si alleggeriscono come se il disegno costasse di più
+      const dt = prevT ? now - prevT : 16; prevT = now
+      if (dt < 200) dtEma += (dt - dtEma) * 0.1
+      const slow = dtEma > 22 ? 6 : 0
       const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr)
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
       ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -177,7 +184,7 @@ const ArenaFX = forwardRef<FXApi>(function ArenaFX(_, ref) {
       if (fz !== undefined) { for (const x of moves.current) x.t0 = now - fz * x.dur * 1000; for (const x of hits.current) x.t0 = now - fz * x.dur * 1000 }
       hits.current = hits.current.filter(x => (now - x.t0) / 1000 < x.dur)
       moves.current = moves.current.filter(x => (now - x.t0) / 1000 < x.dur)
-      if (!hits.current.length && !moves.current.length) { echoOn = false; for (const e of echoes.values()) { e.c.width = e.c.height = 0 } echoes.clear(); return }
+      if (!hits.current.length && !moves.current.length) { prevT = 0; echoOn = false; for (const e of echoes.values()) { e.c.width = e.c.height = 0 } echoes.clear(); return }
       frame++
       let shake = 0
       for (const x of hits.current) {
@@ -213,14 +220,14 @@ const ArenaFX = forwardRef<FXApi>(function ArenaFX(_, ref) {
       // eco ASCII: a frame alterni, più rada con tante mosse o se il disegno costa; spenta se costa davvero troppo
       const tVec = performance.now()
       const live = moves.current.length + hits.current.length
-      const every = (live <= 4 ? 2 : live <= 12 ? 3 : 4) + (costEma > 8 ? 1 : 0)   // l'eco è una scia: a mezzo ritmo non si nota, costa la metà   // per tela: con due mazzi ogni tela si rinnova a metà ritmo
+      const every = (live <= 4 ? 2 : live <= 12 ? 3 : 4) + (costEma + slow > 8 ? 1 : 0)   // l'eco è una scia: a mezzo ritmo non si nota, costa la metà   // per tela: con due mazzi ogni tela si rinnova a metà ritmo
       const dbg = import.meta.env.DEV ? (window as unknown as { __arenaFxOff?: string }).__arenaFxOff ?? '' : ''
-      if (costEma > 12 || dbg.includes('echo')) echoOn = false
+      if (costEma + slow > 12 || dbg.includes('echo')) echoOn = false
       else if (!echoOn || frame % every === 0) { const e0 = performance.now(); echo(now, r.width, r.height, base); echoOn = true; echoMs += (performance.now() - e0 - echoMs) * 0.2 }
       if (echoOn) { ctx.globalAlpha = 0.75; for (const e of echoes.values()) ctx.drawImage(e.c, 0, 0); ctx.globalAlpha = 1 }
       const tEcho = performance.now()
       // strato ASCII delle mosse: glifi del mazzo sopra il vettoriale
-      const q = costEma > 13 ? 0.5 : costEma > 9 ? 0.72 : 1
+      const q = costEma + slow > 13 ? 0.5 : costEma + slow > 9 ? 0.72 : 1
       const A: AC = { x: ctx, at: atlasFor('stark'), t: now / 1000, n: GLYPH_BUDGET * q, q, w: r.width, h: r.height, alpha: 1 }
       // due passate: prima i glifi, poi le scritte (danni, +1/+1, vita, KO) sopra a tutto
       for (let pass = 0; pass < 2; pass++) {
