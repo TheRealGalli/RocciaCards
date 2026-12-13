@@ -4,15 +4,19 @@ import { useEffect, useState } from 'react'
 const EVT = 'rc-arena'
 export const isArenaUrl = () => { try { return new URLSearchParams(location.search).has('arena') } catch { return false } }
 
+/* dove eri nel sito quando sei entrato nell'Arena: tornando ci si ritrova lì, senza ricaricare la pagina */
+let back: { url: string; y: number } | null = null
 export function openArena() {
+  back = { url: location.pathname + location.search + location.hash, y: window.scrollY }
   try { history.pushState({ arena: 1 }, '', '?arena') } catch { /* anteprima */ }
   window.dispatchEvent(new Event(EVT))
   window.scrollTo({ top: 0, behavior: 'instant' })
 }
 export function closeArena(deckId?: string) {
-  try { history.pushState(null, '', deckId ? `?mazzo=${deckId}` : location.pathname) } catch { /* anteprima */ }
+  const b = back; back = null
+  try { history.pushState(null, '', b ? b.url : deckId ? `?mazzo=${deckId}` : location.pathname) } catch { /* anteprima */ }
   window.dispatchEvent(new Event(EVT))
-  window.scrollTo({ top: 0, behavior: 'instant' })
+  requestAnimationFrame(() => window.scrollTo({ top: b ? b.y : 0, behavior: 'instant' }))
 }
 export function useArenaRoute() {
   const [on, setOn] = useState(isArenaUrl)

@@ -2,6 +2,7 @@
    Guarda g.fx per conto suo (seq crescente, ignora quello che c'era prima del montaggio), al massimo un momento alla volta,
    uno per carta fisica. Livello fisso sopra il tavolo, pointer-events none; il ciclo rAF gira solo durante un momento.
    Con prefers-reduced-motion non parte nulla. */
+import DeckBackdrop from '../DeckBackdrop'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { art, img, slug } from '../../../data'
 import type { Game } from '../../engine/game'
@@ -133,7 +134,8 @@ export default function DeckMoments({ g, version }: { g: Game; version: number }
     <div key={cur.id} ref={root} className={`mo mo--${cur.style} mo--${cur.kind}${cur.result ? ' is-' + cur.result : ''}`} style={vars} aria-hidden="true">
       <div className="mo-dim" />
       <b className="mo-word">{cur.word}</b>
-      <div className="mo-band">
+      <div className="mo-band has-bd">
+        <DeckBackdrop deck={cur.style} scale={0.7} speed={1.6} />
         <img src={cur.art} alt="" onError={e => { const i = e.currentTarget; if (!i.src.endsWith(cur.full)) i.src = cur.full }} />
       </div>
       <canvas className="mo-cv" ref={cv} />

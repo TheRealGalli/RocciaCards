@@ -6,6 +6,7 @@ import { img } from '../../data'
 import type { Game } from '../engine/game'
 import type { Obj } from '../engine/types'
 import { faceSlug, themeVars } from './cards'
+import DeckBackdrop from './DeckBackdrop'
 
 type Beat = { i: number; text: string; turn: number; who: 0 | 1 | null; card?: Obj; hint?: string }
 
@@ -61,7 +62,8 @@ export default function Narrator({ g, version }: { g: Game; version: number }) {
   const deckId = b.who === null ? g.players[1].deckId : g.players[b.who].deckId
   return (
     <div className={'ar-narr' + (b.who === 0 ? ' is-me' : ' is-opp')} style={themeVars(deckId) as CSSProperties} aria-live="polite">
-      <div key={b.i} className="ar-narr-b">
+      <div key={b.i} className="ar-narr-b has-bd">
+        <DeckBackdrop deck={deckId} focus="right" scale={0.5} boost={3} />
         {b.card && <img className="ar-narr-img" src={img(faceSlug(g, b.card))} alt="" />}
         <div className="ar-narr-t">
           <small>Turno {b.turn} · {b.who === 1 ? oppName : b.who === 0 ? 'Tu' : 'Partita'}</small>

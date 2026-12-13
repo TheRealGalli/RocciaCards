@@ -22,7 +22,14 @@ const SECTIONS = [Showcase, Lineage, Machines, HowItPlays, DeckList, Product]
 
 export default function App() {
   const arena = useArenaRoute()
-  return arena ? <ZoomProvider><Suspense fallback={<div className="ar-wait" />}><Arena onExit={(d?: string) => closeArena(d ?? fromUrl() ?? DECKS[0].id)} /></Suspense></ZoomProvider> : <Site />
+  // il sito, una volta montato, resta montato (nascosto) mentre giochi: tornando dall'Arena è subito lì,
+  // dov'eri, senza ricostruire la pagina. Nascosto, le sue animazioni si fermano da sole (fuori schermo).
+  const [siteOn, setSiteOn] = useState(!arena)
+  useEffect(() => { if (!arena) setSiteOn(true) }, [arena])
+  return <>
+    {arena && <ZoomProvider><Suspense fallback={<div className="ar-wait" />}><Arena onExit={(d?: string) => closeArena(d ?? fromUrl() ?? DECKS[0].id)} /></Suspense></ZoomProvider>}
+    {(siteOn || !arena) && <div className="site-root" hidden={arena} inert={arena}><Site /></div>}
+  </>
 }
 
 function Site() {

@@ -78,3 +78,7 @@ h1,h2,h3,p{margin:0}
 
 /* lettere divise: la maschera non taglia la cima delle lettere tonde */
 .split-char-mask{padding-top:.06em;margin-top:-.06em}
+
+/* contenitore del sito (App.tsx): non cambia l'impaginazione; nascosto mentre si gioca nell'Arena */
+.site-root{display:contents}
+.site-root[hidden]{display:none}

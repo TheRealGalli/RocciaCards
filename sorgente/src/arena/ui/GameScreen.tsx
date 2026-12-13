@@ -12,6 +12,7 @@ import { defaultAssign } from '../engine/defaults'
 import { useArenaGame, who, type Setup } from './useArenaGame'
 import ArenaFX, { type FXApi } from './ArenaFX'
 import Narrator from './Narrator'
+import DeckBackdrop from './DeckBackdrop'
 import DeckMoments from './moments/DeckMoments'
 import { BACK, PHASES, counterLabel, faceSlug, hasArt, themeVars, zoomFaces } from './cards'
 
@@ -387,7 +388,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
     const pickCls = op ? (sel.includes(op.id) ? ' is-picked' : ' is-pick') : ''
     return (
       <div className={`ar-hud ar-hud--${p ? 'opp' : 'me'}${g.active === p ? ' is-active' : ''}`} style={themeVars(deck.id)}>
-        <button type="button" className={'ar-life' + pickCls} data-k={'p' + p} onClick={() => op && pickOption(op)} disabled={!op} aria-label={`${pl.name}: ${pl.life} punti vita`}>
+        <button type="button" className={'ar-life has-bd' + pickCls} data-k={'p' + p} onClick={() => op && pickOption(op)} disabled={!op} aria-label={`${pl.name}: ${pl.life} punti vita`}>
+          <DeckBackdrop deck={deck.id} scale={0.36} speed={1.3} boost={3} />
           <small>{p ? deck.hero : 'Tu'}</small><b key={pl.life} className={pl.life <= 5 ? 'is-low' : ''}>{pl.life}</b>
           <i className="ar-life-bar" style={{ '--v': Math.max(0, Math.min(1, pl.life / 20)) } as CSSProperties} aria-hidden="true" />
         </button>
@@ -448,7 +450,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
       </div>
     )
     return (
-      <div className={`ar-side ar-side--${p ? 'opp' : 'me'}`} style={themeVars(g.players[p].deckId, ['red', 'red2', 'redDeep', 'gold', 'gold2', 'arc', 'arc2'])}>
+      <div className={`ar-side ar-side--${p ? 'opp' : 'me'} has-bd`} style={themeVars(g.players[p].deckId, ['red', 'red2', 'redDeep', 'gold', 'gold2', 'arc', 'arc2'])}>
+        <DeckBackdrop deck={g.players[p].deckId} focus={p ? 'right' : 'left'} scale={0.62} speed={0.6} className="ar-bd--field" />
         {p ? <>{landRow}{creaRow}</> : <>{creaRow}{landRow}</>}
       </div>
     )
@@ -531,7 +534,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
   let modal: ReactNode = null
   if (d?.kind === 'mulligan') {
     modal = (
-      <div className="ar-modal" role="dialog" aria-label="Mano iniziale">
+      <div className="ar-modal has-bd" role="dialog" aria-label="Mano iniziale">
+        <DeckBackdrop deck={setup.me} focus="right" scale={0.5} />
         <p className="ar-modal-k">{d.taken ? `Mulligan ${d.taken}` : 'Mano iniziale'} · {g.starting === 0 ? 'cominci tu' : `comincia ${oppDeck.hero}`}</p>
         <h2 className="ar-modal-t">Tieni queste sette?</h2>
         {d.taken > 0 && <p className="ar-modal-s">Se tieni, metterai {d.taken} {d.taken > 1 ? 'carte' : 'carta'} in fondo al mazzo.</p>}
@@ -544,7 +548,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
     )
   } else if (d?.kind === 'bottom') {
     modal = (
-      <div className="ar-modal" role="dialog" aria-label="Carte in fondo">
+      <div className="ar-modal has-bd" role="dialog" aria-label="Carte in fondo">
+        <DeckBackdrop deck={setup.me} focus="right" scale={0.5} />
         <p className="ar-modal-k">Mulligan</p>
         <h2 className="ar-modal-t">Metti {d.n} {d.n > 1 ? 'carte' : 'carta'} in fondo</h2>
         <div className="ar-mhand" style={{ '--n': d.hand.length } as CSSProperties}>{d.hand.map(id => { const o = g.get(id)!; const on = sel.includes(id); return <button key={id} type="button" className={'ar-ctile' + (on ? ' is-picked' : '')} onClick={() => toggle(id, d.n)} onContextMenu={e => { e.preventDefault(); zoom(zoomFaces(o)) }}><img src={img(faceSlug(g, o))} alt={g.def(o).name} />{on && <span>In fondo</span>}</button> })}</div>
@@ -557,7 +562,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
     // si toccano le carte nell'ordine voluto: la prima toccata è la prima della lista
     const rest = d.options.filter(o => !sel.includes(o.id))
     modal = (
-      <div className="ar-modal" role="dialog" aria-label="Scegli l'ordine">
+      <div className="ar-modal has-bd" role="dialog" aria-label="Scegli l'ordine">
+        <DeckBackdrop deck={setup.me} focus="right" scale={0.5} />
         <p className="ar-modal-k">{srcObj ? g.def(srcObj).name : 'Ordine'}</p>
         <h2 className="ar-modal-t">{d.prompt.split(':')[0]}</h2>
         <p className="ar-modal-s">{d.prompt.includes(':') ? d.prompt.slice(d.prompt.indexOf(':') + 1).trim().replace(/^./, c => c.toUpperCase()) + '. ' : ''}Tocca nell'ordine che vuoi. {sel.length ? `${sel.length} di ${d.options.length}` : ''}</p>
@@ -593,7 +599,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
       </div>
     )
     modal = (
-      <div className="ar-modal" role="dialog" aria-label="Ripartisci il danno">
+      <div className="ar-modal has-bd" role="dialog" aria-label="Ripartisci il danno">
+        <DeckBackdrop deck={setup.me} focus="right" scale={0.5} />
         <p className="ar-modal-k">Danno da combattimento</p>
         <h2 className="ar-modal-t">{atk ? g.def(atk).name : 'Attaccante'}: ripartisci {d.amount} danni</h2>
         <p className="ar-modal-s">{left > 0 ? `Ancora ${left} da assegnare.` : left < 0 ? 'Troppi danni.' : 'Tutto assegnato.'}{d.trample ? ' Al giocatore va danno solo se ogni bloccante riceve almeno il letale.' : ''}</p>
@@ -642,7 +649,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
 
       <div className="ar-mebar">
         {hud(0)}
-        <div className={'ar-prompt' + (mustAct ? ' is-on' : '')} aria-live="polite">
+        <div className={'ar-prompt has-bd' + (mustAct ? ' is-on' : '')} aria-live="polite">
+          <DeckBackdrop deck={setup.me} focus="right" scale={0.55} boost={3} />
           <p>{prompt}</p>
           {chooser}
           <div className="ar-prompt-b">{buttons}</div>
@@ -670,7 +678,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
         const mo = g.get(menu.obj)
         const flip = typeof window !== 'undefined' && menu.x > window.innerWidth - 340
         return (
-          <div className={'ar-menu2' + (flip ? ' is-flip' : '')} style={{ left: menu.x, top: menu.y, ...(mo ? themeVars(g.players[mo.controller].deckId) : {}) } as CSSProperties} role="menu" onClick={e => e.stopPropagation()}>
+          <div className={'ar-menu2 has-bd' + (flip ? ' is-flip' : '')} style={{ left: menu.x, top: menu.y, ...(mo ? themeVars(g.players[mo.controller].deckId) : {}) } as CSSProperties} role="menu" onClick={e => e.stopPropagation()}>
+            {mo && <DeckBackdrop deck={g.players[mo.controller].deckId} focus={flip ? 'left' : 'right'} scale={0.55} />}
             {mo && <button type="button" className="ar-menu2-card" onClick={() => { setMenu(null); zoom(zoomFaces(mo)) }} aria-label="Ingrandisci"><img src={img(faceSlug(g, mo))} alt="" /></button>}
             <div className="ar-menu2-body">
               {mo && <p className="ar-menu2-k">{g.def(mo).name}</p>}
@@ -709,7 +718,8 @@ export default function GameScreen({ setup, onRematch, onChange, onExit }: Props
 
       {end && (
         <div className="ar-veil is-solid">
-          <div className={'ar-modal ar-end' + (won ? ' is-win' : '')} role="dialog" aria-label="Fine partita">
+          <div className={'ar-modal ar-end has-bd' + (won ? ' is-win' : '')} role="dialog" aria-label="Fine partita" style={themeVars(g.winner === 1 ? setup.opp : setup.me)}>
+            <DeckBackdrop deck={g.winner === 1 ? setup.opp : setup.me} scale={0.62} />
             {ctl.error?.fatal ? <>
               <p className="ar-modal-k">Errore del motore · seme {ctl.error.seed}</p>
               <h2 className="ar-modal-t">La partita si è interrotta</h2>
