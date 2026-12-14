@@ -354,6 +354,16 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
     const r = el.getBoundingClientRect()
     setFloats(fs => [...fs.slice(-24), { id: FID++, kind: 'num', x: r.left + r.width / 2, y: r.top - 8, text: why, tone: 'deny' }])
   }
+  // un aiuto gentile (non un errore): stesso fumetto di deny ma senza scossone
+  const hint = (el: Element, why: string) => {
+    const r = el.getBoundingClientRect()
+    setFloats(fs => [...fs.slice(-24), { id: FID++, kind: 'num', x: r.left + r.width / 2, y: r.top - 8, text: why, tone: 'deny' }])
+  }
+  // perché un attaccante non si può bloccare (dalla creatura scelta, o da nessuna): la regola più comune è il volo
+  const whyNoBlock = (a: Obj, b?: Obj): string | null => {
+    if (g.has(a, 'flying') && (!b || (!g.has(b, 'flying') && !g.has(b, 'reach')))) return 'vola, la bloccano solo creature che volano o con raggiungere'
+    return null
+  }
   // il motivo esatto viene dal motore (stesse regole che decidono le mosse legali); il vecchio calcolo resta come ripiego
   const whyNot = (o: Obj): string | null => g.whyNot(0, o) ?? whyNotUi(o)
   const whyNotUi = (o: Obj): string | null => {
@@ -396,12 +406,26 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
       const mine = d.options.find(x => x.blocker === o.id)
       if (mine) {
         if (blocks.some(b => b[0] === o.id)) { setBlocks(bs => bs.filter(b => b[0] !== o.id)); setBlocker(null); return }
-        if (mine.canBlock.length === 1) { setBlocks(bs => [...bs, [o.id, mine.canBlock[0]]]); setBlocker(null); return }
+        if (mine.canBlock.length === 1) {
+          setBlocks(bs => [...bs, [o.id, mine.canBlock[0]]]); setBlocker(null)
+          // se gli attaccanti sono più di uno, si dice perché è andata da sola su quello: le altre volano, ecc.
+          const only = g.get(mine.canBlock[0])
+          if (d.attackers.length > 1 && only) hint(ev.currentTarget, `Può bloccare solo ${g.def(only).name}` + (d.attackers.some(a => { const x = g.get(a); return x && g.has(x, 'flying') }) && !g.has(o, 'flying') && !g.has(o, 'reach') ? ': le altre volano' : ''))
+          return
+        }
         setBlocker(o.id); return
       }
-      if (blocker !== null && d.attackers.includes(o.id)) {
+      if (d.attackers.includes(o.id)) {
+        if (blocker === null) {
+          const who = d.options.filter(x => x.canBlock.includes(o.id))
+          // si può sempre leggerla ingrandita; se nessuna tua creatura può fermarla, prima si dice perché
+          if (!who.length) deny(ev.currentTarget, 'Nessuna tua creatura può bloccarla' + (whyNoBlock(o) ? ': ' + whyNoBlock(o) : ''))
+          else zoom(zoomFaces(o))
+          return
+        }
         const opt = d.options.find(x => x.blocker === blocker)
         if (opt?.canBlock.includes(o.id)) { setBlocks(bs => [...bs.filter(b => b[0] !== blocker), [blocker, o.id]]); setBlocker(null) }
+        else { const b = g.get(blocker); deny(ev.currentTarget, (b ? g.def(b).name + ' non può bloccarla' : 'Non può bloccarla') + (whyNoBlock(o, b) ? ': ' + whyNoBlock(o, b) : '')) }
         return
       }
       zoom(zoomFaces(o)); return
