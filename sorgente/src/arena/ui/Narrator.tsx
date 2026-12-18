@@ -19,6 +19,7 @@ const VERB_HINT: [RegExp, string][] = [
   [/ gioca /, 'ha giocato una terra: avrà più mana'],
   [/ attacca con /, 'attacca: puoi bloccare con le tue creature'],
   [/ blocca: /, 'blocca i tuoi attaccanti'],
+  [/ fa mulligan/, 'la prima mano non gli piaceva: ha rimescolato e ne ha presa un\'altra, con una carta in meno'],
   [/ è neutralizzata/, 'la magia è stata annullata'],
   [/ non ha più bersagli validi/, 'la magia non fa nulla: il bersaglio non c\'è più'],
 ]
@@ -56,7 +57,7 @@ export default function Narrator({ g, version }: { g: Game; version: number }) {
       let hint = VERB_HINT.find(([re]) => re.test(l))?.[1]
       if (!hint && card && / lancia /.test(l)) { const sc = g.script(card); const role = sc.spell?.ai?.role ?? sc.ai?.role; if (role) hint = ROLE_HINT[role] }
       if (!hint && / attiva /.test(l)) hint = 'ha usato un\'abilità di una sua carta'
-      const text = l.replace(new RegExp('^' + meName + ' '), 'Hai ').replace(/^Hai gioca /, 'Hai giocato ').replace(/^Hai lancia /, 'Hai lanciato ').replace(/^Hai attiva /, 'Hai attivato ').replace(/^Hai attacca con /, 'Hai attaccato con ').replace(/^Hai blocca/, 'Hai bloccato')
+      const text = l.replace(new RegExp('^' + meName + ' '), 'Hai ').replace(/^Hai gioca /, 'Hai giocato ').replace(/^Hai lancia /, 'Hai lanciato ').replace(/^Hai attiva /, 'Hai attivato ').replace(/^Hai attacca con /, 'Hai attaccato con ').replace(/^Hai blocca/, 'Hai bloccato').replace(/^Hai fa mulligan(.*): tiene /, 'Hai fatto mulligan$1: tieni ')
         .replace(new RegExp('su ' + meName + '\\b', 'g'), 'su di te')
       const src = l.match(/ (?:lancia|attiva) (.+?)(?: con X=\d+)?(?:[:(→]| su |$)/)?.[1]?.trim()
       out.push({ i, text, turn, who: who as 0 | 1 | null, card, hint: who === 0 ? undefined : hint, src: src && byName.has(src) ? src : nm })

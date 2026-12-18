@@ -67,8 +67,17 @@ function pace(fx: FxEntry[], bot: boolean): number {
 /* le risposte vere a velocità istantanea: istantanei e lampo, abilità delle tue carte.
    Non contano le pedine da sacrificare (Indizio, Cibo, Tesoro): si possono usare nel tuo turno, ma non sono un motivo per fermarsi */
 export function responses(g: Game, d: Extract<Decision, { kind: 'priority' }>): Action[] {
+  const me = d.player
   return d.actions.filter(a => {
-    if (a.a === 'cast') return true
+    if (a.a === 'cast') {
+      // una magia che fa male (rimozione, danno, rimbalzo) conta solo se può colpire qualcosa dell'avversario:
+      // Dark Deed senza creature avversarie potrebbe bersagliare solo le tue, quindi non è un motivo per fermarsi
+      const o = g.objs.get(a.obj)
+      const sp = o ? g.script(o).spell : undefined
+      const role = sp?.ai?.role
+      if (!o || !sp?.targets?.length || !(role === 'removal' || role === 'burn' || role === 'bounce')) return true
+      return sp.targets.some(spec => g.candidates(spec, me, o).some(t => t.kind === 'player' ? t.p !== me : g.objs.get(t.id)?.controller !== me))
+    }
     if (a.a !== 'activate') return false
     const o = g.objs.get(a.obj), ab = o && g.abilitiesOf(o)[a.ability]
     return !!ab && !ab.mana && !(o!.token && ab.cost.sacSelf)
@@ -140,6 +149,8 @@ export class ArenaController {
     if (this.passUntilTurn >= 0) { if (g.turnNo <= this.passUntilTurn) return false; this.passUntilTurn = -1 }
     if (top) return false                                            // in pila c'è roba nostra: la lasciamo risolvere
     const mine = g.active === me
+    // carte esiliate che scadono a fine turno (Jessica Jones, Daredevil…) e che si possono giocare adesso: ci si ferma sempre
+    if (d.actions.some(a => (a.a === 'cast' || a.a === 'land') && (() => { const o = g.objs.get(a.obj); const mp = o && o.zone !== 'hand' ? g.mayPlayOf(me, o) : undefined; return !!mp && mp.untilTurn <= g.turnNo })())) return true
     if (mine) return g.step === 'main1' || g.step === 'main2'
     // turno avversario: dopo che ha attaccato, dopo i blocchi, e alla sua sottofase finale se abbiamo un istantaneo
     const key = `${g.turnNo}:${g.step}`

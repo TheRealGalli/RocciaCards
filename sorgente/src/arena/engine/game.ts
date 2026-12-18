@@ -1818,6 +1818,8 @@ export class Game {
             for (const id of ids) this.moveTo(this.objs.get(id)!, 'library', { bottom: true })
           }
           pl.mulligans = taken
+          // si racconta: se no il mulligan dell'avversario non si vede
+          if (taken > 0) this.say(`${pl.name} fa mulligan${taken > 1 ? ` ${taken} volte` : ''}: tiene ${7 - taken} carte`)
           break
         }
         for (const id of [...pl.hand]) this.moveTo(this.objs.get(id)!, 'library', { bottom: true })

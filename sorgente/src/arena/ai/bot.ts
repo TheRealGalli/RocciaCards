@@ -12,6 +12,8 @@ import { BOT_FEAT, couldBlock, creatureValue, damageThrough, dmgPerHit, flagsQ, 
 import type { ParsedCost } from '../engine/mana'
 import { planAttack, planBlocks } from './combat'
 
+const size = (c: ParsedCost) => c.generic + c.colored.length + c.hybrid.length
+
 export type BotOptions = { deckId?: string; oppDeckId?: string; seed?: number }
 
 /* errors caught inside the bot (the bot then falls back to a safe answer): read by the simulator */
@@ -112,6 +114,25 @@ class Brain {
   knowOf(g: Game, o: Obj): CardKnow { const sc = g.script(o); return know(g.def(o), sc.ai, sc.spell?.ai) }
   avail(g: Game, p: PlayerId = this.me) { return g.manaSources(p, ALLCTX, false).reduce((s, x) => s + x.amount, 0) }
   landsOnBf(g: Game, p: PlayerId = this.me) { return g.battlefield(p).filter(o => g.isType(o, 'Land')).length }
+
+  /* Daredevil in campo che può attaccare: la prima carta del grimorio si conosce e, se esiliata, si gioca solo in questo turno */
+  daredevilReady(g: Game): boolean {
+    return g.active === this.me && g.battlefield(this.me).some(o => g.def(o).name === 'Daredevil, Man Without Fear' && !o.tapped && !g.summoningSick(o))
+  }
+  topCard(g: Game): Obj | undefined { const id = g.players[this.me].library[0]; return id === undefined ? undefined : g.get(id) }
+  /* dopo il combattimento si potrà giocare la prima carta? terra: se non abbiamo ancora giocato la terra; magia: se la mana basta */
+  canPlayTopAfterCombat(g: Game): boolean {
+    const top = this.topCard(g)
+    if (!top) return false
+    if (g.isType(top, 'Land')) return g.players[this.me].landsPlayed < 1
+    return g.canPay(this.me, g.spellCost(this.me, top), 0, g.spendCtxSpell(top), g.improviseFor(this.me, top))
+  }
+  /* giocabile da esilio/cimitero solo fino a fine turno: o adesso o mai più */
+  expiring(g: Game, o: Obj): boolean {
+    if (o.zone === 'hand') return false
+    const mp = g.mayPlayOf(this.me, o)
+    return !!mp && mp.untilTurn <= g.turnNo
+  }
 
   /* ================= dispatcher ================= */
   decide(g: Game, d: Decision): Answer {
@@ -221,7 +242,13 @@ class Brain {
     this.acts.set('step:' + stepKey, n)
     if (n > 25) return { a: 'pass' }
     const myMain = g.active === this.me && g.isMain() && g.stack.length === 0
-    if (myMain) {
+    // Daredevil sta per attaccare e in cima c'è una terra: la terra del turno si gioca dopo il combattimento, dall'esilio (una carta in più)
+    const ddTop = myMain && g.step === 'main1' && this.daredevilReady(g) ? this.topCard(g) : undefined
+    const waitLand = !!ddTop && g.isType(ddTop, 'Land') && g.players[this.me].landsPlayed < 1
+    if (myMain && !waitLand) {
+      // una terra esiliata che scade a fine turno va prima di quelle in mano
+      const exLand = actions.find(a => a.a === 'land' && (() => { const o = g.get(a.obj); return !!o && this.expiring(g, o) })())
+      if (exLand) return exLand
       const land = this.chooseLand(g, actions)
       if (land) return land
     }
@@ -231,7 +258,28 @@ class Brain {
       if (a.a === 'cast') { const c = this.evalCast(g, a); if (c) cands.push(c) }
       else if (a.a === 'activate') { const c = this.evalActivate(g, a); if (c) cands.push(c) }
     }
-    const ok = cands.filter(c => c.score > 0 && !this.failed.has(c.key))
+    // carte da esilio che scadono a fine turno: nella seconda fase principale è l'ultima occasione, si giocano
+    if (myMain && g.step === 'main2') for (const a of actions) {
+      if (a.a !== 'cast') continue
+      const o = g.get(a.obj)
+      if (!o || !this.expiring(g, o)) continue
+      const c = cands.find(x => x.a === a)
+      if (c) c.score += 3
+      else {
+        // il bersaglio si sceglie secondo il tipo di carta: un danno va all'avversario, un aiuto a noi
+        const k = this.knowOf(g, o), sc = g.script(o), specs: TargetSpec[] = sc.spell?.targets ?? (sc.aura ? [sc.aura] : [])
+        const ts = specs.length ? this.bestForSpecs(g, specs, o, k) : 1
+        if (ts !== null && ts > 0) cands.push({ a, score: 4 + g.def(o).cmc * 0.5, key: `cast:${o.cardId}:${a.alt ?? ''}`, intent: { src: o.id, card: o.cardId, roles: k.roles, k, pol: rolesPolarity(k.roles) } })
+      }
+    }
+    // Daredevil: in cima c'è una magia; prima del combattimento si tiene da parte la mana per giocarla dopo
+    let okAll = cands
+    if (ddTop && !g.isType(ddTop, 'Land')) {
+      const need = size(g.spellCost(this.me, ddTop))
+      const have = this.avail(g)
+      if (need <= have) okAll = cands.filter(c => c.a.a !== 'cast' || have - size(g.spellCost(this.me, g.get((c.a as { obj: number }).obj)!)) >= need)
+    }
+    const ok = okAll.filter(c => c.score > 0 && !this.failed.has(c.key))
     if (BOT_TRACE.on && (g.step === 'main1' || g.step === 'end' || ok.length)) {
       const nm = (id: number) => { const o = g.get(id); return o ? g.def(o).name : '?' }
       BOT_TRACE.lines.push(`  [P${this.me} t${g.turnNo} ${g.step} stack${g.stack.length}] hand: ${g.players[this.me].hand.map(nm).join(', ')} | mana ${this.avail(g)} | acts: ${actions.filter(a => a.a !== 'pass').map(a => a.a === 'land' ? 'L' : (a.a + ':' + nm((a as { obj: number }).obj))).join(', ')} | cands: ${cands.map(c => c.key.split(':')[0] + ':' + nm((c.a as { obj: number }).obj) + '=' + c.score.toFixed(1)).join(', ')}`)
@@ -239,7 +287,10 @@ class Brain {
     if (!ok.length) return { a: 'pass' }
     ok.sort((x, y) => y.score - x.score)
     let best = ok[0]
-    if (BOT_FEAT.plan && myMain && best.a.a === 'cast') {
+    // una carta da esilio che scade si gioca prima di quelle in mano: quelle restano, questa si perderebbe
+    const exp = myMain && g.step === 'main2' ? ok.find(c => c.a.a === 'cast' && (() => { const o = g.get((c.a as { obj: number }).obj); return !!o && this.expiring(g, o) })()) : undefined
+    if (exp) best = exp
+    else if (BOT_FEAT.plan && myMain && best.a.a === 'cast') {
       const planned = this.planMain(g, ok)
       if (planned === 'pass') {
         const other = ok.find(c => c.a.a !== 'cast')
@@ -689,7 +740,8 @@ class Brain {
     if (k.exile || k.roles.has('bounce')) return true
     const ind = g.has(x, 'indestructible')
     const shield = (x.counters.shield ?? 0) > 0
-    const t = g.toughness(x) - x.damage
+    // contano anche i danni già in arrivo: una nostra magia in pila che la bersaglia (Lightning Strike, poi l'innescato di Thor)
+    const t = g.toughness(x) - x.damage - (k.dmg ? this.incoming(g, x) : 0)
     if (k.minus) return t <= k.minus
     if (ind) return false
     if (k.destroy) return !shield
@@ -699,6 +751,17 @@ class Brain {
       return !shield && t <= myBest * k.powerDamage
     }
     return true
+  }
+  /* danno che una nostra magia in pila infliggerà a x */
+  incoming(g: Game, x: Obj): number {
+    let n = 0
+    for (const it of g.stack) if (it.controller === this.me && it.kind === 'spell' && it.targets.flat().some(t => t.kind === 'obj' && t.id === x.id)) n += know(it.sourceDef).dmg ?? 0
+    return n
+  }
+  /* Thor, God of Thunder in campo: ogni nostra magia non creatura porta con sé altro danno pari al suo valore di mana */
+  thorBonus(g: Game, src: Obj): number {
+    if (!g.battlefield(this.me).some(o => g.def(o).name === 'Thor, God of Thunder')) return 0
+    return g.isCreature(src) || g.def(src).types.includes('Creature') ? 0 : g.manaValue(src)
   }
   legalFor(g: Game, specs: TargetSpec[], src: Obj, x: Obj): boolean {
     return specs.some(s => g.candidates(s, this.me, src).some(t => t.kind === 'obj' && t.id === x.id))
@@ -741,6 +804,8 @@ class Brain {
       let f = 1
       if (k && g.isCreature(o) && !this.killable(g, k, o)) f = /tappa|tap/.test(prompt.toLowerCase()) ? 0.5 : 0.12
       if (k && (k.destroy || k.dmg || k.minus) && !k.exile && g.has(o, 'indestructible')) f = 0.02
+      // muore già per una nostra magia in pila: colpirla di nuovo è danno sprecato
+      if (g.isCreature(o) && this.incoming(g, o) >= g.toughness(o) - o.damage) f = 0.03
       if (g.isType(o, 'Land')) f *= 0.3
       if (/tappa/.test(prompt.toLowerCase()) && o.tapped) f = 0.05
       return v * f
@@ -882,8 +947,18 @@ class Brain {
       }
       if (chosen.length) it.forced = it.forced.filter(f => !d.options.some(o => o.target && o.target.kind !== 'player' && o.target.id === f))
     }
-    const { pol: p0, k } = this.polarityFor(g, d.prompt, d.source)
-    let pol = p0
+    const { pol: p0, k: k0 } = this.polarityFor(g, d.prompt, d.source)
+    let pol = p0, k = k0
+    const srcO = d.source !== undefined ? g.get(d.source) : undefined
+    if (srcO && k?.dmg && srcO.controller === this.me && g.def(srcO).name !== 'Thor, God of Thunder') {
+      // la magia e l'innescato di Thor colpiranno insieme: si sceglie un bersaglio che muore con la somma
+      const bonus = this.thorBonus(g, srcO)
+      if (bonus) k = { ...k, dmg: k.dmg + bonus }
+    } else if (srcO && g.def(srcO).name === 'Thor, God of Thunder' && !/cimitero/i.test(d.prompt)) {
+      // l'innescato di Thor: il danno è il valore di mana della nostra magia appena lanciata
+      const spell = [...g.stack].reverse().find(it => it.kind === 'spell' && it.controller === this.me)
+      if (spell) { k = { ...(k ?? know(g.def(srcO))), dmg: spell.sourceDef.cmc }; pol = 'harm' }
+    }
     if (pol === 'unknown') {
       // all options on one side: if it's the opponent's stuff it is probably harmful
       const sides = new Set(d.options.map(o => o.target ? targetSide(g, o.target) : -1))
@@ -1042,6 +1117,8 @@ class Brain {
     const p = prompt.toLowerCase()
     const me = this.me
     const life = g.players[me].life
+    // Daredevil: vede la prima carta (Radar Sense); la esilia solo se poi la può giocare in questo turno, se no la tiene per pescarla
+    if (/esiliare la prima carta/.test(p)) return this.canPlayTopAfterCombat(g)
     if (/lavoro di squadra/.test(p)) {
       const n = +(p.match(/lavoro di squadra (\d+)/)?.[1] ?? 1)
       const src = source !== undefined ? g.get(source) : undefined

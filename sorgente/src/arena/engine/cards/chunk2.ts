@@ -409,7 +409,8 @@ const scripts: Record<string, CardScript> = {
         const ids = g.players[c.me].library.slice(0, x)
         const shown: number[] = []
         for (const id of ids) { const e = g.moveTo(g.get(id)!, 'exile'); if (e) { shown.push(e.cardId); g.allowPlay(e, c.me, g.turnNo, { thisTurnOnly: true }) } }
-        if (shown.length) g.pushFx({ t: 'reveal', player: c.me, cards: shown, text: 'esiliate: puoi giocarle in questo turno' })
+        // nel turno dell'avversario si giocano solo istantanei e carte con lampo: lo si dice subito
+        if (shown.length) g.pushFx({ t: 'reveal', player: c.me, cards: shown, text: g.active === c.me ? 'esiliate: puoi giocarle in questo turno' : 'esiliate: nel turno avversario puoi giocare solo istantanei e carte con lampo' })
       },
       ai: { role: 'draw', when: 'main1' },
     }],
