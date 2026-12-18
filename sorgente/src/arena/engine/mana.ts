@@ -89,8 +89,14 @@ export function solve(cost: ParsedCost, xValue: number, sources: Source[], ctx: 
     // prima le fonti già "aperte" (multi-unità con colore fissato), poi le altre in ordine di costo
     const ord = [...order].sort((a, b) => (fixed[b] ? 1 : 0) - (fixed[a] ? 1 : 0) || usable[a].cost - usable[b].cost)
     const l2 = [...left]
+    // stessa carta come due fonti (Tesoro: sacrificio o improvvisare): se ne usa una sola
+    const usedObj = new Map<number, number>()
+    for (const a of assign) usedObj.set(usable[a.si].objId, a.si)
     for (const si of ord) {
+      const other = usedObj.get(usable[si].objId)
+      if (usable[si].objId >= 0 && other !== undefined && other !== si) continue
       while (need > 0 && l2[si] > 0) {
+        usedObj.set(usable[si].objId, si)
         const s = usable[si]
         const c = fixed[si] ?? (s.improvise ? 'C' : s.colors.includes('C') ? 'C' : s.colors[s.colors.length - 1])
         extra.push({ si, color: c }); l2[si]--; need--

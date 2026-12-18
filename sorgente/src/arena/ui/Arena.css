@@ -884,3 +884,12 @@ html.ar-on,html.ar-on body{overflow:hidden;overscroll-behavior:none}
 .ar-hand .ar-fly{display:none}
 @media (prefers-reduced-motion:reduce){.ar-card .ar-fly::before{animation:none}}
 @media (max-width:700px){.ar-card .ar-fly{font-size:8.5px;padding:1px 4px;bottom:-6px}}
+
+/* Kingpin: quanto danno infligge davvero (costituzione), sopra forza/costituzione */
+.ar-card .ar-hit{position:absolute;right:-6%;bottom:calc(6% + var(--cw,100px) * .17 + 14px);z-index:3;padding:2px 6px;border-radius:6px;
+  font:700 calc(var(--cw,100px) * .1 + 4px)/1 var(--mono,ui-monospace,monospace);color:#fff;background:#c1272d;box-shadow:0 0 0 1px #fff6,0 4px 12px #000a;
+  white-space:nowrap;pointer-events:none;animation:arHit 1.6s ease-in-out infinite}
+@keyframes arHit{50%{box-shadow:0 0 0 1px #fff9,0 0 14px #ff3b3bcc}}
+.ar-card.is-tapped .ar-hit{transform:rotate(-90deg)}
+.ar-hand .ar-hit{display:none}
+@media (prefers-reduced-motion:reduce){.ar-card .ar-hit{animation:none}}

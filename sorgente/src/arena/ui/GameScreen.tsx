@@ -10,7 +10,7 @@ import { stepName, type FxEntry, type Game } from '../engine/game'
 import type { Action, Obj, Option, PlayerId, StackItem, Target } from '../engine/types'
 import { deckById } from '../data/decks'
 import { defaultAssign } from '../engine/defaults'
-import { useArenaGame, who, type Setup } from './useArenaGame'
+import { responses, useArenaGame, who, type Setup } from './useArenaGame'
 import ArenaFX, { type FXApi } from './ArenaFX'
 import Narrator from './Narrator'
 import DeckBackdrop from './DeckBackdrop'
@@ -571,7 +571,9 @@ export default function GameScreen({ setup, onRematch, onNewOpp, onChange, onExi
   } else if (d.kind === 'priority') {
     // nel turno dell'avversario: se ci siamo fermati è perché puoi giocare qualcosa a velocità istantanea (lampo, istantanei): lo diciamo
     const quick = g.active === 1 && !top ? [...new Set(d.actions.filter(a => a.a === 'cast').map(a => g.def(g.get(a.obj)!).name.split(',')[0]))] : []
-    prompt = top ? (top.controller === 0 ? <>In pila: <b>{top.sourceName}</b></> : <>{oppDeck.hero} gioca <b>{top.sourceName}</b>. Rispondi?</>)
+    // con cosa puoi rispondere: se ci siamo fermati è per questo, lo si dice
+    const resp = top && top.controller !== 0 ? [...new Set(responses(g, d).map(a => 'obj' in a ? g.def(g.get(a.obj)!).name.split(',')[0] : '').filter(Boolean))] : []
+    prompt = top ? (top.controller === 0 ? <>In pila: <b>{top.sourceName}</b></> : <>{oppDeck.hero} gioca <b>{top.sourceName}</b>{resp.length ? <> · puoi rispondere con <b>{resp.slice(0, 2).join(', ')}{resp.length > 2 ? '…' : ''}</b></> : '. Rispondi?'}</>)
       : quick.length ? <>{stepName(g.step)} di {oppDeck.hero} · puoi giocare <b>{quick.slice(0, 2).join(', ')}{quick.length > 2 ? '…' : ''}</b> adesso <small>{isTouch() ? 'tocca o trascina, o passa' : 'trascinala sul campo o passa'}</small></>
       : <>{stepName(g.step)}{g.active === 0 && g.isMain() ? (isTouch() ? ' · tocca o trascina una carta' : ' · trascina una carta sul campo o passa') : ''}</>
     buttons = <>
@@ -853,11 +855,13 @@ function CardView({ g, o, cls, onClick, onZoom, badge, onDown }: { g: Game; o: O
   const bf = o.zone === 'battlefield'
   const crea = bf && g.isCreature(o)
   const def = g.def(o)
-  let pt: ReactNode = null
+  let pt: ReactNode = null, hit: ReactNode = null
   if (crea) {
     const [p, t] = g.pt(o), bp = def.power ?? 0, bt = def.toughness ?? 0
     const up = p > bp || t > bt, down = p < bp || t < bt
     pt = <b className={'ar-pt' + (up ? ' is-up' : down ? ' is-down' : '')}>{p}/{t}</b>
+    // Kingpin attivo: la forza scritta resta quella, ma il danno vero è la costituzione; si mostra sopra, ben visibile
+    if (g.flags(o).assignByToughness && t > p) hit = <b className="ar-hit" title={`Fino a fine turno infligge ${t} danni da combattimento, pari alla costituzione`}>{t} danni</b>
   }
   const counters = Object.entries(o.counters).filter(([, n]) => n > 0)
   const sick = crea && g.summoningSick(o) && o.controller === g.active
@@ -875,12 +879,13 @@ function CardView({ g, o, cls, onClick, onZoom, badge, onDown }: { g: Game; o: O
       onPointerUp={() => clearTimeout(press.current.t)}
       onPointerCancel={() => clearTimeout(press.current.t)}
       onPointerLeave={() => clearTimeout(press.current.t)}
-      aria-label={def.name + (fly ? ', vola' : '') + (o.tapped && bf ? ', tappata' : '')}
+      aria-label={def.name + (hit ? `, infligge ${g.pt(o)[1]} danni` : '') + (fly ? ', vola' : '') + (o.tapped && bf ? ', tappata' : '')}
     >
       {broken
         ? <TokenFace g={g} o={o} />
         : <img key={s + (retry ? '#r' : '')} src={img(s) + (retry ? '?r=1' : '')} alt="" draggable={false} onError={() => setErr(e => ({ s, n: e?.s === s ? e.n + 1 : 1 }))} />}
       {pt}
+      {hit}
       {fly && <span className="ar-fly" aria-hidden="true" title="Vola: la bloccano solo creature che volano o con raggiungere" />}
       {crea && o.damage > 0 && <b className="ar-dmg">−{o.damage}</b>}
       {counters.length > 0 && <span className="ar-ctr">{counters.map(([k, n]) => k === '+1/+1'

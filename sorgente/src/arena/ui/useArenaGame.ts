@@ -63,6 +63,18 @@ function pace(fx: FxEntry[], bot: boolean): number {
   return Math.max(big, Math.min(bot ? 2600 : 1700, ms) * (bot ? 1.5 : 1))
 }
 
+
+/* le risposte vere a velocità istantanea: istantanei e lampo, abilità delle tue carte.
+   Non contano le pedine da sacrificare (Indizio, Cibo, Tesoro): si possono usare nel tuo turno, ma non sono un motivo per fermarsi */
+export function responses(g: Game, d: Extract<Decision, { kind: 'priority' }>): Action[] {
+  return d.actions.filter(a => {
+    if (a.a === 'cast') return true
+    if (a.a !== 'activate') return false
+    const o = g.objs.get(a.obj), ab = o && g.abilitiesOf(o)[a.ability]
+    return !!ab && !ab.mana && !(o!.token && ab.cost.sacSelf)
+  })
+}
+
 export class ArenaController {
   g: Game
   setup: Setup
@@ -123,7 +135,7 @@ export class ArenaController {
     const top = g.stack[g.stack.length - 1]
     const oppTop = !!top && top.controller !== me
     // si può rispondere davvero? un istantaneo, una carta con lampo o un'abilità che non sia di mana
-    const canRespond = d.actions.some(a => a.a === 'cast' || (a.a === 'activate' && (() => { const o = g.objs.get(a.obj); return !!o && !g.abilitiesOf(o)[a.ability]?.mana })()))
+    const canRespond = responses(g, d).length > 0
     if (oppTop) return canRespond                                    // l'avversario ha lanciato o attivato qualcosa: ci fermiamo se possiamo rispondere
     if (this.passUntilTurn >= 0) { if (g.turnNo <= this.passUntilTurn) return false; this.passUntilTurn = -1 }
     if (top) return false                                            // in pila c'è roba nostra: la lasciamo risolvere

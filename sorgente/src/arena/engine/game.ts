@@ -858,6 +858,8 @@ export class Game {
       if (colors.size && amount > 0) {
         cost = this.isType(o, 'Land') ? 1 : sac ? 6 : this.isCreature(o) ? 3 : 2
         out.push({ objId: o.id, abilityIdx: idx, colors: [...colors], amount, restrict, cost })
+        // un Tesoro con improvisare: per il generico conviene tapparlo e tenerlo, non sacrificarlo (il risolutore usa una sola delle due)
+        if (sac && improvise && this.isType(o, 'Artifact')) out.push({ objId: o.id, abilityIdx: -1, colors: ['C'], amount: 1, cost: 4, improvise: true })
       } else if (improvise && this.isType(o, 'Artifact')) {
         out.push({ objId: o.id, abilityIdx: -1, colors: ['C'], amount: 1, cost: this.isCreature(o) ? 5 : 4, improvise: true })
       }
