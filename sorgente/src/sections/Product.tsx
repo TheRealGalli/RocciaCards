@@ -1,7 +1,7 @@
 import { K, Code } from '../lib/Kinetic'
 import { lazy, Suspense } from 'react'
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import { D, LIST, PRODUCT, DECK, THEME, rgba, art, LOGO, priceOf, getLang, setLang, onLang, type Lang } from '../data'
+import { D, LIST, PRODUCT, DECK, THEME, rgba, art, LOGO, getLang, setLang, onLang, type Lang } from '../data'
 import { usePageLive } from '../lib/pageLife'
 // un solo import del pezzo 3D: lo stesso usato per scaricarlo in anticipo e per montarlo
 let boxChunk: ReturnType<typeof importBox> | null = null
@@ -58,7 +58,6 @@ const FLAGS: Record<Lang, { label: string; svg: React.ReactNode }> = {
 
 export default function Product() {
   const lang = useSyncExternalStore(onLang, getLang)
-  const price = priceOf(D, lang)
   const ref = useRef<HTMLElement>(null)
   const [near, setNear] = useState(false)
   const page = usePageLive()   // scena 3D smontata (contesto WebGL rilasciato) mentre la pagina è nella cache avanti/indietro
@@ -116,13 +115,7 @@ export default function Product() {
               </button>
             ))}
           </div>
-          <div className="prod-seal" role="img" aria-label={`Prezzo fisso, ${FLAGS[lang].label.toLowerCase()}: ${price.toFixed(2).replace(".", ",")} euro`}>
-            <span className="prod-seal-in" key={lang}>
-              <small>Prezzo fisso</small>
-              <b>{Math.floor(price)}<i>,</i>{String(Math.round(price * 100) % 100).padStart(2, '0')}<em>€</em></b>
-              <small>in arrivo</small>
-            </span>
-          </div>
+          {/* bollino del prezzo tolto per ora: i prezzi restano nei dati dei mazzi (sale, saleIt) per quando torneranno */}
         </div>
 
         <div className="prod-copy">
