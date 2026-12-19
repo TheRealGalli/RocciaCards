@@ -11,6 +11,7 @@ import type { Action, Obj, Option, PlayerId, StackItem, Target } from '../engine
 import { deckById } from '../data/decks'
 import { defaultAssign } from '../engine/defaults'
 import { responses, useArenaGame, who, type Setup } from './useArenaGame'
+import { spellKind } from './spellKind'
 import ArenaFX, { type FXApi } from './ArenaFX'
 import Narrator from './Narrator'
 import DeckBackdrop from './DeckBackdrop'
@@ -925,7 +926,7 @@ function TokenFace({ g, o }: { g: Game; o: Obj }) {
 function StackCard({ g, it, top, onZoom }: { g: Game; it: StackItem; top: boolean; onZoom: (s: string[]) => void }) {
   const src = g.get(it.sourceId)
   const slugName = src ? faceSlug(g, src) : slug(it.sourceDef.name)
-  const kind = it.kind === 'spell' ? (it.copy ? 'Copia' : 'Magia') : it.kind === 'trigger' ? 'Innesco' : 'Abilità'
+  const kind = it.kind === 'spell' ? (it.copy ? 'Copia' : spellKind(it.sourceDef.types)) : it.kind === 'trigger' ? 'Innesco' : 'Abilità'
   return (
     <button type="button" className={'ar-sitem' + (it.controller ? ' is-opp' : '') + (top ? ' is-top' : '') + (it.kind !== 'spell' ? ' is-ab' : '')} data-k={'s' + it.id} onClick={() => onZoom([slugName])} style={themeVars(g.players[it.controller].deckId, ['red', 'red2', 'gold', 'gold2', 'arc', 'arc2'])}>
       <img src={img(slugName)} alt="" draggable={false} />

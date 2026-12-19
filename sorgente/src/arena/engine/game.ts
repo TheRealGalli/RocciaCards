@@ -63,7 +63,7 @@ export type Fx =
   | { t: 'reveal'; player: PlayerId; cards: number[]; text: string }
   | { t: 'end'; winner: PlayerId | 'draw' }
   /* esito di una magia o abilità risolta (stesso racconto di sayOutcome, in forma strutturata: per le animazioni delle giocate grosse) */
-  | { t: 'outcome'; item: number; player: PlayerId; name: string; card: number; kind: StackItem['kind']; x: number; entered: FxEntered[]; pumped: FxPumped[]; removed: FxRemoved[]; life: number[] }
+  | { t: 'outcome'; item: number; player: PlayerId; name: string; card: number; kind: StackItem['kind']; types: string[]; x: number; entered: FxEntered[]; pumped: FxPumped[]; removed: FxRemoved[]; life: number[] }
 export type FxEntered = { obj: number; card: number; name: string; creature: boolean; token: boolean; p: number; t: number; plus: number; haste: boolean }
 export type FxPumped = { obj: number; card: number; name: string; p0: number; t0: number; p: number; t: number; plus: number }
 export type FxRemoved = { card: number; name: string; creature: boolean }
@@ -1457,7 +1457,7 @@ export class Game {
     }
     const life = this.players.map((p, i) => p.life - b.life[i])
     if (!entered.length && !pumped.length && !removed.length && !life.some(d => d)) return
-    this.pushFx({ t: 'outcome', item: item.id, player: item.controller, name: item.sourceName, card: item.sourceCardId, kind: item.kind, x: item.x, entered, pumped, removed, life })
+    this.pushFx({ t: 'outcome', item: item.id, player: item.controller, name: item.sourceName, card: item.sourceCardId, kind: item.kind, types: item.sourceDef.types, x: item.x, entered, pumped, removed, life })
   }
   private sayOutcome(src: string, b: ReturnType<Game['snapshot']>) {
     const parts: string[] = []

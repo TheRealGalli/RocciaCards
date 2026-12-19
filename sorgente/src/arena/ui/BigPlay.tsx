@@ -6,6 +6,7 @@
    Se il mazzo ha appena mostrato la magia col suo momento firmato (DeckMoments), si parte direttamente dall'esito.
    Le immagini partono già decodificate (preload/whenReady). Con prefers-reduced-motion: solo l'esito, fermo, 1,2 s. */
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { spellKind } from './spellKind'
 import { img, slug } from '../../data'
 import type { Game } from '../engine/game'
 import type { Obj, PlayerId } from '../engine/types'
@@ -168,7 +169,7 @@ export default function BigPlay({ g, version, root, fx, speed, onDone }: Props) 
   if (!cur) return null
   const b = cur.big, f = b.f
   const who = f.player === 0 ? 'Tu' : g.players[f.player].name
-  const kick = `${who} · ${f.kind === 'spell' ? 'magia' : 'abilità'}${f.x > 0 ? ` · X = ${f.x}` : ''}`
+  const kick = `${who} · ${f.kind === 'spell' ? spellKind(f.types).toLowerCase() : 'abilità'}${f.x > 0 ? ` · X = ${f.x}` : ''}`
   const plus = b.star?.plus ?? b.pump?.plus ?? 0
   const chips = Math.min(12, plus)
   const vars = { ...themeVars(cur.deck), '--bp-k': String(k) } as CSSProperties
